@@ -21,21 +21,39 @@
   function deltaClass(value) { return typeof value !== 'number' || Math.abs(value) < 0.0000001 ? 'neutral' : value > 0 ? 'positive' : 'negative'; }
   async function prepareTranslations(records, type = 'tools') {
     if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) return;
-    const hashes = [];
-    for (const record of records) {
-      const text = type === 'tools' ? record.description : record.text;
-      if (typeof text !== 'string' || state.sourceHashes.has(text)) continue;
-      const entries = state.translations.flatMap(map => type === 'tools' ? [(map.tools || {})[record.id]] : Object.values(map.queries || {}).map(group => group[record.id]));
-      if (!entries.some(item => item && (item.source_description_sha256 || item.source_text_sha256))) continue;
+    const hashes = []; const pending = new Set();
+    function prepareHash(text) {
+      if (typeof text !== 'string' || state.sourceHashes.has(text) || pending.has(text)) return;
+      pending.add(text);
       hashes.push(window.crypto.subtle.digest('SHA-256', new window.TextEncoder().encode(text)).then(buffer => {
         state.sourceHashes.set(text, [...new Uint8Array(buffer)].map(byte => byte.toString(16).padStart(2, '0')).join(''));
       }).catch(() => { }));
+    }
+    for (const record of records) {
+      const entries = state.translations.flatMap(map => type === 'tools' ? [(map.tools || {})[record.id]] : Object.values(map.queries || {}).map(group => group[record.id]));
+      const text = type === 'tools' ? record.description : record.text;
+      if (entries.some(item => item && (item.source_description_sha256 || item.source_text_sha256))) prepareHash(text);
+      if (type === 'tools') {
+        for (const [key, value] of Object.entries(record.profile || {})) {
+          if (entries.some(item => item && item.source_profile_sha256 && item.source_profile_sha256[key])) prepareHash(JSON.stringify(value));
+        }
+      }
     }
     await Promise.all(hashes);
   }
   function translationForTool(tool) {
     if (!state.showTranslations) return null;
     return state.translations.map(map => (map.tools || {})[tool.id]).find(item => item && item.source_name === tool.name && (item.source_description === tool.description || (item.source_description_sha256 && item.source_description_sha256 === state.sourceHashes.get(tool.description)))) || null;
+  }
+  function translationForProfile(tool, translated, key) {
+    if (!state.showTranslations || !translated || !translated.profile || !Object.prototype.hasOwnProperty.call(tool.profile || {}, key)) return null;
+    const value = translated.profile[key];
+    if (typeof value !== 'string' && !(Array.isArray(value) && value.every(item => typeof item === 'string'))) return null;
+    const source = JSON.stringify(tool.profile[key]);
+    const exactMatch = translated.source_profile && Object.prototype.hasOwnProperty.call(translated.source_profile, key) && JSON.stringify(translated.source_profile[key]) === source;
+    const expectedHash = translated.source_profile_sha256 && translated.source_profile_sha256[key];
+    const hashMatch = typeof expectedHash === 'string' && expectedHash === state.sourceHashes.get(source);
+    return exactMatch || hashMatch ? value : null;
   }
   function translationForQuery(query) {
     if (!state.showTranslations || !query) return '';
@@ -422,13 +440,14 @@
     const profile = tool.profile || {}; const keys = [...new Set([...state.fields.map(field => field.key), ...Object.keys(profile)])].filter(key => profile[key] !== undefined);
     if (!keys.length) expanded.append(el('p', 'detail-description', '暂无扩展字段'));
     keys.forEach(key => {
-      const block = el('section', 'profile-field'); const h3 = el('h3', 'type-item-title', fieldLabel(key));
+      const block = el('section', 'profile-field'); block.dataset.fieldKey = key; const h3 = el('h3', 'type-item-title', fieldLabel(key));
       if (fieldKeys().includes(key)) h3.append(el('span', '', '已启用')); block.append(h3);
       const value = profile[key];
       if (Array.isArray(value)) { const ul = el('ul'); value.forEach(item => ul.append(el('li', '', typeof item === 'object' ? JSON.stringify(item) : item))); if (value.length) block.append(ul); else block.append(el('p', '', '暂无内容')); }
       else block.append(el('p', '', typeof value === 'object' ? JSON.stringify(value, null, 2) : value || '暂无内容'));
-      if (translated && translated.profile && translated.source_profile && JSON.stringify(translated.source_profile[key]) === JSON.stringify(value)) {
-        const text = translated.profile[key]; appendTranslation(block, Array.isArray(text) ? text.join('、') : text, Array.isArray(value) ? value.join('、') : value, 'detail-translation');
+      const fieldTranslation = translationForProfile(tool, translated, key);
+      if (fieldTranslation !== null) {
+        appendTranslation(block, Array.isArray(fieldTranslation) ? fieldTranslation.join('、') : fieldTranslation, Array.isArray(value) ? value.join('、') : value, 'detail-translation profile-field-translation');
       }
       expanded.append(block);
     }); target.append(expanded);

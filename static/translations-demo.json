@@ -8,296 +8,1212 @@
     "query_kind": "translation",
     "fallback": "Use original source when no matching translation exists.",
     "tool_count": 48,
-    "query_count": 60
+    "query_count": 60,
+    "profile_translation_kind": "literal_translation",
+    "profile_field_count": 192,
+    "profile_source_note": "Translations preserve the original profile fields, including source inconsistencies; they do not validate tool capabilities."
   },
   "tools": {
     "flight_search": {
       "name": "航班搜索",
       "description": "按出发地、目的地和出发日期搜索航班行程。",
       "source_name": "flight_search",
-      "source_description": "Search air itineraries by origin, destination, and departure date."
+      "source_description": "Search air itineraries by origin, destination, and departure date.",
+      "profile": {
+        "function": "比较机场之间的机票、可用航班、中转安排和起飞时间。",
+        "tags": [
+          "机票价格",
+          "航空公司",
+          "出行",
+          "机场",
+          "行程"
+        ],
+        "when_to_use": "寻找价格较低的航程，或比较单程与往返机票选项。",
+        "limitation": "不预订或签发机票，也不搜索火车；价格可能变化。"
+      },
+      "source_profile_sha256": {
+        "function": "46a8306a5a9970414466e2638f2c0bc9f9366489f0061c0104c45a2d050e7fc5",
+        "tags": "3ef4b809ac03cd5ccb3a63a266ca1b8379e7943934b01a1f75346b2d1e51a3ee",
+        "when_to_use": "0b3a66cf3fcc4a6c4709c63b7c28d4b989d6b089603fc915dbf3ab971676a2eb",
+        "limitation": "c940228e7acff7254bbcb995c8b8a0c2d9ccea207771d0df324602e8e51c4842"
+      }
     },
     "flight_status": {
       "name": "航班状态查询",
       "description": "根据航班号和执飞日期查询航班状态。",
       "source_name": "flight_status",
-      "source_description": "Retrieve status for a flight number and service date."
+      "source_description": "Retrieve status for a flight number and service date.",
+      "profile": {
+        "function": "跟踪飞机到达、起飞、取消和机场延误信息。",
+        "tags": [
+          "航班",
+          "延误",
+          "取消",
+          "到达",
+          "出发"
+        ],
+        "when_to_use": "在前往机场接人前，确认航班是否晚点。",
+        "limitation": "不搜索或预订机票；实时观测信息可能滞后。"
+      },
+      "source_profile_sha256": {
+        "function": "eaffa61104ff92026eb27e4ca07694425b3d842e7068f3a2278671fe4d8f4ac1",
+        "tags": "e4b86e357f82ee85bfb68d201e8b601045f3e70123742393b30cb4e5325536e6",
+        "when_to_use": "0d7097cb79d8184e1a793386c34a8d1fbf6734b059aa4f524d164830342bfc7b",
+        "limitation": "a3defb8fd754fbefecc68c92001e8253472e83d3a39a9300a51480b405174bef"
+      }
     },
     "hotel_search": {
       "name": "住宿搜索",
       "description": "按城市、日期和入住人数搜索住宿房源。",
       "source_name": "hotel_search",
-      "source_description": "Search lodging inventory by city, dates, and occupancy."
+      "source_description": "Search lodging inventory by city, dates, and occupancy.",
+      "profile": {
+        "function": "查找酒店、旅馆及其他住宿，并提供每晚价格与设施信息。",
+        "tags": [
+          "酒店",
+          "住宿",
+          "住宿",
+          "住宿",
+          "房间"
+        ],
+        "when_to_use": "在出差或度假期间，比较目的地附近的住宿地点。",
+        "limitation": "不预订客房，也不确认房源是否仍可入住。"
+      },
+      "source_profile_sha256": {
+        "function": "3805585933dd7e70af0a6382442d4f50e213b0d368a73f17aa4648dbc5701b72",
+        "tags": "22d96ba2231d42d4ed7b5817b48a7ff41ebc68445c1ef71f804c27b32a37922c",
+        "when_to_use": "3055367a9c640cdaa50d9dafccdaba1c584bbd0fc9e30e2539b5404798ae57cb",
+        "limitation": "b97d10892ebe22c33ac2cad05d07df04ecc3e6c064bf579f1e828ddfb49690f0"
+      }
     },
     "rail_search": {
       "name": "火车行程查询",
       "description": "根据车站代码和出行日期返回火车行程。",
       "source_name": "rail_search",
-      "source_description": "Return train itineraries for station codes and travel date."
+      "source_description": "Return train itineraries for station codes and travel date.",
+      "profile": {
+        "function": "查找火车站之间的铁路发车时刻、票价与换乘安排。",
+        "tags": [
+          "火车",
+          "铁路",
+          "铁路",
+          "票务",
+          "站点",
+          "时刻表"
+        ],
+        "when_to_use": "规划城际铁路行程，或比较不同列车的发车时间。",
+        "limitation": "不能搜索航班或巴士，也不能购票。"
+      },
+      "source_profile_sha256": {
+        "function": "7f69ffaa4d739c00f729070431c11dafa0af3d1d96f33ed7daffde48a5a58ed0",
+        "tags": "bde8bd82cd133318a466333e18cc2bf1616efe63b75189339e7cb5371510dc17",
+        "when_to_use": "7d04cbfd8b01d63d4c2d1bee18f7039a5a17a1a5292d4b21c4f2e36f6b306a65",
+        "limitation": "3aa1b853633c6dc3c8c0a0f0dc402c7412007c5f3e4e4ce4aef01a8a8c800972"
+      }
     },
     "route_drive": {
       "name": "驾车路线规划",
       "description": "根据按顺序排列的坐标计算公路路线和行驶时间。",
       "source_name": "route_drive",
-      "source_description": "Compute road routes and duration for ordered coordinates."
+      "source_description": "Compute road routes and duration for ordered coordinates.",
+      "profile": {
+        "function": "规划驾车路线，提供道路距离、预计行程时间和逐段导航指引。",
+        "tags": [
+          "驾驶",
+          "道路",
+          "导航",
+          "交通",
+          "路线指引",
+          "路线"
+        ],
+        "when_to_use": "判断两地之间驾车需要多长时间。",
+        "limitation": "不适用于步行或公共交通路线；道路封闭信息可能更新不及时。"
+      },
+      "source_profile_sha256": {
+        "function": "9e6a7231102b9ddfea6a68e96f8c2c75caf710cb4a649e9205e801d7866fe447",
+        "tags": "7b7cf679a34d6cacd88324f51cf085c8a8a92a0ee0f5785db23ef42d94baf0f7",
+        "when_to_use": "c97d01e70699a7029100ae144ec174bec17dfa9d4f5a4a8b1407bff326213b3c",
+        "limitation": "c717ce57709ea2b02ddc83409a6edeeb8dd5d9e5b05fb3ed0276be3a41b49563"
+      }
     },
     "route_transit": {
       "name": "公共交通路线规划",
       "description": "计算两个站点之间的公共交通行程。",
       "source_name": "route_transit",
-      "source_description": "Compute public transit journeys between two stops."
+      "source_description": "Compute public transit journeys between two stops.",
+      "profile": {
+        "function": "规划地铁、公交和有轨电车之间的换乘，包括步行衔接与发车时刻。",
+        "tags": [
+          "公交车",
+          "地铁",
+          "地铁",
+          "公共",
+          "公共交通",
+          "通勤"
+        ],
+        "when_to_use": "规划不开车的通勤方式，或查找当地公交与铁路的组合路线。",
+        "limitation": "不预订车票；结果可能未反映服务中断。"
+      },
+      "source_profile_sha256": {
+        "function": "d5f76cc60f505078b291888158484dd731cceb2389058c93a8e3f465581a0b17",
+        "tags": "b28efbf1ea74016625a9c8c5fa4ed473e0da6e31e6437cb3e0560b2105f34d8a",
+        "when_to_use": "209ff17aa205320984564de8467d466051650220a1b1d2373b7494babce80ff2",
+        "limitation": "88b091ab02ab491885ae5191c488a0189fc3e5a4e1ff85413f0ba3c91303de37"
+      }
     },
     "geo_forward": {
       "name": "地址转坐标",
       "description": "将文字地址转换为经纬度。",
       "source_name": "geo_forward",
-      "source_description": "Convert a textual address into latitude and longitude."
+      "source_description": "Convert a textual address into latitude and longitude.",
+      "profile": {
+        "function": "将街道地址或地点名称转换为地图坐标。",
+        "tags": [
+          "地理编码",
+          "地址",
+          "纬度",
+          "经度",
+          "坐标",
+          "地图"
+        ],
+        "when_to_use": "在地图上定位邮政地址，或为路线规划服务准备地点坐标。",
+        "limitation": "名称存在歧义时可能需要补充国家信息；不支持逆地理编码。"
+      },
+      "source_profile_sha256": {
+        "function": "e723168184f28298fd9d7ee2d5dda0e67453207c80c85b2a4d565735dee9571f",
+        "tags": "5599aec12cf5cda149336b595f6650c7fc808fc6e844d20443d6fefd252e5094",
+        "when_to_use": "2eeff54bbaba368e246d8ee02b1dd737ec7d5a53ad0c9324ed4e33fae8a9e694",
+        "limitation": "2e6feaea70e2457e0c769f3601da8f2ff324fa2fd47b585ee6ac53f3a6d12095"
+      }
     },
     "geo_reverse": {
       "name": "坐标转地址",
       "description": "将一组经纬度坐标转换为可读地址。",
       "source_name": "geo_reverse",
-      "source_description": "Resolve a coordinate pair to a human-readable address."
+      "source_description": "Resolve a coordinate pair to a human-readable address.",
+      "profile": {
+        "function": "将 GPS 经纬度逆向转换为最近的街道、城市和国家信息。",
+        "tags": [
+          "逆向",
+          "地理编码",
+          "全球定位系统（GPS）",
+          "街道",
+          "地址",
+          "坐标"
+        ],
+        "when_to_use": "以易读的地名显示已记录 GPS 坐标所在的位置。",
+        "limitation": "不用于定位人员；近似坐标可能被对应到相邻街道。"
+      },
+      "source_profile_sha256": {
+        "function": "ba272bda259414924ad70be3dbe3f7896f5282ee4d331d6fb142141a9b907406",
+        "tags": "996636bc2debe1fbc22d6a1f7078c7057c54c6b6b87288b01d9296aab2614e32",
+        "when_to_use": "5dde1f709c40a5d73ce546a61edb3c70da7309204d6110c07dc5a3172e0cad8b",
+        "limitation": "400d6581d0d7cfaa72786a04f23dab6dacd071b1f1634a301a2d9ffc69e3bb1d"
+      }
     },
     "place_nearby": {
       "name": "周边地点搜索",
       "description": "根据坐标和搜索半径查找附近的兴趣点。",
       "source_name": "place_nearby",
-      "source_description": "Search points of interest near a coordinate and radius."
+      "source_description": "Search points of interest near a coordinate and radius.",
+      "profile": {
+        "function": "发现附近的餐厅、咖啡馆、药店、博物馆和其他本地商家。",
+        "tags": [
+          "附近",
+          "餐厅",
+          "咖啡馆",
+          "景点",
+          "点",
+          "的",
+          "兴趣"
+        ],
+        "when_to_use": "在当前地图位置附近寻找用餐地点。",
+        "limitation": "评分和营业时间可能过时；不能进行预订。"
+      },
+      "source_profile_sha256": {
+        "function": "c47b0154d24f800a03fe339c0d898f30e711160ce7c13b363756b95f74c2f15a",
+        "tags": "4d6dcdc9bb6278fe8403cd0c69eadb9625dfd98ac4e27ea34cdd812db7a70f9d",
+        "when_to_use": "e5a5d039a5c210eac172a3902648c485b052b2503b9d0acbb6924f9c0d7771ca",
+        "limitation": "9831e5a58432ca31546293a26d98f46369224b5ca206a6ab64f8572f4be7ecc5"
+      }
     },
     "timezone_lookup": {
       "name": "时区查询",
       "description": "根据坐标返回 IANA 时区标识符。",
       "source_name": "timezone_lookup",
-      "source_description": "Return an IANA time-zone identifier for a coordinate."
+      "source_description": "Return an IANA time-zone identifier for a coordinate.",
+      "profile": {
+        "function": "识别地点所在的本地时区和夏令时偏移。",
+        "tags": [
+          "时区",
+          "当地",
+          "时间",
+          "协调世界时（UTC）",
+          "偏移量",
+          "日光",
+          "节约"
+        ],
+        "when_to_use": "在安排跨城市会议前，确认当地时区。",
+        "limitation": "不创建日历事件，也不自动转换日期。"
+      },
+      "source_profile_sha256": {
+        "function": "55f805e46ec3cf2cabf953b7507992f04681957fa95ae9081a56e1a15f22d7ac",
+        "tags": "e132a7ed17112c53cf1156797de6bb2975ddde4cce39e809b07b2dee1327e55e",
+        "when_to_use": "3c854f4db7086390e311e61de8142d973d7a0a44e334e5cf90421f1f89edb495",
+        "limitation": "f448925e04911e72a51161ccea7872ebc5af38fbdb068ae8d0cfed4782fc7d96"
+      }
     },
     "distance_matrix": {
       "name": "距离矩阵计算",
       "description": "根据出发地和目的地数组，返回各起终点组合的公路距离和行驶时间。",
       "source_name": "distance_matrix",
-      "source_description": "Return pairwise road distances and durations for origin/destination arrays."
+      "source_description": "Return pairwise road distances and durations for origin/destination arrays.",
+      "profile": {
+        "function": "比较多个出发点到多个目的地的驾车时间。",
+        "tags": [
+          "矩阵",
+          "多个",
+          "路线",
+          "道路",
+          "距离",
+          "时长"
+        ],
+        "when_to_use": "选择最近的仓库，或按多位参会者的行程时间对场地排序。",
+        "limitation": "仅涉及道路距离，不提供地理直线距离或实时调度。"
+      },
+      "source_profile_sha256": {
+        "function": "e06e357fbe67a085da043fa82b9dc46b97a8edaca3a160916a3a6688c554b6f2",
+        "tags": "91a9b9dd947619ffad63677dad1a7e644ad49eae218f26ffce8010ddae575858",
+        "when_to_use": "1f87b666f9674efaf4436c4f7f65b7d35ceda1d260a404c7848c7f36ae06da0e",
+        "limitation": "5ae2a5d047baa77b02f98a3626745d6b3c37afeeb054c10459de06328f803e4b"
+      }
     },
     "map_static": {
       "name": "静态地图生成",
       "description": "根据中心点、缩放级别和位置标记生成栅格地图。",
       "source_name": "map_static",
-      "source_description": "Render a raster map with center, zoom, and markers."
+      "source_description": "Render a raster map with center, zoom, and markers.",
+      "profile": {
+        "function": "生成带有地点标记、可供分享的静态地图图片。",
+        "tags": [
+          "地图",
+          "图像",
+          "标记",
+          "视觉",
+          "位置"
+        ],
+        "when_to_use": "将多个场地的地图放入报告或旅行行程。",
+        "limitation": "不提供交互式导航、地理编码或位置跟踪。"
+      },
+      "source_profile_sha256": {
+        "function": "52eb9a641cc337f0f05931b2c82c7d73656b4641694d809c029fd7c069aa61ec",
+        "tags": "b5309b243ce649a8cedd0a31efe051640ce337a6888231b838146ee749aca963",
+        "when_to_use": "b6db4cb67ae8ffee5cd27f16006534125f093b8d38b07d85d5108bce368fafd5",
+        "limitation": "ec6af2ab173cdf80b3ef7b090d1641bf9938980f6152d1612fa75fe69faa9664"
+      }
     },
     "weather_now": {
       "name": "实时天气查询",
       "description": "获取指定地点当前的气象观测数据。",
       "source_name": "weather_now",
-      "source_description": "Get current meteorological observations for a location."
+      "source_description": "Get current meteorological observations for a location.",
+      "profile": {
+        "function": "读取当前温度、湿度、风速和降水状况。",
+        "tags": [
+          "天气",
+          "温度",
+          "降雨",
+          "风",
+          "湿度",
+          "当前"
+        ],
+        "when_to_use": "确认室外是否正在下雨，或查看今天已观测到的温度。",
+        "limitation": "仅提供当前观测，不预测未来日期的天气。"
+      },
+      "source_profile_sha256": {
+        "function": "447ffb6c292f749df806907d43b3c386cf31461522bbe7b9f1a09fef40ae5f83",
+        "tags": "8642addf69bb6f6a64f55adfded86a11b7e91bbfcfa29bbd3d5ae89f7b72a101",
+        "when_to_use": "f1993cf55050262bf71267ad51e17afa6e0815f1527d575286d6ee8ca1ec9e09",
+        "limitation": "9060738c8e31e087e696ecd51f850dede33ab4e379460cbc36690a48fd629ca4"
+      }
     },
     "weather_daily": {
       "name": "逐日天气预报",
       "description": "根据坐标和日期范围返回逐日天气预报。",
       "source_name": "weather_daily",
-      "source_description": "Return daily forecast records for coordinates and a date range."
+      "source_description": "Return daily forecast records for coordinates and a date range.",
+      "profile": {
+        "function": "预测未来的温度、降雨概率、风况和天气状况。",
+        "tags": [
+          "天气",
+          "预测",
+          "降雨",
+          "明天",
+          "周末",
+          "温度"
+        ],
+        "when_to_use": "决定明天是否带伞，或规划周末户外活动。",
+        "limitation": "预测时距越长，不确定性越大；不能保证天气条件安全。"
+      },
+      "source_profile_sha256": {
+        "function": "5ff2c9f05bd894ed3ea4962b4b56691497223cbbcacadd3f64569c235b310bfa",
+        "tags": "a0478da0f772ec37e8fa1b55cee2f94582986bb3d1f35200d4353331939990d7",
+        "when_to_use": "1be74fb608d3e28247d85f9521827e802c197470633dd179b517664c506527de",
+        "limitation": "15ebe01f6b2c8b6752181aceeb87d139c65b029a0a9618f7cf0e61cb0e13f0a0"
+      }
     },
     "weather_history": {
       "name": "历史天气查询",
       "description": "获取已归档的逐日气象记录。",
       "source_name": "weather_history",
-      "source_description": "Fetch archived daily meteorological records."
+      "source_description": "Fetch archived daily meteorological records.",
+      "profile": {
+        "function": "查询过去日期的温度、降雨量和风况测量记录。",
+        "tags": [
+          "历史",
+          "天气",
+          "归档",
+          "降雨量",
+          "过去",
+          "气候"
+        ],
+        "when_to_use": "将上月降雨与更早时期比较，或分析过去的热浪。",
+        "limitation": "历史测量不是天气预报；各地气象站覆盖情况不同。"
+      },
+      "source_profile_sha256": {
+        "function": "6b4b497d42ad9171a8753c7e260b4403a87880d21c8a985ad20b78f905df54ee",
+        "tags": "9b72c44be2ba3ec035fbedd5c3126525f489ed3ad43d3c438b2c7c6f52aef0e2",
+        "when_to_use": "b10ad5e9b8f36a88ec6de6c20a236f69c3830a20cb154672cda3388cfed3a8e0",
+        "limitation": "23e93e6112800c7f99eb018e9d0310297d6802d937601037e77815a62da5d799"
+      }
     },
     "air_quality": {
       "name": "空气质量查询",
       "description": "根据坐标查询空气质量指数（AQI）和污染物浓度。",
       "source_name": "air_quality",
-      "source_description": "Retrieve AQI and pollutant concentrations for coordinates."
+      "source_description": "Retrieve AQI and pollutant concentrations for coordinates.",
+      "profile": {
+        "function": "查看空气污染、颗粒物、PM2.5、臭氧和空气质量指数。",
+        "tags": [
+          "空气",
+          "污染",
+          "空气质量指数（AQI）",
+          "颗粒物",
+          "细颗粒物（PM2.5）",
+          "烟霾"
+        ],
+        "when_to_use": "在户外跑步前检查空气质量，或比较城市污染读数。",
+        "limitation": "不构成医疗建议；传感器覆盖可能不完整。"
+      },
+      "source_profile_sha256": {
+        "function": "c1cc9fe95ac14097deb7f750eb39333a76946080eb86a2e926e92c9e8a2a96a4",
+        "tags": "ddf0f2b0a9c769d52a477b588e85ed48038f287b0299a4af658807b01113a3e1",
+        "when_to_use": "ecdc70d41f0602fb371ad41a56246dbb84805a9c822d695505ebcea1c43bb3f4",
+        "limitation": "fdabe24e58ac3355c88146c3b417c498234c2cc433e5efb862c11d2bfe936393"
+      }
     },
     "sun_times": {
       "name": "日出日落时间计算",
       "description": "根据日期和坐标计算日出与日落时间。",
       "source_name": "sun_times",
-      "source_description": "Calculate solar rise and set times by date and coordinate."
+      "source_description": "Calculate solar rise and set times by date and coordinate.",
+      "profile": {
+        "function": "查询指定地点的日出、日落、黎明、黄昏和白昼时长。",
+        "tags": [
+          "日出",
+          "日落",
+          "日光",
+          "黎明",
+          "黄昏",
+          "金色",
+          "小时"
+        ],
+        "when_to_use": "规划日落风景摄影，或估计白昼时数。",
+        "limitation": "不预测云量，也不保证能看到太阳。"
+      },
+      "source_profile_sha256": {
+        "function": "97dfaa99fea8363ba0bb88e89c5f0c94255480773fd9261078a5c309f65cc2e3",
+        "tags": "bf2556bf3f9a21a50e8f9b61c4af8944c67426a019a57e5e336e6e9177a7c418",
+        "when_to_use": "9cfcf26f687b166dda1495207e7147e76027fbf861415cc6f8afc8d2cd5d82c7",
+        "limitation": "2e7ac57facd33c02fbdec6e6dccd778b441802c0359937df96b9687169370d8a"
+      }
     },
     "marine_tides": {
       "name": "潮汐预报查询",
       "description": "返回指定沿海站点的潮汐预报。",
       "source_name": "marine_tides",
-      "source_description": "Return tide predictions for a coastal station."
+      "source_description": "Return tide predictions for a coastal station.",
+      "profile": {
+        "function": "查询海水水位以及高潮（满潮）和低潮的时间。",
+        "tags": [
+          "潮汐",
+          "海洋",
+          "海洋",
+          "高",
+          "低",
+          "海岸",
+          "水"
+        ],
+        "when_to_use": "根据每日潮汐时刻安排海岸步行。",
+        "limitation": "未获认证可用于航海或紧急决策；不包含天气引起的风暴潮。"
+      },
+      "source_profile_sha256": {
+        "function": "2b2444eeda3b448e5c6c25ceaf2ff77b7b5dc02ad8cb24e3e90ecc7b8d1a8c71",
+        "tags": "11833e9c3d5648a58c97b824ddf4892f85d8bfb1634723b91162895bc3b8459d",
+        "when_to_use": "a802fd9fd911ebf98e79b81b98e46de2cb26156c661e59d2008ccaaba1452588",
+        "limitation": "26a9bf4b3dd78f83576bf6980193bd43e5e6e52d1a5d03a3e4545d652081b30d"
+      }
     },
     "table_filter": {
       "name": "表格行筛选",
       "description": "根据列的条件筛选表格行。",
       "source_name": "table_filter",
-      "source_description": "Filter tabular rows with column predicates."
+      "source_description": "Filter tabular rows with column predicates.",
+      "profile": {
+        "function": "仅保留电子表格或 CSV 中符合数值、日期或文本条件的记录。",
+        "tags": [
+          "表格",
+          "CSV",
+          "电子表格",
+          "行",
+          "筛选",
+          "选择"
+        ],
+        "when_to_use": "筛选高于某一阈值的销售额，或提取指定月份的记录。",
+        "limitation": "不聚合数据行、不连接表格，也不修改源文件。"
+      },
+      "source_profile_sha256": {
+        "function": "0475e404ec52db2c91badf8e26709ca597e4992ab38ba344d9d8be6af90faa19",
+        "tags": "6c4b617d7606b6e3805f1c7e890ea2f527ef982c01acd2019c152b70716e054a",
+        "when_to_use": "b3c21c050d6f7b5946756d518cc2b0496630ee2ad338f1ee92bbfcc6e2727a01",
+        "limitation": "7f6fd31080b6f9ca3e6d1621174fa3700bad521193746ee69d4dd4caa312cd15"
+      }
     },
     "table_group": {
       "name": "表格分组汇总",
       "description": "根据分组键列和聚合函数汇总表格数据。",
       "source_name": "table_group",
-      "source_description": "Aggregate a table by key columns and reduction functions."
+      "source_description": "Aggregate a table by key columns and reduction functions.",
+      "profile": {
+        "function": "按分组汇总数据，计算总和、平均值、数量、最小值和最大值。",
+        "tags": [
+          "分组",
+          "聚合",
+          "表格",
+          "求和",
+          "平均值",
+          "计数",
+          "类别"
+        ],
+        "when_to_use": "按地区计算总收入，或按客户群计算平均支出。",
+        "limitation": "需要干净的数值列；不能推断缺失值。"
+      },
+      "source_profile_sha256": {
+        "function": "ed91bc0910ab19202230dcf2e1d910f21620f31406ab2eeed37f72ad806da9ab",
+        "tags": "c8608ed29064a2352d8feb7ddd3887e73e130cefdc4ad55b8f6d101babc46d95",
+        "when_to_use": "da77442fc435b5d8b2e3552b07c86e75b319fe2581680149027f684af72fe1b3",
+        "limitation": "a1d6099de06609b97997294b7f1439148851fc95f0d2f6fd0d3ff9256a860a39"
+      }
     },
     "table_join": {
       "name": "表格关联",
       "description": "使用指定键关联两个表格数据集。",
       "source_name": "table_join",
-      "source_description": "Join two tabular datasets on specified keys."
+      "source_description": "Join two tabular datasets on specified keys.",
+      "profile": {
+        "function": "利用共同标识符，合并两个 CSV 文件或电子表格中的记录。",
+        "tags": [
+          "连接",
+          "合并",
+          "表格",
+          "查询",
+          "键",
+          "客户",
+          "数据"
+        ],
+        "when_to_use": "通过匹配的客户 ID，将客户资料附加到销售记录。",
+        "limitation": "重复键可能使结果行数成倍增加；不进行模糊实体匹配。"
+      },
+      "source_profile_sha256": {
+        "function": "df133b8099202e843c2d4ee5b37cebe846aa9482cfa910d1018ff33042339baa",
+        "tags": "a2f9e822185d742f925d2d8bc077b629ebd9ea156492b7270dfa553e25e66f94",
+        "when_to_use": "ee918048c70ed2926a8dcf798c392e6584b37ee361023f37050e228a7e100794",
+        "limitation": "eea255e32ccaa6721a5dd66f9e1c9dd8d3405b08fae3c1373e3e1fa32a4b2724"
+      }
     },
     "table_profile": {
       "name": "表格数据概况",
       "description": "计算数据结构、空值数量和各列的描述性统计信息。",
       "source_name": "table_profile",
-      "source_description": "Compute schema, null counts, and column-level descriptive statistics."
+      "source_description": "Compute schema, null counts, and column-level descriptive statistics.",
+      "profile": {
+        "function": "检查数据集质量、缺失值、数据类型、分布和汇总统计。",
+        "tags": [
+          "数据",
+          "质量",
+          "缺失",
+          "空值",
+          "数据结构",
+          "统计",
+          "概况"
+        ],
+        "when_to_use": "在分析前检查 CSV，并找出存在缺失观测的列。",
+        "limitation": "不修复缺失条目，也不认证数据准确性。"
+      },
+      "source_profile_sha256": {
+        "function": "2948f7e3f0e89773a1246ec4f9a5a4ccd0cb3c56491c8e32757d7f6a21cc2dd4",
+        "tags": "2276411a85ee5c597c729ee0bc79a89bc577beafefedfe06010335a119122d7c",
+        "when_to_use": "4d041683337770add05bc6431831437d39d15b12ff83057c01d462252e538137",
+        "limitation": "bb7b6c8c01170f767db467a560b905c2f53b217c63b4ef5356be255e8ffdecae"
+      }
     },
     "chart_line": {
       "name": "折线图绘制",
       "description": "根据有序的 x/y 数值绘制折线图。",
       "source_name": "chart_line",
-      "source_description": "Render a line chart from ordered x/y values."
+      "source_description": "Render a line chart from ordered x/y values.",
+      "profile": {
+        "function": "绘制时间序列趋势、随日期的变化及数值轨迹对比。",
+        "tags": [
+          "折线",
+          "图表",
+          "趋势",
+          "时间",
+          "序列",
+          "可视化",
+          "绘图"
+        ],
+        "when_to_use": "展示月收入随时间的变化，或可视化历史温度。",
+        "limitation": "需要结构化数值数据；不能从图片中提取数值。"
+      },
+      "source_profile_sha256": {
+        "function": "1e3a5667c72490d4b8ac70bb06c12a2c76ecb8a75eeced1da2007a6a22f672e4",
+        "tags": "f9bdce51285a41f51ed4e1b0b7eb5abf2200cdc387177117818ed549a9232c2a",
+        "when_to_use": "8fd86b98bbfad0f16e5b3c2c697f2b35f3bfe063170878a1717db1b6f9c1ad67",
+        "limitation": "558a7732440f0129b5ee48f9e4339594fff2add9b93f39cc98fde64ada731075"
+      }
     },
     "chart_bar": {
       "name": "条形图绘制",
       "description": "根据类别标签和数值绘制条形图。",
       "source_name": "chart_bar",
-      "source_description": "Render categorical bar charts from labels and values."
+      "source_description": "Render categorical bar charts from labels and values.",
+      "profile": {
+        "function": "用横向或纵向条形图，展示离散分组之间的数值比较。",
+        "tags": [
+          "条形图",
+          "图表",
+          "比较",
+          "类别",
+          "排名",
+          "可视化"
+        ],
+        "when_to_use": "在完成数据分组后，比较各地区的销售总额。",
+        "limitation": "不适用于连续地理空间地图或原始文本分析。"
+      },
+      "source_profile_sha256": {
+        "function": "d1e5bc755e6ea0e8cd1c7d6bb58f867d41caf60175feb39bc06e1f5b9a0851b4",
+        "tags": "9c894bc8e21635561c49ddaa2268409fd72c4df6e896c2947259ff5c528ad27f",
+        "when_to_use": "0e49f6e33750db9d623ddb66d23659ccf84f64918cce9f6a8d8e8a1d68ad3568",
+        "limitation": "8cccf21f3b8afee5ce7a468a7be5c6cb9c561c837dc87c0a31b6d367bf96429b"
+      }
     },
     "pdf_extract": {
       "name": "PDF 文本提取",
       "description": "从 PDF 文档中提取文本和元数据。",
       "source_name": "pdf_extract",
-      "source_description": "Extract text and metadata from a PDF document."
+      "source_description": "Extract text and metadata from a PDF document.",
+      "profile": {
+        "function": "从 PDF 文件读取可选择的文本、页面内容和文档元数据。",
+        "tags": [
+          "PDF",
+          "文档",
+          "提取",
+          "文本",
+          "读取",
+          "页面"
+        ],
+        "when_to_use": "将可搜索的 PDF 转换为纯文本，用于分析或摘要。",
+        "limitation": "仅包含扫描图片的页面需要 OCR；原始排版可能无法保留。"
+      },
+      "source_profile_sha256": {
+        "function": "3994dd1aa3af6bf16b6510f5f7bf45312a89424e8ab84de822d52613eab98f91",
+        "tags": "0b38a26b088f2176ff885df523865d61b779b012f5eeb3b6252f1e7d886b23b9",
+        "when_to_use": "13222ca0fbf5539128a75965ea5ad8eb5e13ece39f1e3b9f8b842489f1e41b14",
+        "limitation": "065e3e18125c089fa7ebd902b148d597513019448485e287eb67cbe2b430e5d9"
+      }
     },
     "ocr_image": {
       "name": "图像文字识别",
       "description": "识别栅格图像中的文字区域。",
       "source_name": "ocr_image",
-      "source_description": "Recognize text regions in raster images."
+      "source_description": "Recognize text regions in raster images.",
+      "profile": {
+        "function": "将拍摄、扫描或图像中的文字转换为机器可读文本。",
+        "tags": [
+          "光学字符识别（OCR）",
+          "扫描",
+          "图像",
+          "识别",
+          "文本",
+          "收据"
+        ],
+        "when_to_use": "读取扫描页面，或从收据照片中提取文字。",
+        "limitation": "手写内容、低分辨率和复杂表格会降低识别准确率。"
+      },
+      "source_profile_sha256": {
+        "function": "7bd834f3c8a714cb80ac1ce0d02e413174aed87c6ea79746c456dc2923ffa01a",
+        "tags": "33f56d9a55103f3888f574eb7ff52d53c1807bf161165fbf4781efdddff5310b",
+        "when_to_use": "98f0c08eb7624eb1bc25ea0ca4ae2da02d93851fdfea4964a8e06908f4e61189",
+        "limitation": "1f09ed40a8322ce1139a00d960bca50ad0ed537493592e9c7e3e00bad017a64c"
+      }
     },
     "document_summary": {
       "name": "文档摘要生成",
       "description": "将输入文本压缩为长度受限的摘要。",
       "source_name": "document_summary",
-      "source_description": "Condense an input text into a length-bounded summary."
+      "source_description": "Condense an input text into a length-bounded summary.",
+      "profile": {
+        "function": "概括长文档、突出主要观点，并生成简明阅读笔记。",
+        "tags": [
+          "摘要",
+          "简洁",
+          "报告",
+          "关键",
+          "要点",
+          "文档"
+        ],
+        "when_to_use": "从长报告中提取文本后，生成简短概述。",
+        "limitation": "需要提供文本；不读取 PDF 二进制文件，也不核实事实陈述。"
+      },
+      "source_profile_sha256": {
+        "function": "e76267d19f0a7c99d6867283e62c2b985b4d59b0023c603cb146c40adba64004",
+        "tags": "63f5b72d23b119637c8749fd88886fce029928981cad30c5edfe90ef047bd2c1",
+        "when_to_use": "217cc329a232c2dc9ecc9e5946590d8c82379b426a938692e4eb46f2a85fc6d8",
+        "limitation": "698427dd6d543dae19829198e5827404133f67b8428c99bae3a8558dd64e2f00"
+      }
     },
     "text_translate": {
       "name": "文本翻译",
       "description": "将文本字符串翻译为指定语言代码对应的语言。",
       "source_name": "text_translate",
-      "source_description": "Translate a text string to a requested language code."
+      "source_description": "Translate a text string to a requested language code.",
+      "profile": {
+        "function": "在不同语言之间转换书面内容，并保留其含义。",
+        "tags": [
+          "翻译",
+          "语言",
+          "英文",
+          "中文",
+          "多语言"
+        ],
+        "when_to_use": "将中文笔记整理为英文版本，或理解外语文本。",
+        "limitation": "不保证提供认证翻译，也不保证保留复杂文档排版。"
+      },
+      "source_profile_sha256": {
+        "function": "c3d384b4c817cb9681e1008fe9a1c2b03351516a09ba07a1fc0958cc12a369db",
+        "tags": "c2eed7f07f9d29136231ab8b4cfbc2ada528089f4cf5241b03579e403e112e3a",
+        "when_to_use": "67a5dc6546362226608c23957532b602367a0f35a02b0106a71d489c40a5a279",
+        "limitation": "8444362cdf89c6b54224b1b6bf61508d367972eb140986a504687d67ef5d1f2d"
+      }
     },
     "document_compare": {
       "name": "文档版本比较",
       "description": "计算不同文档版本之间的结构化文本差异。",
       "source_name": "document_compare",
-      "source_description": "Compute a structured textual diff between document versions."
+      "source_description": "Compute a structured textual diff between document versions.",
+      "profile": {
+        "function": "标出报告或政策两个版本之间的新增、删除和修改。",
+        "tags": [
+          "差异",
+          "比较",
+          "文档",
+          "版本",
+          "变更",
+          "修订"
+        ],
+        "when_to_use": "在批准修订文档前，检查具体改动。",
+        "limitation": "仅比较文本差异，不判断法律或事实是否正确。"
+      },
+      "source_profile_sha256": {
+        "function": "2327941741f761c45143c3ab76d3d50deaf54201fc9f6f5901e2315580e28784",
+        "tags": "17af48d089c0c3ab6ba0e664affbdf3751af75bed7402b8154b243beea1ed7db",
+        "when_to_use": "4309135fc18cba18abd49a9f83a72a1034d828468a00e34d66f07f83d2e47636",
+        "limitation": "8d19803ff3b166e5a3326f305a1e9830252c48c98c1cbae9b40bf496827e279a"
+      }
     },
     "markdown_export": {
       "name": "Markdown 导出",
       "description": "将 Markdown 输入渲染为 HTML 或 PDF。",
       "source_name": "markdown_export",
-      "source_description": "Render Markdown input as HTML or PDF output."
+      "source_description": "Render Markdown input as HTML or PDF output.",
+      "profile": {
+        "function": "将带格式的 Markdown 笔记转换为可打印文档或网页。",
+        "tags": [
+          "Markdown",
+          "导出",
+          "渲染",
+          "HTML",
+          "PDF",
+          "发布"
+        ],
+        "when_to_use": "制作可打印的笔记版本，或分发带格式的报告。",
+        "limitation": "不能从已有 PDF 提取文本，也不能向托管服务上传文件。"
+      },
+      "source_profile_sha256": {
+        "function": "ca1c73f762a6d5b7d21ce6a841566e385b143286f1a0334cdac7661b77374d18",
+        "tags": "5c6f67260b1015595b82c3a4e72a534005f84769bdd0ca257ecef6cf4ccf9e16",
+        "when_to_use": "4db49241a7458a11852c8815448e2877058e1b414e10deb72fac5085ffad9203",
+        "limitation": "7e82a5bfbb21cc05c08fce37c3e1ccbd3741fe983a13955e77c09d905800e253"
+      }
     },
     "email_search": {
       "name": "邮件搜索",
       "description": "使用文本和日期条件搜索邮箱中的邮件。",
       "source_name": "email_search",
-      "source_description": "Search mailbox messages with text and date filters."
+      "source_description": "Search mailbox messages with text and date filters.",
+      "profile": {
+        "function": "按发件人、主题、内容、附件或时间范围查找历史邮件。",
+        "tags": [
+          "电子邮件",
+          "收件箱",
+          "检索",
+          "消息",
+          "发件人",
+          "附件"
+        ],
+        "when_to_use": "查找以前的对话，或取回确认邮件。",
+        "limitation": "只读；不发送消息，也不下载任意附件。"
+      },
+      "source_profile_sha256": {
+        "function": "ce783e26e20683f881982e6afc6e32d9ffa485dac52be6e48dca7cc54dbb5e1c",
+        "tags": "c84024dfd5a87c26c33fe44661d0782a369707830a07461f0dee398e14d15eee",
+        "when_to_use": "9528b05263c5dfc1ffc97815cf80fae0fced5ae930e80e10b4bf3cd3463d0156",
+        "limitation": "4af3b90cb1e3eb081cc41d44252f50247e2435ab7ce0506f7b9ce868dcce68a7"
+      }
     },
     "email_send": {
       "name": "邮件发送",
       "description": "向指定的邮件收件人发送邮件。",
       "source_name": "email_send",
-      "source_description": "Send a message to specified email recipients."
+      "source_description": "Send a message to specified email recipients.",
+      "profile": {
+        "function": "将含主题、正文和已批准附件的邮件发送到指定地址。",
+        "tags": [
+          "发送",
+          "电子邮件",
+          "消息",
+          "收件人",
+          "邮件"
+        ],
+        "when_to_use": "在核对收件人与内容后，通过邮件分享已准备好的更新。",
+        "limitation": "需要授权；不能搜索历史邮件或安排会议。"
+      },
+      "source_profile_sha256": {
+        "function": "1c007e6b0ca055bf75c32dfb4ca9cfb078e729a823569b9fa850140a69a23633",
+        "tags": "1281057ce443f82aeed012f834672ac5ac1bab07dbb81c0850a4f04ac0c11f2b",
+        "when_to_use": "86b337aa6c89c13c5233226639bddc1126f67076b8d56447565725de3a423530",
+        "limitation": "58a1eae599fc41acb5e18f52edcb3ba227ad90e285baca4f16a8923db1f6d179"
+      }
     },
     "calendar_freebusy": {
       "name": "日历忙闲查询",
       "description": "返回指定日历在给定时间范围内已被占用的时段。",
       "source_name": "calendar_freebusy",
-      "source_description": "Return occupied intervals for a calendar and time window."
+      "source_description": "Return occupied intervals for a calendar and time window.",
+      "profile": {
+        "function": "检查日程中的可用时间，并找出已有事件之间的空闲时段。",
+        "tags": [
+          "日历",
+          "可用情况",
+          "空闲",
+          "忙碌",
+          "会议",
+          "日程"
+        ],
+        "when_to_use": "在创建邀请前寻找可用会议时段。",
+        "limitation": "只读；时间空闲不代表对方同意见面。"
+      },
+      "source_profile_sha256": {
+        "function": "d2736029cd10e1f37ebb4165dacd4add0ac247599ece940ee2a9654557253d08",
+        "tags": "c9d6f47b6774457c1889ba2d5f4ae4b3de9632178f8569e101cf6a6b21e508c7",
+        "when_to_use": "af2ad130396904f6d67fdf600ab812c72f2f139059276e4ef405e8baa830dbc5",
+        "limitation": "d3b8b4d98555946977fbcbffa133933843204adad2a69f41fb3ba84f2980df57"
+      }
     },
     "calendar_create": {
       "name": "日历事件创建",
       "description": "根据标题、起止时间和参会人标识创建日历事件。",
       "source_name": "calendar_create",
-      "source_description": "Create an event with title, times, and attendee identifiers."
+      "source_description": "Create an event with title, times, and attendee identifiers.",
+      "profile": {
+        "function": "添加日历预约，并邀请参会者参加已安排的会议。",
+        "tags": [
+          "日历",
+          "会议",
+          "邀请",
+          "预约",
+          "事件"
+        ],
+        "when_to_use": "在确认可用时间后，预订已审核的会议时段。",
+        "limitation": "发送邀请需要授权；不自动解决时间冲突。"
+      },
+      "source_profile_sha256": {
+        "function": "c8f80c61e64cfd08a0bb81cb4e6ad30c53c4f1eaecb87aeb866f117d9a0ff1cc",
+        "tags": "0910252f453acc0ef103a2ffbee1346ff8f1a709b942c1562e1ccbf254772647",
+        "when_to_use": "58d5d2bc94783ae2858c4e162269e044aa11f8ce78ae57f7bdc623ffa8e352fd",
+        "limitation": "5274909232ad3a073abf2f61de06147c806d8437b0906dff3f70448e0b27fd99"
+      }
     },
     "task_create": {
       "name": "任务创建",
       "description": "根据任务文本、负责人和截止日期创建任务。",
       "source_name": "task_create",
-      "source_description": "Create a task with text, assignee, and due date."
+      "source_description": "Create a task with text, assignee, and due date.",
+      "profile": {
+        "function": "记录待办事项的负责人、截止日期和完成状态。",
+        "tags": [
+          "任务",
+          "待办事项",
+          "提醒",
+          "截止日期",
+          "行动",
+          "项目"
+        ],
+        "when_to_use": "在会议结束后跟踪已达成一致的行动事项。",
+        "limitation": "不发送日历邀请，也不执行任务本身。"
+      },
+      "source_profile_sha256": {
+        "function": "4abe28cd3cbcdfdaa236b6ff5152bd1fb50807426ceed474f143c972ea0cb325",
+        "tags": "ead77800f39881bef7be656d07a1f4f5ebd7db53189ad1ec1cd07bc72117c19d",
+        "when_to_use": "676a575324ff501369317453614378286aac7a6097c67600245f3cf5200bfaeb",
+        "limitation": "788a32c7356262dc04d3a03c3d839a89e41a0fc7923e3e4d3cbf725845658866"
+      }
     },
     "contact_lookup": {
       "name": "联系人查询",
       "description": "在通讯录中查找指定个人或组织。",
       "source_name": "contact_lookup",
-      "source_description": "Resolve a person or organization in an address book."
+      "source_description": "Resolve a person or organization in an address book.",
+      "profile": {
+        "function": "按姓名查找已保存的电子邮件地址、电话号码和联系资料。",
+        "tags": [
+          "联系人",
+          "地址",
+          "簿册",
+          "电子邮件",
+          "人员",
+          "目录"
+        ],
+        "when_to_use": "在发送更新前核实收件人地址。",
+        "limitation": "仅搜索已保存的联系人，不根据有歧义的姓名推断身份。"
+      },
+      "source_profile_sha256": {
+        "function": "df7264c3148b4f5f2a71871da8f801c84cd8ea38c5933d3146d4273eb6ea116e",
+        "tags": "9395155c1935929dee0518be4a7ad943447932675a871867be6a2c00914fea4d",
+        "when_to_use": "c945d874b6ec1749df48710bf8795fca1257011b65911f540aa7b78d6032ce1b",
+        "limitation": "075924cb086fe2f5292698952cefdf5a4d0842dac912925944055b74db5c52bb"
+      }
     },
     "repo_search": {
       "name": "代码仓库搜索",
       "description": "在受版本控制的源文件中搜索文本模式。",
       "source_name": "repo_search",
-      "source_description": "Search tracked source files for text patterns."
+      "source_description": "Search tracked source files for text patterns.",
+      "profile": {
+        "function": "在代码仓库中定位函数、符号、配置值和代码引用。",
+        "tags": [
+          "代码",
+          "代码仓库",
+          "检索",
+          "函数",
+          "符号",
+          "实现"
+        ],
+        "when_to_use": "在修改接口前，找到其实现位置。",
+        "limitation": "只读文本搜索；不执行或修改代码。"
+      },
+      "source_profile_sha256": {
+        "function": "990a8967e6fea471874c13be7e0be46d1ca22ba375110c7f25917afeb92eb3eb",
+        "tags": "69a9a84c55a948c5bd41b93203b083c8877035725b12ad864b88234fbc964b18",
+        "when_to_use": "de39c6eb8a92e27ba83d8cf6378a48cc1ce720fa9e5c047159de9b177d370439",
+        "limitation": "3064824daaa65de4965b8eb06bced23e75c7bdba3a41cfb647997ee7b7393d99"
+      }
     },
     "repo_diff": {
       "name": "Git 差异查看",
       "description": "返回两个 Git 引用之间发生变更的文件及补丁。",
       "source_name": "repo_diff",
-      "source_description": "Return changed files and patches between git references."
+      "source_description": "Return changed files and patches between git references.",
+      "profile": {
+        "function": "查看不同提交之间的源代码差异、修改内容和受影响行。",
+        "tags": [
+          "Git",
+          "差异",
+          "提交",
+          "变更",
+          "补丁",
+          "评审"
+        ],
+        "when_to_use": "审查拉取请求中的改动，或比较发布分支。",
+        "limitation": "不运行测试，也不合并分支。"
+      },
+      "source_profile_sha256": {
+        "function": "d178c2035bbabdec4d805b78fd659b1d4a78323e5d1050eec6dc01238e45520f",
+        "tags": "2b286d3e144f75df0873614a11052a9340c2adf85a5d38eb58c1a7b76c53f5f5",
+        "when_to_use": "d157dbc64dcbaa073225b54ddfc4ecb58795c1a701dea318273754a0e0e0142d",
+        "limitation": "f55bf620944b0045348d61e8078e8f87dcfcc39c8fdccb2380b9a48e030ed9d0"
+      }
     },
     "test_run": {
       "name": "项目测试运行",
       "description": "执行已配置的项目测试命令。",
       "source_name": "test_run",
-      "source_description": "Execute a configured project test command."
+      "source_description": "Execute a configured project test command.",
+      "profile": {
+        "function": "运行测试套件，并收集通过、失败和错误诊断结果。",
+        "tags": [
+          "测试",
+          "套件",
+          "单元",
+          "集成",
+          "失败",
+          "检查"
+        ],
+        "when_to_use": "验证代码修改，或复现失败的自动化测试。",
+        "limitation": "会执行项目代码；需要隔离环境和明确选定的命令。"
+      },
+      "source_profile_sha256": {
+        "function": "eb0481d13be3e82decf1968c80c5fbfe30a8ce63ba5ed886cf2ad1dbdd5a4c53",
+        "tags": "342f003d690f53bdfc89f54ce81fec1092247df82a91ec6eb2683fc9630bfa79",
+        "when_to_use": "1278238e9720e91a971cbbf114f62a4b3b841ca7653361ebdec6fad796655f46",
+        "limitation": "fb07cfaa2a4f222e051e3e575c6e423eab1487b2be00aad68a58a5c2d8a326e6"
+      }
     },
     "ci_status": {
       "name": "持续集成状态查询",
       "description": "读取代码仓库指定修订版本的工作流运行状态。",
       "source_name": "ci_status",
-      "source_description": "Read workflow run state for a repository revision."
+      "source_description": "Read workflow run state for a repository revision.",
+      "profile": {
+        "function": "检查持续集成任务是已通过、已失败，还是仍在排队。",
+        "tags": [
+          "持续集成（CI）",
+          "构建",
+          "工作流",
+          "检查",
+          "状态",
+          "流水线"
+        ],
+        "when_to_use": "查看拉取请求的自动化构建进度。",
+        "limitation": "只读；不重新运行工作流、不部署，也不修复失败代码。"
+      },
+      "source_profile_sha256": {
+        "function": "bcab620baf3b785b8caed242b63ff65de95efae7440f782515d464a0c72e4fff",
+        "tags": "b4b08fd0c28aea78821a9e6b1e1c9c1f2a3b51ec19fecba11f03c7f31936bf64",
+        "when_to_use": "f42e43f8dfd654b34e8c02f4bfe200671cebacd39880e4bd1dfca7f0f408dc95",
+        "limitation": "573aababb00de1adb3700e4e61fe6b9e06b2454bf95e089328cefd5a02788219"
+      }
     },
     "issue_search": {
       "name": "项目议题搜索",
       "description": "按标题、标签和状态搜索项目议题。",
       "source_name": "issue_search",
-      "source_description": "Search project issues by title, label and state."
+      "source_description": "Search project issues by title, label and state.",
+      "profile": {
+        "function": "查找缺陷报告、功能请求和已跟踪的工程任务。",
+        "tags": [
+          "议题",
+          "程序缺陷",
+          "功能",
+          "票务",
+          "项目",
+          "检索"
+        ],
+        "when_to_use": "检查已报告的问题是否已经纳入跟踪。",
+        "limitation": "不创建问题、不搜索源代码，也不调整项目优先级。"
+      },
+      "source_profile_sha256": {
+        "function": "3c6961f175961137d606c7da16aee373fc3290db1a97a67abe283e6267d21763",
+        "tags": "937e39414cd92b8bd4e49bfc926762f055c79be698a14ad1aef9d74559c1d3b2",
+        "when_to_use": "fe9abf81db711302f347fd1f7ed0cab5a72dde16f57d08251e57b1038dbf2bd3",
+        "limitation": "9d358f1821a21d4f9dd1477355dc9e18e12c86a95af8a4049e984c5b92f76baa"
+      }
     },
     "package_audit": {
       "name": "依赖漏洞检查",
       "description": "检查依赖锁定文件是否匹配已知漏洞。",
       "source_name": "package_audit",
-      "source_description": "Inspect a dependency lockfile for known vulnerability matches."
+      "source_description": "Inspect a dependency lockfile for known vulnerability matches.",
+      "profile": {
+        "function": "识别影响已安装软件依赖的公开安全公告。",
+        "tags": [
+          "依赖项",
+          "软件包",
+          "安全漏洞",
+          "安全",
+          "审计"
+        ],
+        "when_to_use": "检查项目所用软件包是否存在已公开的安全问题。",
+        "limitation": "不是完整的安全评估；未发现问题并不能证明软件包安全。"
+      },
+      "source_profile_sha256": {
+        "function": "19f5ad141954cca6263a6a6d811839e1109746e4ad158e14a592743a56493cf4",
+        "tags": "39fc81b98d3c03903ddf9866c1e086be3d96c9bcf0b5ea9261f124107d4118dd",
+        "when_to_use": "734e4100816e5978ed5093b3c99553de4c2a3601d2bf88780bd0e38db4f1a898",
+        "limitation": "39e67ea83fea8db8acece05532e5189c3f3e9fb869e5bf23054df85022889d5a"
+      }
     },
     "currency_convert": {
       "name": "货币换算",
       "description": "使用所提供的汇率换算金额。",
       "source_name": "currency_convert",
-      "source_description": "Convert an amount using a quoted exchange rate."
+      "source_description": "Convert an amount using a quoted exchange rate.",
+      "profile": {
+        "function": "使用参考外汇汇率，将金额从一种货币换算为另一种。",
+        "tags": [
+          "货币",
+          "转换",
+          "兑换",
+          "汇率",
+          "美元（USD）",
+          "欧元（EUR）",
+          "资金"
+        ],
+        "when_to_use": "用熟悉的货币估算外币标价商品的成本。",
+        "limitation": "仅提供参考汇率；不转账，也不包含全部银行费用。"
+      },
+      "source_profile_sha256": {
+        "function": "5608490141e6c4d60a045bd2688af2659f906c0ad3809366b7ac8bf2e4c2fbcf",
+        "tags": "853dbd554d09fe383c0875e43fc8e41fd850f42294904b99799b0dda4a0348f6",
+        "when_to_use": "c25a0d7f85b68f027d1b4552c8eeba1e305e1824c51c5bb252bc2a104b68938c",
+        "limitation": "ee6eca3c5a8b163efdcf9fbcfdc6b7a17486ec9c9baf9dcbebd50b67160c4b7c"
+      }
     },
     "unit_convert": {
       "name": "计量单位换算",
       "description": "在量纲兼容的计量单位之间换算数值。",
       "source_name": "unit_convert",
-      "source_description": "Convert values between compatible measurement units."
+      "source_description": "Convert values between compatible measurement units.",
+      "profile": {
+        "function": "将长度、质量、温度、面积和体积测量值换算为其他单位。",
+        "tags": [
+          "单位",
+          "转换",
+          "公制",
+          "英制",
+          "摄氏度",
+          "华氏度"
+        ],
+        "when_to_use": "将天气读数从华氏度转换为摄氏度，或将英里换算为千米。",
+        "limitation": "不能换算不兼容的物理量维度；不提供货币汇率服务。"
+      },
+      "source_profile_sha256": {
+        "function": "4c6374cf6e185d2d0a796b2bde9c4e5856807d08d289544a005ee0d9611f8349",
+        "tags": "513bf455662d1c4c780d24ca92fbaf32d1d7415623e2550323c19dc5ead26030",
+        "when_to_use": "779fa896d66ddcde9196aa99101d0266ac2cc0c986fa7d70d221616f9049c50f",
+        "limitation": "409bf2570b2bc638385343fd76835ae85154513016b56398a6d5c1c17474747a"
+      }
     },
     "calculator": {
       "name": "算术计算",
       "description": "使用数值操作数计算算术表达式。",
       "source_name": "calculator",
-      "source_description": "Evaluate arithmetic expressions using numeric operands."
+      "source_description": "Evaluate arithmetic expressions using numeric operands.",
+      "profile": {
+        "function": "计算总和、乘积、比率、百分比及其他基本数学表达式。",
+        "tags": [
+          "计算",
+          "算术",
+          "百分比",
+          "数学",
+          "数字"
+        ],
+        "when_to_use": "计算百分比变化，或核对数值总和。",
+        "limitation": "不获取实时数值、不提供理财建议，也不求解任意符号方程。"
+      },
+      "source_profile_sha256": {
+        "function": "9ca791815f5031b8e4eb8624804cc801df6f521c3c04767c19fc3722d172c2d1",
+        "tags": "afc73a87023c6770f6f3c4632486b0918c267caa50a461bd6fc3ed58b75c9fd1",
+        "when_to_use": "32c5a1c3077132094bf83f139951d335dc6da73951c41052a7d37489ff1c6d56",
+        "limitation": "3f85d67a7729e600ddef69478927130ba5978d903a8f93602dc84a96c8f2a247"
+      }
     },
     "web_search": {
       "name": "网页搜索",
       "description": "根据文本查询搜索已建立索引的公开网页。",
       "source_name": "web_search",
-      "source_description": "Search indexed public web pages with a text query."
+      "source_description": "Search indexed public web pages with a text query.",
+      "profile": {
+        "function": "查找在线来源、文章、文档和公开信息。",
+        "tags": [
+          "网络",
+          "检索",
+          "互联网",
+          "来源",
+          "研究"
+        ],
+        "when_to_use": "为研究问题寻找相关公开网页。",
+        "limitation": "结果可能过时或不可靠；不包含私人账户数据。"
+      },
+      "source_profile_sha256": {
+        "function": "5d5236ed12068ea6b9c53330bc02a60ee6fbf39c15d8f674789af56fe2adf71d",
+        "tags": "c6ddbb978d7557871009877952106ec7090233499bad608f78f639afe5d2808e",
+        "when_to_use": "e598f241e35741c43eedc6303ba1a2c3a1e21fe02dc107bb3dd0375a2f07b748",
+        "limitation": "e0f1486b6a712fe39dd4bb0a6aabd4ac6007a1d485021eeb162da48f87b70c01"
+      }
     },
     "web_extract": {
       "name": "网页正文提取",
       "description": "从提供的网址中提取主要可读内容。",
       "source_name": "web_extract",
-      "source_description": "Extract main readable content from a supplied web URL."
+      "source_description": "Extract main readable content from a supplied web URL.",
+      "profile": {
+        "function": "读取文章或文档页面，并去除导航等无关内容。",
+        "tags": [
+          "网址（URL）",
+          "页面",
+          "文章",
+          "提取",
+          "网络",
+          "读取",
+          "内容"
+        ],
+        "when_to_use": "在总结已知网页前，先收集其文本。",
+        "limitation": "不绕过付费墙、登录要求或网站访问限制。"
+      },
+      "source_profile_sha256": {
+        "function": "15942bba5089eb4c8561827cbc2b5cda2efa6488649976e09ea9f3dfe8d1497f",
+        "tags": "b3617bc6f6ad8762d155546a916591ac060a57cdfee2da53138f5779fc99903e",
+        "when_to_use": "fc99c35005d3bb477ef7fef214b11ba0d483cc0dbcc86061b72a597de9afcf31",
+        "limitation": "6b9791ef34ffe83ceeb66c52768007150d7509a27789c265295b687b02651703"
+      }
     },
     "url_check": {
       "name": "网址状态检查",
       "description": "获取网址的 HTTP 状态和重定向元数据。",
       "source_name": "url_check",
-      "source_description": "Fetch HTTP status and redirect metadata for URLs."
+      "source_description": "Fetch HTTP status and redirect metadata for URLs.",
+      "profile": {
+        "function": "检查网页链接是否可正常访问或已经失效，并查看重定向。",
+        "tags": [
+          "链接",
+          "网址（URL）",
+          "HTTP",
+          "状态",
+          "失效",
+          "重定向",
+          "正常运行时间"
+        ],
+        "when_to_use": "检查一组文档链接，找出缺失页面。",
+        "limitation": "响应成功并不能证明网站可信，或其内容准确。"
+      },
+      "source_profile_sha256": {
+        "function": "512ac1f7737b419900c3b807263828cc2052f2d53f362751678bb060b69cb920",
+        "tags": "25c0dd635be8e27e7f9622e5fd10919ab5698b46f2b9e9e11115275147f517cf",
+        "when_to_use": "1e543a42ed0f5f2c47f77b0dc0383470634a1e9730271460b7f51630a9b166f3",
+        "limitation": "df583c491f35b2f9e7dc27ba8c69c640468f752ead09d71d57ef7b634de12bc9"
+      }
     }
   },
   "queries": {
