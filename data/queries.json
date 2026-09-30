@@ -1,0 +1,342 @@
+[
+  {
+    "id": "q01",
+    "text": "Find affordable airline tickets to Tokyo and a place to sleep for the weekend.",
+    "labels": [
+      {
+        "id": "flight_search",
+        "relevance": 1
+      },
+      {
+        "id": "hotel_search",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q02",
+    "text": "Is the plane arriving late? I also need driving directions to the airport.",
+    "labels": [
+      {
+        "id": "flight_status",
+        "relevance": 1
+      },
+      {
+        "id": "route_drive",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q03",
+    "text": "Compare train departure schedules between two cities.",
+    "labels": [
+      {
+        "id": "rail_search",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q04",
+    "text": "Find a bus or subway commute and check whether it will rain tomorrow.",
+    "labels": [
+      {
+        "id": "route_transit",
+        "relevance": 1
+      },
+      {
+        "id": "weather_daily",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q05",
+    "text": "Put these street addresses on a map with location pins.",
+    "labels": [
+      {
+        "id": "geo_forward",
+        "relevance": 1
+      },
+      {
+        "id": "map_static",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q06",
+    "text": "Turn GPS coordinates into a readable street address and find nearby cafes.",
+    "labels": [
+      {
+        "id": "geo_reverse",
+        "relevance": 1
+      },
+      {
+        "id": "place_nearby",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q07",
+    "text": "Identify the local time zone of our overseas office before checking meeting availability.",
+    "labels": [
+      {
+        "id": "timezone_lookup",
+        "relevance": 1
+      },
+      {
+        "id": "calendar_freebusy",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q08",
+    "text": "Rank warehouses by driving travel time from multiple stores.",
+    "labels": [
+      {
+        "id": "distance_matrix",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q09",
+    "text": "Show current temperature and air pollution before my outdoor run.",
+    "labels": [
+      {
+        "id": "weather_now",
+        "relevance": 1
+      },
+      {
+        "id": "air_quality",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q10",
+    "text": "Plot last month's rainfall measurements as a time series.",
+    "labels": [
+      {
+        "id": "weather_history",
+        "relevance": 1
+      },
+      {
+        "id": "chart_line",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q11",
+    "text": "Find sunset and high tide times for a coastal photography trip.",
+    "labels": [
+      {
+        "id": "sun_times",
+        "relevance": 1
+      },
+      {
+        "id": "marine_tides",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q12",
+    "text": "Filter sales above 100, sum revenue by region, and compare regions in a bar chart.",
+    "labels": [
+      {
+        "id": "table_filter",
+        "relevance": 1
+      },
+      {
+        "id": "table_group",
+        "relevance": 1
+      },
+      {
+        "id": "chart_bar",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q13",
+    "text": "Merge customer details into sales using customer IDs and inspect missing values.",
+    "labels": [
+      {
+        "id": "table_join",
+        "relevance": 1
+      },
+      {
+        "id": "table_profile",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q14",
+    "text": "Extract selectable text from a PDF and summarize its key points.",
+    "labels": [
+      {
+        "id": "pdf_extract",
+        "relevance": 1
+      },
+      {
+        "id": "document_summary",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q15",
+    "text": "Read a photographed receipt and translate the recognized text into English.",
+    "labels": [
+      {
+        "id": "ocr_image",
+        "relevance": 1
+      },
+      {
+        "id": "text_translate",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q16",
+    "text": "Compare two report versions and produce a printable PDF from Markdown notes.",
+    "labels": [
+      {
+        "id": "document_compare",
+        "relevance": 1
+      },
+      {
+        "id": "markdown_export",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q17",
+    "text": "Find the earlier confirmation email and look up the sender in saved contacts.",
+    "labels": [
+      {
+        "id": "email_search",
+        "relevance": 1
+      },
+      {
+        "id": "contact_lookup",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q18",
+    "text": "Find free meeting slots, create an appointment, and record a follow-up action item.",
+    "labels": [
+      {
+        "id": "calendar_freebusy",
+        "relevance": 1
+      },
+      {
+        "id": "calendar_create",
+        "relevance": 1
+      },
+      {
+        "id": "task_create",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q19",
+    "text": "Send a prepared update to an approved email recipient.",
+    "labels": [
+      {
+        "id": "email_send",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q20",
+    "text": "Find an endpoint implementation, inspect its git changes, and run the test suite.",
+    "labels": [
+      {
+        "id": "repo_search",
+        "relevance": 1
+      },
+      {
+        "id": "repo_diff",
+        "relevance": 1
+      },
+      {
+        "id": "test_run",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q21",
+    "text": "Check the CI workflow status and search for an existing bug report.",
+    "labels": [
+      {
+        "id": "ci_status",
+        "relevance": 1
+      },
+      {
+        "id": "issue_search",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q22",
+    "text": "Audit dependencies for known security vulnerabilities and read the linked advisory page.",
+    "labels": [
+      {
+        "id": "package_audit",
+        "relevance": 1
+      },
+      {
+        "id": "web_extract",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q23",
+    "text": "Convert a price from USD to EUR and calculate the percentage increase.",
+    "labels": [
+      {
+        "id": "currency_convert",
+        "relevance": 1
+      },
+      {
+        "id": "calculator",
+        "relevance": 1
+      }
+    ]
+  },
+  {
+    "id": "q24",
+    "text": "Search for public documentation, check its links for errors, and convert Fahrenheit to Celsius.",
+    "labels": [
+      {
+        "id": "web_search",
+        "relevance": 1
+      },
+      {
+        "id": "url_check",
+        "relevance": 1
+      },
+      {
+        "id": "unit_convert",
+        "relevance": 1
+      }
+    ]
+  }
+]

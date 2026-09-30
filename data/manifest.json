@@ -1,0 +1,45 @@
+{
+  "id": "toolrex-educational-v1",
+  "label": "原创教学样例 · 48 工具 / 24 问题",
+  "kind": "educational",
+  "description": "用于演示检索、画像字段消融与指标计算的原创小型样例。不是官方 benchmark，也不是论文实验结果。",
+  "source": "Original educational fixture authored for this extension; no official dataset rows redistributed.",
+  "provenance": "Concepts and field names follow Tool-REX. All tools, descriptions, profiles and questions in this fixture are independently authored teaching examples. Profiles and judgments are intentionally related educational material, not held-out scientific evaluation.",
+  "license": "Apache-2.0",
+  "language": "en",
+  "version": "1.0.0",
+  "official_repository": "https://github.com/EIT-NLP/Tool-REX",
+  "limitations": [
+    "Small, designed corpus; not representative of the 44,453-tool official candidate pool.",
+    "Hand-authored profile expansions and questions are not an independent test of LLM-generated profiles.",
+    "BM25 lexical baseline; no neural encoder, LLM generation, task execution, or automatic translation."
+  ],
+  "fields": [
+    {
+      "key": "function",
+      "label": "功能描述",
+      "description": "更直观地解释工具能力与输入输出"
+    },
+    {
+      "key": "tags",
+      "label": "关键词标签",
+      "description": "补充与功能相关的主题和同义词"
+    },
+    {
+      "key": "when_to_use",
+      "label": "使用场景",
+      "description": "描述用户在什么任务中可以选择该工具"
+    },
+    {
+      "key": "limitation",
+      "label": "限制说明",
+      "description": "标记能力边界；否定语境也可能引入检索噪声"
+    }
+  ],
+  "default_fields": [
+    "function",
+    "tags",
+    "when_to_use",
+    "limitation"
+  ]
+}

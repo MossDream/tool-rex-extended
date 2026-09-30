@@ -1,0 +1,963 @@
+[
+  {
+    "id": "flight_search",
+    "name": "flight_search",
+    "category": "出行",
+    "description": "Search air itineraries by origin, destination, and departure date.",
+    "raw_text": "flight_search\nSearch air itineraries by origin, destination, and departure date.",
+    "profile": {
+      "function": "Compare airline tickets, available flights, layovers and departure times between airports.",
+      "tags": [
+        "airfare",
+        "airline",
+        "travel",
+        "airport",
+        "itinerary"
+      ],
+      "when_to_use": "Find a cheap plane journey or compare one-way and round-trip air travel options.",
+      "limitation": "Does not reserve, issue tickets, or search trains. Prices can change."
+    }
+  },
+  {
+    "id": "flight_status",
+    "name": "flight_status",
+    "category": "出行",
+    "description": "Retrieve status for a flight number and service date.",
+    "raw_text": "flight_status\nRetrieve status for a flight number and service date.",
+    "profile": {
+      "function": "Track aircraft arrival, departure, cancellation and airport delay information.",
+      "tags": [
+        "flight",
+        "delay",
+        "cancellation",
+        "arrival",
+        "departure"
+      ],
+      "when_to_use": "Check whether a plane is late before meeting someone at the airport.",
+      "limitation": "No ticket search or booking; live observations may lag."
+    }
+  },
+  {
+    "id": "hotel_search",
+    "name": "hotel_search",
+    "category": "出行",
+    "description": "Search lodging inventory by city, dates, and occupancy.",
+    "raw_text": "hotel_search\nSearch lodging inventory by city, dates, and occupancy.",
+    "profile": {
+      "function": "Find hotels, guesthouses and accommodation with nightly prices and amenities.",
+      "tags": [
+        "hotel",
+        "stay",
+        "accommodation",
+        "lodging",
+        "room"
+      ],
+      "when_to_use": "Compare places to sleep near a destination during a business trip or holiday.",
+      "limitation": "Does not make a room reservation or confirm availability."
+    }
+  },
+  {
+    "id": "rail_search",
+    "name": "rail_search",
+    "category": "出行",
+    "description": "Return train itineraries for station codes and travel date.",
+    "raw_text": "rail_search\nReturn train itineraries for station codes and travel date.",
+    "profile": {
+      "function": "Find railway departure schedules, fares and connections between train stations.",
+      "tags": [
+        "train",
+        "rail",
+        "railway",
+        "ticket",
+        "station",
+        "timetable"
+      ],
+      "when_to_use": "Plan an intercity rail trip or compare train departure times.",
+      "limitation": "Cannot search flights, buses, or buy tickets."
+    }
+  },
+  {
+    "id": "route_drive",
+    "name": "route_drive",
+    "category": "出行",
+    "description": "Compute road routes and duration for ordered coordinates.",
+    "raw_text": "route_drive\nCompute road routes and duration for ordered coordinates.",
+    "profile": {
+      "function": "Plan a driving route, road distance, estimated travel time and turn-by-turn directions.",
+      "tags": [
+        "drive",
+        "road",
+        "navigation",
+        "traffic",
+        "directions",
+        "route"
+      ],
+      "when_to_use": "Determine how long a car journey will take between two places.",
+      "limitation": "Not suitable for walking or transit routes; road closures may be delayed."
+    }
+  },
+  {
+    "id": "route_transit",
+    "name": "route_transit",
+    "category": "出行",
+    "description": "Compute public transit journeys between two stops.",
+    "raw_text": "route_transit\nCompute public transit journeys between two stops.",
+    "profile": {
+      "function": "Plan subway, bus and tram connections with walking transfers and departure schedules.",
+      "tags": [
+        "bus",
+        "subway",
+        "metro",
+        "public",
+        "transit",
+        "commute"
+      ],
+      "when_to_use": "Get to work without a car or find a combination of local buses and trains.",
+      "limitation": "Does not book tickets; service disruptions may not be reflected."
+    }
+  },
+  {
+    "id": "geo_forward",
+    "name": "geo_forward",
+    "category": "位置",
+    "description": "Convert a textual address into latitude and longitude.",
+    "raw_text": "geo_forward\nConvert a textual address into latitude and longitude.",
+    "profile": {
+      "function": "Geocode a street address or named place to map coordinates.",
+      "tags": [
+        "geocode",
+        "address",
+        "latitude",
+        "longitude",
+        "coordinates",
+        "map"
+      ],
+      "when_to_use": "Locate a postal address on a map or prepare locations for a routing service.",
+      "limitation": "Ambiguous place names may require a country hint; not reverse geocoding."
+    }
+  },
+  {
+    "id": "geo_reverse",
+    "name": "geo_reverse",
+    "category": "位置",
+    "description": "Resolve a coordinate pair to a human-readable address.",
+    "raw_text": "geo_reverse\nResolve a coordinate pair to a human-readable address.",
+    "profile": {
+      "function": "Reverse-geocode GPS latitude and longitude into the closest street, city and country.",
+      "tags": [
+        "reverse",
+        "geocode",
+        "GPS",
+        "street",
+        "address",
+        "coordinate"
+      ],
+      "when_to_use": "Show where a recorded GPS point is located in readable form.",
+      "limitation": "Does not locate people; approximate points can map to an adjacent street."
+    }
+  },
+  {
+    "id": "place_nearby",
+    "name": "place_nearby",
+    "category": "位置",
+    "description": "Search points of interest near a coordinate and radius.",
+    "raw_text": "place_nearby\nSearch points of interest near a coordinate and radius.",
+    "profile": {
+      "function": "Discover nearby restaurants, cafes, pharmacies, museums and other local businesses.",
+      "tags": [
+        "nearby",
+        "restaurant",
+        "cafe",
+        "attraction",
+        "point",
+        "of",
+        "interest"
+      ],
+      "when_to_use": "Find somewhere to eat around the current map location.",
+      "limitation": "Ratings and opening hours may be stale; cannot make reservations."
+    }
+  },
+  {
+    "id": "timezone_lookup",
+    "name": "timezone_lookup",
+    "category": "位置",
+    "description": "Return an IANA time-zone identifier for a coordinate.",
+    "raw_text": "timezone_lookup\nReturn an IANA time-zone identifier for a coordinate.",
+    "profile": {
+      "function": "Identify a location's local timezone and daylight-saving offset.",
+      "tags": [
+        "timezone",
+        "local",
+        "time",
+        "UTC",
+        "offset",
+        "daylight",
+        "saving"
+      ],
+      "when_to_use": "Determine the local time zone before scheduling meetings across cities.",
+      "limitation": "Does not create calendar events or convert dates automatically."
+    }
+  },
+  {
+    "id": "distance_matrix",
+    "name": "distance_matrix",
+    "category": "位置",
+    "description": "Return pairwise road distances and durations for origin/destination arrays.",
+    "raw_text": "distance_matrix\nReturn pairwise road distances and durations for origin/destination arrays.",
+    "profile": {
+      "function": "Compare driving travel times from many starting points to multiple destinations.",
+      "tags": [
+        "matrix",
+        "multiple",
+        "routes",
+        "road",
+        "distance",
+        "duration"
+      ],
+      "when_to_use": "Choose the closest warehouse or rank venues by travel time for many attendees.",
+      "limitation": "Road distances only; not geographic straight-line distances or live dispatch."
+    }
+  },
+  {
+    "id": "map_static",
+    "name": "map_static",
+    "category": "位置",
+    "description": "Render a raster map with center, zoom, and markers.",
+    "raw_text": "map_static\nRender a raster map with center, zoom, and markers.",
+    "profile": {
+      "function": "Generate a shareable static map image with location pins.",
+      "tags": [
+        "map",
+        "image",
+        "marker",
+        "visual",
+        "location"
+      ],
+      "when_to_use": "Put a map of several venues into a report or travel itinerary.",
+      "limitation": "No interactive navigation, geocoding, or location tracking."
+    }
+  },
+  {
+    "id": "weather_now",
+    "name": "weather_now",
+    "category": "天气",
+    "description": "Get current meteorological observations for a location.",
+    "raw_text": "weather_now\nGet current meteorological observations for a location.",
+    "profile": {
+      "function": "Read current temperature, humidity, wind speed and precipitation conditions.",
+      "tags": [
+        "weather",
+        "temperature",
+        "rain",
+        "wind",
+        "humidity",
+        "current"
+      ],
+      "when_to_use": "Check whether it is raining outside or inspect today's observed temperature.",
+      "limitation": "Current observations only; does not predict conditions on future dates."
+    }
+  },
+  {
+    "id": "weather_daily",
+    "name": "weather_daily",
+    "category": "天气",
+    "description": "Return daily forecast records for coordinates and a date range.",
+    "raw_text": "weather_daily\nReturn daily forecast records for coordinates and a date range.",
+    "profile": {
+      "function": "Predict upcoming temperature, rain probability, wind and weather conditions.",
+      "tags": [
+        "weather",
+        "forecast",
+        "rain",
+        "tomorrow",
+        "weekend",
+        "temperature"
+      ],
+      "when_to_use": "Decide whether to carry an umbrella tomorrow or plan an outdoor weekend.",
+      "limitation": "Forecast uncertainty grows with lead time; cannot guarantee safe conditions."
+    }
+  },
+  {
+    "id": "weather_history",
+    "name": "weather_history",
+    "category": "天气",
+    "description": "Fetch archived daily meteorological records.",
+    "raw_text": "weather_history\nFetch archived daily meteorological records.",
+    "profile": {
+      "function": "Retrieve historical temperature, rainfall and wind measurements for past dates.",
+      "tags": [
+        "historical",
+        "weather",
+        "archive",
+        "rainfall",
+        "past",
+        "climate"
+      ],
+      "when_to_use": "Compare last month's rain with earlier periods or analyze past heat waves.",
+      "limitation": "Historical measurements are not a forecast; station coverage varies."
+    }
+  },
+  {
+    "id": "air_quality",
+    "name": "air_quality",
+    "category": "天气",
+    "description": "Retrieve AQI and pollutant concentrations for coordinates.",
+    "raw_text": "air_quality\nRetrieve AQI and pollutant concentrations for coordinates.",
+    "profile": {
+      "function": "Inspect air pollution, particulate matter, PM2.5, ozone and air quality index.",
+      "tags": [
+        "air",
+        "pollution",
+        "AQI",
+        "particulate",
+        "PM2.5",
+        "smog"
+      ],
+      "when_to_use": "Check air quality before an outdoor run or compare urban pollution readings.",
+      "limitation": "Not medical advice; sensor coverage may be incomplete."
+    }
+  },
+  {
+    "id": "sun_times",
+    "name": "sun_times",
+    "category": "天气",
+    "description": "Calculate solar rise and set times by date and coordinate.",
+    "raw_text": "sun_times\nCalculate solar rise and set times by date and coordinate.",
+    "profile": {
+      "function": "Find sunrise, sunset, dawn, dusk and daylight duration for a location.",
+      "tags": [
+        "sunrise",
+        "sunset",
+        "daylight",
+        "dawn",
+        "dusk",
+        "golden",
+        "hour"
+      ],
+      "when_to_use": "Plan landscape photography at sunset or estimate hours of daylight.",
+      "limitation": "Does not forecast clouds or guarantee visibility of the sun."
+    }
+  },
+  {
+    "id": "marine_tides",
+    "name": "marine_tides",
+    "category": "天气",
+    "description": "Return tide predictions for a coastal station.",
+    "raw_text": "marine_tides\nReturn tide predictions for a coastal station.",
+    "profile": {
+      "function": "Look up sea water levels and the times of high and low tides.",
+      "tags": [
+        "tide",
+        "ocean",
+        "sea",
+        "high",
+        "low",
+        "coast",
+        "water"
+      ],
+      "when_to_use": "Plan a coastal walk around the daily tide timetable.",
+      "limitation": "Not certified for navigation or emergency decisions; weather surges are excluded."
+    }
+  },
+  {
+    "id": "table_filter",
+    "name": "table_filter",
+    "category": "数据",
+    "description": "Filter tabular rows with column predicates.",
+    "raw_text": "table_filter\nFilter tabular rows with column predicates.",
+    "profile": {
+      "function": "Keep only spreadsheet or CSV records that meet numeric, date or text conditions.",
+      "tags": [
+        "table",
+        "CSV",
+        "spreadsheet",
+        "rows",
+        "filter",
+        "select"
+      ],
+      "when_to_use": "Select sales above a threshold or isolate records from a specified month.",
+      "limitation": "Does not aggregate rows, join tables or modify source files."
+    }
+  },
+  {
+    "id": "table_group",
+    "name": "table_group",
+    "category": "数据",
+    "description": "Aggregate a table by key columns and reduction functions.",
+    "raw_text": "table_group\nAggregate a table by key columns and reduction functions.",
+    "profile": {
+      "function": "Summarize grouped data using sums, means, counts, minima and maxima.",
+      "tags": [
+        "group",
+        "aggregate",
+        "table",
+        "sum",
+        "average",
+        "count",
+        "category"
+      ],
+      "when_to_use": "Compute total revenue by region or average spending per customer group.",
+      "limitation": "Requires clean numeric columns; cannot infer missing values."
+    }
+  },
+  {
+    "id": "table_join",
+    "name": "table_join",
+    "category": "数据",
+    "description": "Join two tabular datasets on specified keys.",
+    "raw_text": "table_join\nJoin two tabular datasets on specified keys.",
+    "profile": {
+      "function": "Combine records from two CSV files or spreadsheets using a shared identifier.",
+      "tags": [
+        "join",
+        "merge",
+        "table",
+        "lookup",
+        "key",
+        "customer",
+        "data"
+      ],
+      "when_to_use": "Attach customer details to sales records using matching customer IDs.",
+      "limitation": "Duplicate keys can multiply rows; no fuzzy entity resolution."
+    }
+  },
+  {
+    "id": "table_profile",
+    "name": "table_profile",
+    "category": "数据",
+    "description": "Compute schema, null counts, and column-level descriptive statistics.",
+    "raw_text": "table_profile\nCompute schema, null counts, and column-level descriptive statistics.",
+    "profile": {
+      "function": "Inspect dataset quality, missing values, types, distributions and summary statistics.",
+      "tags": [
+        "data",
+        "quality",
+        "missing",
+        "null",
+        "schema",
+        "statistics",
+        "profile"
+      ],
+      "when_to_use": "Audit a CSV before analysis and locate columns with missing observations.",
+      "limitation": "Does not repair missing entries or certify data accuracy."
+    }
+  },
+  {
+    "id": "chart_line",
+    "name": "chart_line",
+    "category": "数据",
+    "description": "Render a line chart from ordered x/y values.",
+    "raw_text": "chart_line\nRender a line chart from ordered x/y values.",
+    "profile": {
+      "function": "Plot time-series trends, changes over dates and comparisons of numeric trajectories.",
+      "tags": [
+        "line",
+        "chart",
+        "trend",
+        "time",
+        "series",
+        "visualize",
+        "plot"
+      ],
+      "when_to_use": "Show monthly revenue over time or visualize a temperature history.",
+      "limitation": "Requires structured numeric data; cannot extract values from images."
+    }
+  },
+  {
+    "id": "chart_bar",
+    "name": "chart_bar",
+    "category": "数据",
+    "description": "Render categorical bar charts from labels and values.",
+    "raw_text": "chart_bar\nRender categorical bar charts from labels and values.",
+    "profile": {
+      "function": "Visualize numeric comparisons across discrete groups with horizontal or vertical bars.",
+      "tags": [
+        "bar",
+        "chart",
+        "compare",
+        "category",
+        "ranking",
+        "visualization"
+      ],
+      "when_to_use": "Compare total sales between regions after grouping the data.",
+      "limitation": "Not appropriate for continuous geospatial maps or raw text analysis."
+    }
+  },
+  {
+    "id": "pdf_extract",
+    "name": "pdf_extract",
+    "category": "文档",
+    "description": "Extract text and metadata from a PDF document.",
+    "raw_text": "pdf_extract\nExtract text and metadata from a PDF document.",
+    "profile": {
+      "function": "Read selectable text, page contents and document metadata from PDF files.",
+      "tags": [
+        "PDF",
+        "document",
+        "extract",
+        "text",
+        "read",
+        "pages"
+      ],
+      "when_to_use": "Turn a searchable PDF into plain text for analysis or summarization.",
+      "limitation": "Scanned image-only pages require OCR; layout may not be preserved."
+    }
+  },
+  {
+    "id": "ocr_image",
+    "name": "ocr_image",
+    "category": "文档",
+    "description": "Recognize text regions in raster images.",
+    "raw_text": "ocr_image\nRecognize text regions in raster images.",
+    "profile": {
+      "function": "Convert photographed, scanned or image-based writing into machine-readable text.",
+      "tags": [
+        "OCR",
+        "scan",
+        "image",
+        "recognize",
+        "text",
+        "receipt"
+      ],
+      "when_to_use": "Read a scanned page or extract words from a receipt photograph.",
+      "limitation": "Handwriting, low resolution and complex tables reduce accuracy."
+    }
+  },
+  {
+    "id": "document_summary",
+    "name": "document_summary",
+    "category": "文档",
+    "description": "Condense an input text into a length-bounded summary.",
+    "raw_text": "document_summary\nCondense an input text into a length-bounded summary.",
+    "profile": {
+      "function": "Summarize long documents, highlight key ideas and create concise reading notes.",
+      "tags": [
+        "summary",
+        "concise",
+        "report",
+        "key",
+        "points",
+        "document"
+      ],
+      "when_to_use": "Produce a short overview after extracting text from a long report.",
+      "limitation": "Needs supplied text; does not read PDF binaries or verify factual claims."
+    }
+  },
+  {
+    "id": "text_translate",
+    "name": "text_translate",
+    "category": "文档",
+    "description": "Translate a text string to a requested language code.",
+    "raw_text": "text_translate\nTranslate a text string to a requested language code.",
+    "profile": {
+      "function": "Convert written content between languages while preserving its meaning.",
+      "tags": [
+        "translate",
+        "language",
+        "English",
+        "Chinese",
+        "multilingual"
+      ],
+      "when_to_use": "Prepare an English version of Chinese notes or understand foreign text.",
+      "limitation": "Does not guarantee certified translations or preserve complex document layout."
+    }
+  },
+  {
+    "id": "document_compare",
+    "name": "document_compare",
+    "category": "文档",
+    "description": "Compute a structured textual diff between document versions.",
+    "raw_text": "document_compare\nCompute a structured textual diff between document versions.",
+    "profile": {
+      "function": "Highlight additions, deletions and edits between two versions of a report or policy.",
+      "tags": [
+        "diff",
+        "compare",
+        "document",
+        "version",
+        "changes",
+        "revision"
+      ],
+      "when_to_use": "Review what changed before approving a revised document.",
+      "limitation": "Textual differences only; does not judge legal or factual correctness."
+    }
+  },
+  {
+    "id": "markdown_export",
+    "name": "markdown_export",
+    "category": "文档",
+    "description": "Render Markdown input as HTML or PDF output.",
+    "raw_text": "markdown_export\nRender Markdown input as HTML or PDF output.",
+    "profile": {
+      "function": "Convert formatted Markdown notes into a printable document or a web page.",
+      "tags": [
+        "markdown",
+        "export",
+        "render",
+        "HTML",
+        "PDF",
+        "publish"
+      ],
+      "when_to_use": "Prepare a printable version of notes or distribute a formatted report.",
+      "limitation": "Cannot extract text from existing PDFs or upload files to a hosting service."
+    }
+  },
+  {
+    "id": "email_search",
+    "name": "email_search",
+    "category": "协作",
+    "description": "Search mailbox messages with text and date filters.",
+    "raw_text": "email_search\nSearch mailbox messages with text and date filters.",
+    "profile": {
+      "function": "Find past emails by sender, subject, content, attachment or time window.",
+      "tags": [
+        "email",
+        "inbox",
+        "search",
+        "message",
+        "sender",
+        "attachment"
+      ],
+      "when_to_use": "Locate an earlier conversation or retrieve a confirmation email.",
+      "limitation": "Read-only; does not send messages or download arbitrary attachments."
+    }
+  },
+  {
+    "id": "email_send",
+    "name": "email_send",
+    "category": "协作",
+    "description": "Send a message to specified email recipients.",
+    "raw_text": "email_send\nSend a message to specified email recipients.",
+    "profile": {
+      "function": "Deliver an email with a subject, body and approved attachments to named addresses.",
+      "tags": [
+        "send",
+        "email",
+        "message",
+        "recipient",
+        "mail"
+      ],
+      "when_to_use": "Share a prepared update by email after reviewing its recipients and contents.",
+      "limitation": "Requires authorization; cannot search historical mail or schedule meetings."
+    }
+  },
+  {
+    "id": "calendar_freebusy",
+    "name": "calendar_freebusy",
+    "category": "协作",
+    "description": "Return occupied intervals for a calendar and time window.",
+    "raw_text": "calendar_freebusy\nReturn occupied intervals for a calendar and time window.",
+    "profile": {
+      "function": "Inspect scheduling availability and identify free time between existing events.",
+      "tags": [
+        "calendar",
+        "availability",
+        "free",
+        "busy",
+        "meeting",
+        "schedule"
+      ],
+      "when_to_use": "Find open meeting slots before creating an invitation.",
+      "limitation": "Read-only; free time does not imply a person's consent to meet."
+    }
+  },
+  {
+    "id": "calendar_create",
+    "name": "calendar_create",
+    "category": "协作",
+    "description": "Create an event with title, times, and attendee identifiers.",
+    "raw_text": "calendar_create\nCreate an event with title, times, and attendee identifiers.",
+    "profile": {
+      "function": "Add a calendar appointment and invite attendees for a scheduled meeting.",
+      "tags": [
+        "calendar",
+        "meeting",
+        "invite",
+        "appointment",
+        "event"
+      ],
+      "when_to_use": "Book a reviewed meeting time after checking availability.",
+      "limitation": "Requires authorization to send invitations; does not resolve time conflicts automatically."
+    }
+  },
+  {
+    "id": "task_create",
+    "name": "task_create",
+    "category": "协作",
+    "description": "Create a task with text, assignee, and due date.",
+    "raw_text": "task_create\nCreate a task with text, assignee, and due date.",
+    "profile": {
+      "function": "Record a to-do item with an owner, deadline and completion status.",
+      "tags": [
+        "task",
+        "todo",
+        "reminder",
+        "deadline",
+        "action",
+        "item"
+      ],
+      "when_to_use": "Track an agreed action item after a meeting.",
+      "limitation": "Does not send calendar invitations or execute the task itself."
+    }
+  },
+  {
+    "id": "contact_lookup",
+    "name": "contact_lookup",
+    "category": "协作",
+    "description": "Resolve a person or organization in an address book.",
+    "raw_text": "contact_lookup\nResolve a person or organization in an address book.",
+    "profile": {
+      "function": "Find saved email addresses, phone numbers and contact details by name.",
+      "tags": [
+        "contact",
+        "address",
+        "book",
+        "email",
+        "person",
+        "directory"
+      ],
+      "when_to_use": "Verify a recipient's address before sending an update.",
+      "limitation": "Searches saved contacts only and does not infer identity from ambiguous names."
+    }
+  },
+  {
+    "id": "repo_search",
+    "name": "repo_search",
+    "category": "开发",
+    "description": "Search tracked source files for text patterns.",
+    "raw_text": "repo_search\nSearch tracked source files for text patterns.",
+    "profile": {
+      "function": "Locate functions, symbols, configuration values and code references in a repository.",
+      "tags": [
+        "code",
+        "repository",
+        "search",
+        "function",
+        "symbol",
+        "implementation"
+      ],
+      "when_to_use": "Find where an endpoint is implemented before changing it.",
+      "limitation": "Read-only text search; does not execute or modify code."
+    }
+  },
+  {
+    "id": "repo_diff",
+    "name": "repo_diff",
+    "category": "开发",
+    "description": "Return changed files and patches between git references.",
+    "raw_text": "repo_diff\nReturn changed files and patches between git references.",
+    "profile": {
+      "function": "Inspect source-code differences, modifications and affected lines across commits.",
+      "tags": [
+        "git",
+        "diff",
+        "commit",
+        "changes",
+        "patch",
+        "review"
+      ],
+      "when_to_use": "Review what changed in a pull request or compare release branches.",
+      "limitation": "Does not run tests or merge branches."
+    }
+  },
+  {
+    "id": "test_run",
+    "name": "test_run",
+    "category": "开发",
+    "description": "Execute a configured project test command.",
+    "raw_text": "test_run\nExecute a configured project test command.",
+    "profile": {
+      "function": "Run a test suite and collect pass, failure and error diagnostics.",
+      "tags": [
+        "test",
+        "suite",
+        "unit",
+        "integration",
+        "failing",
+        "check"
+      ],
+      "when_to_use": "Validate a code change or reproduce a failing automated test.",
+      "limitation": "Executes project code; isolated environment and explicit command selection are required."
+    }
+  },
+  {
+    "id": "ci_status",
+    "name": "ci_status",
+    "category": "开发",
+    "description": "Read workflow run state for a repository revision.",
+    "raw_text": "ci_status\nRead workflow run state for a repository revision.",
+    "profile": {
+      "function": "Check whether continuous integration jobs passed, failed, or remain queued.",
+      "tags": [
+        "CI",
+        "build",
+        "workflow",
+        "check",
+        "status",
+        "pipeline"
+      ],
+      "when_to_use": "Inspect automated build progress for a pull request.",
+      "limitation": "Read-only; does not rerun workflows, deploy, or fix failing code."
+    }
+  },
+  {
+    "id": "issue_search",
+    "name": "issue_search",
+    "category": "开发",
+    "description": "Search project issues by title, label and state.",
+    "raw_text": "issue_search\nSearch project issues by title, label and state.",
+    "profile": {
+      "function": "Find bug reports, feature requests and tracked engineering work.",
+      "tags": [
+        "issue",
+        "bug",
+        "feature",
+        "ticket",
+        "project",
+        "search"
+      ],
+      "when_to_use": "Check whether a reported bug is already tracked.",
+      "limitation": "Does not create issues, search source code or change project priorities."
+    }
+  },
+  {
+    "id": "package_audit",
+    "name": "package_audit",
+    "category": "开发",
+    "description": "Inspect a dependency lockfile for known vulnerability matches.",
+    "raw_text": "package_audit\nInspect a dependency lockfile for known vulnerability matches.",
+    "profile": {
+      "function": "Identify published security advisories affecting installed software dependencies.",
+      "tags": [
+        "dependency",
+        "package",
+        "vulnerability",
+        "security",
+        "audit"
+      ],
+      "when_to_use": "Check whether a project's packages have known disclosed security issues.",
+      "limitation": "Not a full security assessment; no finding does not prove a package is safe."
+    }
+  },
+  {
+    "id": "currency_convert",
+    "name": "currency_convert",
+    "category": "实用",
+    "description": "Convert an amount using a quoted exchange rate.",
+    "raw_text": "currency_convert\nConvert an amount using a quoted exchange rate.",
+    "profile": {
+      "function": "Translate monetary values between currencies using reference foreign-exchange rates.",
+      "tags": [
+        "currency",
+        "convert",
+        "exchange",
+        "rate",
+        "USD",
+        "EUR",
+        "money"
+      ],
+      "when_to_use": "Estimate the cost of a foreign-priced item in a familiar currency.",
+      "limitation": "Indicative rates only; does not transfer money or include all bank fees."
+    }
+  },
+  {
+    "id": "unit_convert",
+    "name": "unit_convert",
+    "category": "实用",
+    "description": "Convert values between compatible measurement units.",
+    "raw_text": "unit_convert\nConvert values between compatible measurement units.",
+    "profile": {
+      "function": "Change length, mass, temperature, area and volume measurements to another unit.",
+      "tags": [
+        "unit",
+        "convert",
+        "metric",
+        "imperial",
+        "Celsius",
+        "Fahrenheit"
+      ],
+      "when_to_use": "Convert a weather reading from Fahrenheit to Celsius or miles to kilometers.",
+      "limitation": "Incompatible dimensions cannot be converted; not a currency-rate service."
+    }
+  },
+  {
+    "id": "calculator",
+    "name": "calculator",
+    "category": "实用",
+    "description": "Evaluate arithmetic expressions using numeric operands.",
+    "raw_text": "calculator\nEvaluate arithmetic expressions using numeric operands.",
+    "profile": {
+      "function": "Calculate sums, products, ratios, percentages and other basic mathematical expressions.",
+      "tags": [
+        "calculate",
+        "arithmetic",
+        "percentage",
+        "math",
+        "number"
+      ],
+      "when_to_use": "Work out a percentage change or check a numerical total.",
+      "limitation": "Does not retrieve live values, financial advice, or solve arbitrary symbolic equations."
+    }
+  },
+  {
+    "id": "web_search",
+    "name": "web_search",
+    "category": "实用",
+    "description": "Search indexed public web pages with a text query.",
+    "raw_text": "web_search\nSearch indexed public web pages with a text query.",
+    "profile": {
+      "function": "Find online sources, articles, documentation and publicly available information.",
+      "tags": [
+        "web",
+        "search",
+        "internet",
+        "source",
+        "research"
+      ],
+      "when_to_use": "Discover relevant public pages for a research question.",
+      "limitation": "Results may be outdated or unreliable; private account data is excluded."
+    }
+  },
+  {
+    "id": "web_extract",
+    "name": "web_extract",
+    "category": "实用",
+    "description": "Extract main readable content from a supplied web URL.",
+    "raw_text": "web_extract\nExtract main readable content from a supplied web URL.",
+    "profile": {
+      "function": "Read an article or documentation page and remove navigational clutter.",
+      "tags": [
+        "URL",
+        "page",
+        "article",
+        "extract",
+        "web",
+        "read",
+        "content"
+      ],
+      "when_to_use": "Collect the text of a known page before summarizing it.",
+      "limitation": "Does not bypass paywalls, login barriers or site access restrictions."
+    }
+  },
+  {
+    "id": "url_check",
+    "name": "url_check",
+    "category": "实用",
+    "description": "Fetch HTTP status and redirect metadata for URLs.",
+    "raw_text": "url_check\nFetch HTTP status and redirect metadata for URLs.",
+    "profile": {
+      "function": "Check whether web links respond successfully or are broken and inspect redirects.",
+      "tags": [
+        "link",
+        "URL",
+        "HTTP",
+        "status",
+        "broken",
+        "redirect",
+        "uptime"
+      ],
+      "when_to_use": "Audit a list of documentation links for missing pages.",
+      "limitation": "A successful response does not establish a site's trustworthiness or content accuracy."
+    }
+  }
+]
