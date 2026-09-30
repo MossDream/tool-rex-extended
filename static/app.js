@@ -286,7 +286,7 @@
     renderResults(data.raw, $('raw-results'), data, false);
     renderResults(data.expanded, $('expanded-results'), data, true);
     const summary = $('search-summary'); summary.replaceChildren(); summary.hidden = false;
-    const record = el('details', 'run-record'); record.append(el('summary', '', '检索记录'));
+    const record = el('details', 'run-record'); record.append(el('summary', 'type-subheading', '检索记录'));
     const list = el('dl');
     const items = [['查询', data.query], ['返回数量', `Top ${data.k}`], ['扩展字段', data.fields.map(fieldLabel).join('、') || '未启用'], ['耗时', `${fmt(data.timing_ms, 1)} ms`]];
     if (data.judgment && data.judgment.source) items.push(['标注来源', { 'dataset qrels': '数据集相关性标注（qrels）', 'unjudged custom query': '未标注查询' }[data.judgment.source] || data.judgment.source]);
@@ -332,7 +332,7 @@
     metricKeys.forEach(key => {
       const card = el('article', 'metric-card'); const header = el('div', 'metric-card-heading');
       header.title = `${metricTerms[key]}@${data.k}：${metricDescriptions[key]}`;
-      header.append(el('h3', '', metricNames[key]), el('span', `metric-change ${deltaClass(data.delta[key])}`, deltaText(data.delta[key])));
+      header.append(el('h3', 'type-item-title', metricNames[key]), el('span', `metric-change ${deltaClass(data.delta[key])}`, deltaText(data.delta[key])));
       const bar = el('div', 'metric-bar'); const fill = el('span'); fill.style.width = `${Math.max(0, Math.min(1, Number(data.expanded[key]) || 0)) * 100}%`; bar.append(fill);
       card.append(header, el('div', 'metric-main', fmt(data.expanded[key])), el('div', 'metric-baseline', `原始 ${fmt(data.raw[key])} → 扩展 ${fmt(data.expanded[key])}`), bar); $('evaluation-metrics').append(card);
     });
@@ -372,20 +372,20 @@
 
   function renderTool(tool, target, dialog = false) {
     target.replaceChildren(); if (dialog) target.dataset.toolId = tool.id;
-    const heading = el('div', 'tool-detail-heading'); const title = el('div'); const h = el('h2', '', tool.name || tool.id); if (dialog) h.id = 'dialog-title';
+    const heading = el('div', 'tool-detail-heading'); const title = el('div'); const h = el('h2', 'type-title', tool.name || tool.id); if (dialog) h.id = 'dialog-title';
     title.append(h);
     const translated = translationForTool(tool); if (translated) appendTranslation(title, translated.name, tool.name, 'tool-name-translation');
     title.append(el('p', 'tool-id', tool.id)); heading.append(title); if (tool.category) heading.append(el('span', 'category-tag', tool.category)); target.append(heading);
-    const original = el('section', 'detail-section'); const originalLabel = el('h3', 'detail-section-label', '原始文档');
+    const original = el('section', 'detail-section'); const originalLabel = el('h3', 'detail-section-label type-heading', '原始文档');
     original.append(originalLabel, el('p', 'detail-description', tool.description || '暂无原始文档说明'));
     if (translated) appendTranslation(original, (translated.description_kind === 'summary' ? '中文摘要：' : '') + translated.description, tool.description, 'detail-translation');
     if (tool.raw_text && tool.raw_text !== tool.description) { const details = el('details', 'raw-document'); details.append(el('summary', '', '完整原始文档'), el('pre', '', tool.raw_text)); original.append(details); }
     target.append(original);
-    const expanded = el('section', 'detail-section'); const expandedLabel = el('h3', 'detail-section-label', '扩展字段'); expanded.append(expandedLabel);
+    const expanded = el('section', 'detail-section'); const expandedLabel = el('h3', 'detail-section-label type-heading', '扩展字段'); expanded.append(expandedLabel);
     const profile = tool.profile || {}; const keys = [...new Set([...state.fields.map(field => field.key), ...Object.keys(profile)])].filter(key => profile[key] !== undefined);
     if (!keys.length) expanded.append(el('p', 'detail-description', '暂无扩展字段'));
     keys.forEach(key => {
-      const block = el('section', 'profile-field'); const h3 = el('h3', '', fieldLabel(key));
+      const block = el('section', 'profile-field'); const h3 = el('h3', 'type-item-title', fieldLabel(key));
       if (fieldKeys().includes(key)) h3.append(el('span', '', '已启用')); block.append(h3);
       const value = profile[key];
       if (Array.isArray(value)) { const ul = el('ul'); value.forEach(item => ul.append(el('li', '', typeof item === 'object' ? JSON.stringify(item) : item))); if (value.length) block.append(ul); else block.append(el('p', '', '暂无内容')); }
@@ -434,7 +434,7 @@
   $('detail-dialog').addEventListener('close', () => { if (state.requests.dialog) state.requests.dialog.abort(); nextSequence('dialog'); });
   async function openToolDialog(id) {
     $('dialog-content').dataset.toolId = id;
-    const seq = nextSequence('dialog'); const title = el('h2', '', '正在加载工具详情…'); title.id = 'dialog-title'; $('dialog-content').replaceChildren(title); showDialog();
+    const seq = nextSequence('dialog'); const title = el('h2', 'type-title', '正在加载工具详情…'); title.id = 'dialog-title'; $('dialog-content').replaceChildren(title); showDialog();
     try { const data = await api(`/api/tool?id=${encodeURIComponent(id)}`, undefined, 'dialog'); await prepareTranslations([data.tool || data]); if (seq === state.sequences.dialog) renderTool(data.tool || data, $('dialog-content'), true); }
     catch (error) { if (error.name !== 'AbortError' && seq === state.sequences.dialog) { title.textContent = '工具详情加载失败'; $('dialog-content').append(el('p', 'detail-description', errorMessage(error))); } }
   }
@@ -442,7 +442,7 @@
     if (!state.meta) return;
     if (state.requests.dialog) state.requests.dialog.abort(); nextSequence('dialog');
     delete $('dialog-content').dataset.toolId;
-    const dataset = state.meta.dataset || {}; const section = el('section', 'dataset-detail'); const title = el('h2', '', '数据来源'); title.id = 'dialog-title'; section.append(title);
+    const dataset = state.meta.dataset || {}; const section = el('section', 'dataset-detail'); const title = el('h2', 'type-title', '数据来源'); title.id = 'dialog-title'; section.append(title);
     const list = el('dl');
     [['数据集', datasetLabel(dataset)], ['数据标识', dataset.id], ['来源', dataset.source], ['处理方式', dataset.provenance], ['数据规模', `${dataset.tool_count} 个工具，${dataset.query_count} 条已标注查询`]].forEach(([label, value]) => {
       if (value === undefined || value === null) return;
