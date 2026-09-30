@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "locale": "zh-CN",
+  "display_only": true,
+  "metadata": {
+    "purpose": "Chinese display translations only; original datasets, retrieval text, labels and ranking are unchanged.",
+    "tool_description_kind": "translation",
+    "query_kind": "translation",
+    "fallback": "Use original source when no matching translation exists.",
+    "tool_count": 48,
+    "query_count": 60
+  },
+  "tools": {
+    "flight_search": {
+      "name": "航班搜索",
+      "description": "按出发地、目的地和出发日期搜索航班行程。",
+      "source_name": "flight_search",
+      "source_description": "Search air itineraries by origin, destination, and departure date."
+    },
+    "flight_status": {
+      "name": "航班状态查询",
+      "description": "根据航班号和执飞日期查询航班状态。",
+      "source_name": "flight_status",
+      "source_description": "Retrieve status for a flight number and service date."
+    },
+    "hotel_search": {
+      "name": "住宿搜索",
+      "description": "按城市、日期和入住人数搜索住宿房源。",
+      "source_name": "hotel_search",
+      "source_description": "Search lodging inventory by city, dates, and occupancy."
+    },
+    "rail_search": {
+      "name": "火车行程查询",
+      "description": "根据车站代码和出行日期返回火车行程。",
+      "source_name": "rail_search",
+      "source_description": "Return train itineraries for station codes and travel date."
+    },
+    "route_drive": {
+      "name": "驾车路线规划",
+      "description": "根据按顺序排列的坐标计算公路路线和行驶时间。",
+      "source_name": "route_drive",
+      "source_description": "Compute road routes and duration for ordered coordinates."
+    },
+    "route_transit": {
+      "name": "公共交通路线规划",
+      "description": "计算两个站点之间的公共交通行程。",
+      "source_name": "route_transit",
+      "source_description": "Compute public transit journeys between two stops."
+    },
+    "geo_forward": {
+      "name": "地址转坐标",
+      "description": "将文字地址转换为经纬度。",
+      "source_name": "geo_forward",
+      "source_description": "Convert a textual address into latitude and longitude."
+    },
+    "geo_reverse": {
+      "name": "坐标转地址",
+      "description": "将一组经纬度坐标转换为可读地址。",
+      "source_name": "geo_reverse",
+      "source_description": "Resolve a coordinate pair to a human-readable address."
+    },
+    "place_nearby": {
+      "name": "周边地点搜索",
+      "description": "根据坐标和搜索半径查找附近的兴趣点。",
+      "source_name": "place_nearby",
+      "source_description": "Search points of interest near a coordinate and radius."
+    },
+    "timezone_lookup": {
+      "name": "时区查询",
+      "description": "根据坐标返回 IANA 时区标识符。",
+      "source_name": "timezone_lookup",
+      "source_description": "Return an IANA time-zone identifier for a coordinate."
+    },
+    "distance_matrix": {
+      "name": "距离矩阵计算",
+      "description": "根据出发地和目的地数组，返回各起终点组合的公路距离和行驶时间。",
+      "source_name": "distance_matrix",
+      "source_description": "Return pairwise road distances and durations for origin/destination arrays."
+    },
+    "map_static": {
+      "name": "静态地图生成",
+      "description": "根据中心点、缩放级别和位置标记生成栅格地图。",
+      "source_name": "map_static",
+      "source_description": "Render a raster map with center, zoom, and markers."
+    },
+    "weather_now": {
+      "name": "实时天气查询",
+      "description": "获取指定地点当前的气象观测数据。",
+      "source_name": "weather_now",
+      "source_description": "Get current meteorological observations for a location."
+    },
+    "weather_daily": {
+      "name": "逐日天气预报",
+      "description": "根据坐标和日期范围返回逐日天气预报。",
+      "source_name": "weather_daily",
+      "source_description": "Return daily forecast records for coordinates and a date range."
+    },
+    "weather_history": {
+      "name": "历史天气查询",
+      "description": "获取已归档的逐日气象记录。",
+      "source_name": "weather_history",
+      "source_description": "Fetch archived daily meteorological records."
+    },
+    "air_quality": {
+      "name": "空气质量查询",
+      "description": "根据坐标查询空气质量指数（AQI）和污染物浓度。",
+      "source_name": "air_quality",
+      "source_description": "Retrieve AQI and pollutant concentrations for coordinates."
+    },
+    "sun_times": {
+      "name": "日出日落时间计算",
+      "description": "根据日期和坐标计算日出与日落时间。",
+      "source_name": "sun_times",
+      "source_description": "Calculate solar rise and set times by date and coordinate."
+    },
+    "marine_tides": {
+      "name": "潮汐预报查询",
+      "description": "返回指定沿海站点的潮汐预报。",
+      "source_name": "marine_tides",
+      "source_description": "Return tide predictions for a coastal station."
+    },
+    "table_filter": {
+      "name": "表格行筛选",
+      "description": "根据列的条件筛选表格行。",
+      "source_name": "table_filter",
+      "source_description": "Filter tabular rows with column predicates."
+    },
+    "table_group": {
+      "name": "表格分组汇总",
+      "description": "根据分组键列和聚合函数汇总表格数据。",
+      "source_name": "table_group",
+      "source_description": "Aggregate a table by key columns and reduction functions."
+    },
+    "table_join": {
+      "name": "表格关联",
+      "description": "使用指定键关联两个表格数据集。",
+      "source_name": "table_join",
+      "source_description": "Join two tabular datasets on specified keys."
+    },
+    "table_profile": {
+      "name": "表格数据概况",
+      "description": "计算数据结构、空值数量和各列的描述性统计信息。",
+      "source_name": "table_profile",
+      "source_description": "Compute schema, null counts, and column-level descriptive statistics."
+    },
+    "chart_line": {
+      "name": "折线图绘制",
+      "description": "根据有序的 x/y 数值绘制折线图。",
+      "source_name": "chart_line",
+      "source_description": "Render a line chart from ordered x/y values."
+    },
+    "chart_bar": {
+      "name": "条形图绘制",
+      "description": "根据类别标签和数值绘制条形图。",
+      "source_name": "chart_bar",
+      "source_description": "Render categorical bar charts from labels and values."
+    },
+    "pdf_extract": {
+      "name": "PDF 文本提取",
+      "description": "从 PDF 文档中提取文本和元数据。",
+      "source_name": "pdf_extract",
+      "source_description": "Extract text and metadata from a PDF document."
+    },
+    "ocr_image": {
+      "name": "图像文字识别",
+      "description": "识别栅格图像中的文字区域。",
+      "source_name": "ocr_image",
+      "source_description": "Recognize text regions in raster images."
+    },
+    "document_summary": {
+      "name": "文档摘要生成",
+      "description": "将输入文本压缩为长度受限的摘要。",
+      "source_name": "document_summary",
+      "source_description": "Condense an input text into a length-bounded summary."
+    },
+    "text_translate": {
+      "name": "文本翻译",
+      "description": "将文本字符串翻译为指定语言代码对应的语言。",
+      "source_name": "text_translate",
+      "source_description": "Translate a text string to a requested language code."
+    },
+    "document_compare": {
+      "name": "文档版本比较",
+      "description": "计算不同文档版本之间的结构化文本差异。",
+      "source_name": "document_compare",
+      "source_description": "Compute a structured textual diff between document versions."
+    },
+    "markdown_export": {
+      "name": "Markdown 导出",
+      "description": "将 Markdown 输入渲染为 HTML 或 PDF。",
+      "source_name": "markdown_export",
+      "source_description": "Render Markdown input as HTML or PDF output."
+    },
+    "email_search": {
+      "name": "邮件搜索",
+      "description": "使用文本和日期条件搜索邮箱中的邮件。",
+      "source_name": "email_search",
+      "source_description": "Search mailbox messages with text and date filters."
+    },
+    "email_send": {
+      "name": "邮件发送",
+      "description": "向指定的邮件收件人发送邮件。",
+      "source_name": "email_send",
+      "source_description": "Send a message to specified email recipients."
+    },
+    "calendar_freebusy": {
+      "name": "日历忙闲查询",
+      "description": "返回指定日历在给定时间范围内已被占用的时段。",
+      "source_name": "calendar_freebusy",
+      "source_description": "Return occupied intervals for a calendar and time window."
+    },
+    "calendar_create": {
+      "name": "日历事件创建",
+      "description": "根据标题、起止时间和参会人标识创建日历事件。",
+      "source_name": "calendar_create",
+      "source_description": "Create an event with title, times, and attendee identifiers."
+    },
+    "task_create": {
+      "name": "任务创建",
+      "description": "根据任务文本、负责人和截止日期创建任务。",
+      "source_name": "task_create",
+      "source_description": "Create a task with text, assignee, and due date."
+    },
+    "contact_lookup": {
+      "name": "联系人查询",
+      "description": "在通讯录中查找指定个人或组织。",
+      "source_name": "contact_lookup",
+      "source_description": "Resolve a person or organization in an address book."
+    },
+    "repo_search": {
+      "name": "代码仓库搜索",
+      "description": "在受版本控制的源文件中搜索文本模式。",
+      "source_name": "repo_search",
+      "source_description": "Search tracked source files for text patterns."
+    },
+    "repo_diff": {
+      "name": "Git 差异查看",
+      "description": "返回两个 Git 引用之间发生变更的文件及补丁。",
+      "source_name": "repo_diff",
+      "source_description": "Return changed files and patches between git references."
+    },
+    "test_run": {
+      "name": "项目测试运行",
+      "description": "执行已配置的项目测试命令。",
+      "source_name": "test_run",
+      "source_description": "Execute a configured project test command."
+    },
+    "ci_status": {
+      "name": "持续集成状态查询",
+      "description": "读取代码仓库指定修订版本的工作流运行状态。",
+      "source_name": "ci_status",
+      "source_description": "Read workflow run state for a repository revision."
+    },
+    "issue_search": {
+      "name": "项目议题搜索",
+      "description": "按标题、标签和状态搜索项目议题。",
+      "source_name": "issue_search",
+      "source_description": "Search project issues by title, label and state."
+    },
+    "package_audit": {
+      "name": "依赖漏洞检查",
+      "description": "检查依赖锁定文件是否匹配已知漏洞。",
+      "source_name": "package_audit",
+      "source_description": "Inspect a dependency lockfile for known vulnerability matches."
+    },
+    "currency_convert": {
+      "name": "货币换算",
+      "description": "使用所提供的汇率换算金额。",
+      "source_name": "currency_convert",
+      "source_description": "Convert an amount using a quoted exchange rate."
+    },
+    "unit_convert": {
+      "name": "计量单位换算",
+      "description": "在量纲兼容的计量单位之间换算数值。",
+      "source_name": "unit_convert",
+      "source_description": "Convert values between compatible measurement units."
+    },
+    "calculator": {
+      "name": "算术计算",
+      "description": "使用数值操作数计算算术表达式。",
+      "source_name": "calculator",
+      "source_description": "Evaluate arithmetic expressions using numeric operands."
+    },
+    "web_search": {
+      "name": "网页搜索",
+      "description": "根据文本查询搜索已建立索引的公开网页。",
+      "source_name": "web_search",
+      "source_description": "Search indexed public web pages with a text query."
+    },
+    "web_extract": {
+      "name": "网页正文提取",
+      "description": "从提供的网址中提取主要可读内容。",
+      "source_name": "web_extract",
+      "source_description": "Extract main readable content from a supplied web URL."
+    },
+    "url_check": {
+      "name": "网址状态检查",
+      "description": "获取网址的 HTTP 状态和重定向元数据。",
+      "source_name": "url_check",
+      "source_description": "Fetch HTTP status and redirect metadata for URLs."
+    }
+  },
+  "queries": {
+    "demo": {
+      "q01": {
+        "text": "查找前往东京的实惠机票，以及周末可以住宿的地方。",
+        "source_text": "Find affordable airline tickets to Tokyo and a place to sleep for the weekend."
+      },
+      "q02": {
+        "text": "这趟航班会晚点到达吗？我还需要开车去机场的路线。",
+        "source_text": "Is the plane arriving late? I also need driving directions to the airport."
+      },
+      "q03": {
+        "text": "比较两个城市之间的火车发车时刻。",
+        "source_text": "Compare train departure schedules between two cities."
+      },
+      "q04": {
+        "text": "查找公交或地铁通勤路线，并查看明天是否会下雨。",
+        "source_text": "Find a bus or subway commute and check whether it will rain tomorrow."
+      },
+      "q05": {
+        "text": "将这些街道地址显示在地图上，并添加位置标记。",
+        "source_text": "Put these street addresses on a map with location pins."
+      },
+      "q06": {
+        "text": "将 GPS 坐标转换为可读的街道地址，并查找附近的咖啡馆。",
+        "source_text": "Turn GPS coordinates into a readable street address and find nearby cafes."
+      },
+      "q07": {
+        "text": "在查看会议空闲时段之前，确定我们海外办公室所在地的时区。",
+        "source_text": "Identify the local time zone of our overseas office before checking meeting availability."
+      },
+      "q08": {
+        "text": "根据从多家门店出发的驾车时间，对仓库进行排序。",
+        "source_text": "Rank warehouses by driving travel time from multiple stores."
+      },
+      "q09": {
+        "text": "在我进行户外跑步之前，查看当前气温和空气污染情况。",
+        "source_text": "Show current temperature and air pollution before my outdoor run."
+      },
+      "q10": {
+        "text": "将上个月的降雨量观测数据绘制成时间序列图。",
+        "source_text": "Plot last month's rainfall measurements as a time series."
+      },
+      "q11": {
+        "text": "查询海岸摄影行程所需的日落和满潮时间。",
+        "source_text": "Find sunset and high tide times for a coastal photography trip."
+      },
+      "q12": {
+        "text": "筛选销售额大于 100 的记录，按地区汇总收入，并用条形图比较各地区。",
+        "source_text": "Filter sales above 100, sum revenue by region, and compare regions in a bar chart."
+      },
+      "q13": {
+        "text": "通过客户 ID 将客户详细信息合并到销售数据中，并检查缺失值。",
+        "source_text": "Merge customer details into sales using customer IDs and inspect missing values."
+      },
+      "q14": {
+        "text": "从 PDF 中提取可选中的文本，并总结其要点。",
+        "source_text": "Extract selectable text from a PDF and summarize its key points."
+      },
+      "q15": {
+        "text": "识别收据照片中的文字，并将识别出的文本翻译为英语。",
+        "source_text": "Read a photographed receipt and translate the recognized text into English."
+      },
+      "q16": {
+        "text": "比较两个报告版本，并将 Markdown 笔记生成可打印的 PDF。",
+        "source_text": "Compare two report versions and produce a printable PDF from Markdown notes."
+      },
+      "q17": {
+        "text": "找到此前的确认邮件，并在已保存的联系人中查找发件人。",
+        "source_text": "Find the earlier confirmation email and look up the sender in saved contacts."
+      },
+      "q18": {
+        "text": "查找空闲的会议时段，创建日程安排，并记录一项后续行动任务。",
+        "source_text": "Find free meeting slots, create an appointment, and record a follow-up action item."
+      },
+      "q19": {
+        "text": "向已获批准的邮件收件人发送准备好的更新内容。",
+        "source_text": "Send a prepared update to an approved email recipient."
+      },
+      "q20": {
+        "text": "查找某个接口端点的实现，查看其 Git 变更，并运行测试套件。",
+        "source_text": "Find an endpoint implementation, inspect its git changes, and run the test suite."
+      },
+      "q21": {
+        "text": "查看 CI 工作流状态，并搜索是否已有相关缺陷报告。",
+        "source_text": "Check the CI workflow status and search for an existing bug report."
+      },
+      "q22": {
+        "text": "检查依赖中的已知安全漏洞，并阅读链接指向的安全公告页面。",
+        "source_text": "Audit dependencies for known security vulnerabilities and read the linked advisory page."
+      },
+      "q23": {
+        "text": "将价格从美元（USD）换算为欧元（EUR），并计算百分比增幅。",
+        "source_text": "Convert a price from USD to EUR and calculate the percentage increase."
+      },
+      "q24": {
+        "text": "搜索公开文档，检查其中的链接是否有错误，并将华氏温度换算为摄氏温度。",
+        "source_text": "Search for public documentation, check its links for errors, and convert Fahrenheit to Celsius."
+      }
+    },
+    "official": {
+      "appbench_query_0": {
+        "text": "请向 Diego 发起一笔 108 美元的付款请求，确保交易设为私密，并使用信用卡作为支付方式。",
+        "source_text_sha256": "de85dd130e8f013dd82f7af7265376d018f4f848061a63514e7b050f80f642bb"
+      },
+      "appbench_query_1": {
+        "text": "我想预订 4 张 3 月 2 日在纽约举办的“Jamaica”活动门票，并预订 4 位乘客于 3 月 1 日上午 9 点从费城出发前往纽约的巴士车票，不携带额外行李。",
+        "source_text_sha256": "aa5813dcb0c62c5b5c3d9e8e05bab894604e97d31b4114dce84e0ba733ecd6c0"
+      },
+      "appbench_query_2": {
+        "text": "从我的信用卡向 Wilson 发起一笔私密的 93 美元转账，然后在圣何塞找一家价格适中的亚洲融合菜餐厅，为 4 人预订 3 月 3 日上午 11:30 在所选餐厅的餐位，并确认预订。",
+        "source_text_sha256": "1ba66bfedf220195e8f2a9e52ce0bc8967f1b61ceb683b8d7210838c0d02ee08"
+      },
+      "appbench_query_3": {
+        "text": "预订 1 张《IT Chapter Two》的 IMAX 电影票，影院为丹维尔的 Century Blackhawk Plaza，场次为 3 月 3 日晚上 10:30。",
+        "source_text_sha256": "b0998b07a4c4b39b27479085a0552f743bf77663226148027bcd012980372661"
+      },
+      "appbench_query_4": {
+        "text": "为我查找从拉斯维加斯到洛杉矶的往返航班，3 月 4 日出发，3 月 10 日返回。",
+        "source_text_sha256": "193a77338ade71c444e5ad841ff803051ee15a794864be61a8dd92184e062b5c"
+      },
+      "appbench_query_5": {
+        "text": "请系统提供 3 月 5 日早上 6:40 从拉斯维加斯前往阿纳海姆的巴士信息，并购买这趟车的 2 张车票。",
+        "source_text_sha256": "e77f8c3030edb00ca83025a1c75532cd4e1177d943838bce569f57444b893f30"
+      },
+      "appbench_query_6": {
+        "text": "我需要一趟 3 月 2 日星期六从萨克拉门托前往拉斯维加斯、中途停靠一站的巴士，并想购买早上 7:40 班次的 3 张车票，每张票价 65 美元。",
+        "source_text_sha256": "ab95ce6d253bd606d3f7672551b3e4a8140d4f745abbeb450b6804f3c654986a"
+      },
+      "appbench_query_7": {
+        "text": "预订一辆不含保险的 SUV 租车，3 月 7 日中午 12:00 在长滩的 Downtown Station 取车，3 月 12 日还车；另购买 1 张 3 月 11 日在多伦多举行的“Knives In Hens”活动门票。",
+        "source_text_sha256": "409aec8d912b4ec9b06267d73d94accca1e4634e3ffd99100bb72dafe9430b58"
+      },
+      "appbench_query_8": {
+        "text": "预订 4 张 3 月 1 日从拉斯维加斯到悉尼的单程机票，以及 3 月 2 日从萨克拉门托到洛杉矶的巴士行程。另外，我想在德里找一套可供两名成人入住、评分至少为 4.60 的房屋。此外，我需要 3 月 12 日从巴黎到洛杉矶的单程航班，以及 3 月 14 日从阿纳海姆到圣迭戈的商务座火车票。最后，我想预订 4 张 3 月 13 日从华盛顿到旧金山的经济舱单程机票。",
+        "source_text_sha256": "d2b1edb36ff91cca6528c19a4ae75c668731079ef276406225c4cf38f7f9d18a"
+      },
+      "appbench_query_9": {
+        "text": "请为 2 人预订前往 Kusakabe 的拼车行程，选择当前最便宜的选项。",
+        "source_text_sha256": "ac94adb89773d30e3dd75dc38b7b34e6cb20855ad371c3608b06b34a918bf69f"
+      },
+      "appbench_query_10": {
+        "text": "查找前往 226 Edelen Avenue、需要 1 个座位的经济型出租车，优先选择拼车（Pool），并在预订前询问预计到达时间。",
+        "source_text_sha256": "344460764c433332dfcfe96dda78187d6e2909f0c6da58b7d1116ed1ab6a7d66"
+      },
+      "appbench_query_11": {
+        "text": "在亚特兰大找一套供 1 人入住、评分至少为 4.3 的房屋，另查询是否可供 3 人入住以及是否提供洗衣服务，但不要预订。",
+        "source_text_sha256": "3a7f03aa565d7a48dde5c7041c4fc7993268731898237810029b06022d8ca2a2"
+      },
+      "t_eval_step_query_0": {
+        "text": "我正在为即将到来的纽约市之行寻找住宿。能否搜索纽约市的住宿房源，并提供排名前 3 的房源详情？另外，请显示我在 myemail@example.com 的收件箱中的邮件，并向我的教授 professor@example.com 发送一封主题为“Research Proposal”（研究计划）的邮件。",
+        "source_text_sha256": "b9a0d0392efe2e262338b35075d8bf87cb7faeacbeb314e532cbdff8295a9975"
+      },
+      "t_eval_step_query_1": {
+        "text": "我正在研究可持续建筑，需要查找一些相关学术文章和住宿评价。请查找与可持续建筑相关的学术文章，并提供排名前 3 篇的标题、引用次数和发表信息。然后，搜索以可持续建筑闻名的哥本哈根的住宿，并提供排名前 3 的房源评价。最后，请告诉我今天是星期几。",
+        "source_text_sha256": "477b57e419971286c3e299bf5999e57d8f8a5ded83b30b5a24c6ba6c0b3531fc"
+      },
+      "t_eval_step_query_2": {
+        "text": "我正在做一个项目，有一个文件位于“data_v2/template_data/paper_readme.txt”。请帮我读取其中的文本。",
+        "source_text_sha256": "15c74b7c9b07e27d1c76d68888eae388b0f7bc72d075ee796fc6127f2f5a64f3"
+      },
+      "t_eval_step_query_3": {
+        "text": "我想了解在中国上映的《火山挚恋》《奥本海默》和《驯龙高手》的详情。请提供它们的上映日期、片名、类别、地区和想看人数，并简要介绍每部电影。",
+        "source_text_sha256": "ed32835ba0e3cdf6da0d0199648567a7f4543f14f895cba91987001a89c10c68"
+      },
+      "t_eval_step_query_4": {
+        "text": "我是一名影评人，需要分析电影。请根据类型和关键词，列出与《Inception》相似的电影。然后获取这些相似电影的详情，包括类型、上映日期、片长、片名、简介、平均评分和热度。另外，请获取这些电影的用户评价，包括用户名、评分和评论内容。",
+        "source_text_sha256": "4225d0e896234e2fc33b1421580445874899175a49124d2547412d49324cd56d"
+      },
+      "t_eval_step_query_5": {
+        "text": "能否在 Arxiv 上查找 3 篇关于“artificial intelligence”（人工智能）的文章？我还想了解纽约市未来 3 天的天气预报。最后，请按每日时间间隔显示股票代码“AAPL”在 2023 年 10 月 15 日至 2023 年 10 月 17 日的聚合行情柱数据。",
+        "source_text_sha256": "6646e5d30acfcb0934cf9b7006824819d017d303aa895812a4ee6b1d7e824217"
+      },
+      "t_eval_step_query_6": {
+        "text": "在 arxiv.org 上查找最新的“quantum computing”（量子计算）文章，并将前 3 篇的标题和摘要通过邮件发送给我的同事 John Doe，邮箱为 john.doe@example.com。之后，让我查看收件箱中的邮件。",
+        "source_text_sha256": "b5247b976fb037439d7df2f45c0b102058d873a5555429e71967403e4dc9b70e"
+      },
+      "t_eval_step_query_7": {
+        "text": "我需要电影《Interstellar》的详细信息。此外，我想了解目前在中国上映、排名前 3 的电影，包括上映日期、片名、类型、地区和电影链接。然后，我需要查找名为“John Doe”的作者的作者 ID。我还想搜索与“Artificial Intelligence”（人工智能）相关的论文，并获取标题、引用次数、自然搜索结果 ID、摘要片段和发表信息。最后，我需要在 PowerPoint 演示文稿中添加一张文本幻灯片，并将其保存到“outputs/study_presentation.pptx”。",
+        "source_text_sha256": "fe106a06e86bedec911e43048f23c96e5e407119daaacb96c3cc39b449c6f265"
+      },
+      "t_eval_step_query_8": {
+        "text": "我是一名活动组织者，需要向参与者发送邮件，主题为“Event Reminder”（活动提醒），正文为“Just a reminder that the event is tomorrow”（提醒一下，活动就在明天），收件地址为 participants@example.com。然后，请显示我收件箱中的所有邮件。另外，我对最热门的电影感兴趣，请列出这些电影，并提供每部电影的评价。",
+        "source_text_sha256": "8354a6521b7d7e7341514f23f39cbfc09bcddf9f1d56aaddf16872695f6c60f3"
+      },
+      "t_eval_step_query_9": {
+        "text": "浏览我的邮件，查找近期的线索。还请告诉我现在几点，以及纽约未来 3 天的天气如何。",
+        "source_text_sha256": "10b76bb43fe3fe25c988ca3136773766b037ca7b7835c2cd3f3bcbbcde6dbbd0"
+      },
+      "t_eval_step_query_10": {
+        "text": "我需要在 Arxiv 上查找关于“data analysis techniques”（数据分析技术）的文章，还需要查找 16:00 至 18:00 可用的会议室。请创建标题为“Advanced Data Analysis Techniques”（高级数据分析技术）的演示文稿，并添加一张标题为“Common Data Analysis Techniques”（常见数据分析技术）的文本幻灯片，项目符号内容为：Regression analysis（回归分析）、Hypothesis testing（假设检验）、Clustering methods（聚类方法）。将演示文稿保存到“outputs/DataAnalysisTechniques.ppt”。",
+        "source_text_sha256": "f0342c30ca0b35e09b676785cbfb40cb5c1fa1b5f6694eb5dc2dbf58c9534b43"
+      },
+      "t_eval_step_query_11": {
+        "text": "我今天需要组织一场会议。请查看 14:00 至 16:00 是否有可用的会议室；如果有，请为这一时段预订第一个可用的会议室。最后，请提供所有会议室当前的预订状态。",
+        "source_text_sha256": "554c7f8a470b2c0ae32ec73b612c72ea7eae21e878e94f382567c16eb69a7491"
+      },
+      "craft_Tabmwp_query_0": {
+        "text": "Jen 帮邻居挂圣诞彩灯时，统计了每串彩灯中损坏灯泡的数量。有多少串彩灯恰好有 74 个损坏的灯泡？",
+        "source_text_sha256": "6d14e3fe9870e0e97eb6617eefb90f6a6944f7597aa586d32704fbb159b27261"
+      },
+      "craft_Tabmwp_query_1": {
+        "text": "一档游戏竞赛节目记录了参赛者的得分。有多少名参赛者得分高于 8 分？",
+        "source_text_sha256": "9fcbbfba9a7d215330ee16533b799f1a881bfa9b2e4d2c90c24503f5f772e9ff"
+      },
+      "craft_Tabmwp_query_2": {
+        "text": "一位犬展爱好者记录了近期犬展中获胜犬的体重。根据表格，2015 年至 2016 年间的变化率是多少？",
+        "source_text_sha256": "008d1a00ebc47c76552c9608009781d8906dcb386e67404f0aab10698db1239e"
+      },
+      "craft_Tabmwp_query_3": {
+        "text": "Greg 回忆了自己每天在足球训练中的进球数。这些数的中位数是多少？",
+        "source_text_sha256": "4ea4145f9bcf605847baca09faae49513e0b29913e94e5e409d8f33b7839a386"
+      },
+      "craft_Tabmwp_query_4": {
+        "text": "Davis 老师根据往年的情况，告诉学生拼字比赛预计有多少轮。根据表格，2017 年至 2018 年间的变化率是多少？",
+        "source_text_sha256": "56ea469da41775f01809d0b00a9f0437f1cf33d3283fcceaa24d6b014708d34c"
+      },
+      "craft_Tabmwp_query_5": {
+        "text": "Nora 买了 3/4 千克香菜。总价是多少？",
+        "source_text_sha256": "e40ad1c09b76044b3b10fac7a3bbad7163d89a04cf2875dec2dfe5edcbc9b5d8"
+      },
+      "craft_Tabmwp_query_6": {
+        "text": "一位寿司店顾客正在查看菜单上的寿司卷种类。寿司卷按鱼的种类和辣度区分，每种寿司卷只含一种鱼。随机选取一个寿司卷，它含有三文鱼且标注为微辣的概率是多少？请将分数化为最简形式。",
+        "source_text_sha256": "021d7a970aacb3d6b0f806685802e39b64627bf5a35cbcea2230d06b1f1c7097"
+      },
+      "craft_Tabmwp_query_7": {
+        "text": "Samantha 购买一个非洲野生动物观赏度假套餐和一个夏威夷度假套餐，总共需要多少钱？",
+        "source_text_sha256": "405e3e3796c2a4db7310dcce48193757af526126b0d4ab8d2f513c2ce2c0cf58"
+      },
+      "craft_Tabmwp_query_8": {
+        "text": "Lila's Crafts 有意开设围巾编织课，因此调查人们已经拥有多少条围巾。有多少人拥有超过 2 条围巾？",
+        "source_text_sha256": "bafcf2d3ccfd78e2de2fb747bf7cf0b27ee1454093cf97aab63e7aa079ed8f4a"
+      },
+      "craft_Tabmwp_query_9": {
+        "text": "乔治敦每年都会举办全市接力赛，并公布获胜成绩。根据表格，2012 年至 2013 年间的变化率是多少？",
+        "source_text_sha256": "a60df9b2b253c1d8b6b44107e95ee5f9506ab58d6db6da3b439856a94a6f8c3a"
+      },
+      "craft_Tabmwp_query_10": {
+        "text": "田径队队员比较了各自上周跑步的英里数。这些数的众数是多少？",
+        "source_text_sha256": "46ad81f15675e8b592ee31d818fff14c4252a4c1482e256e14258dcdb58063ff"
+      },
+      "craft_Tabmwp_query_11": {
+        "text": "一家报社调查了各个城镇的杂货店数量。这些数的极差是多少？",
+        "source_text_sha256": "35426661ee1d8915d73a95e78bf4494940d65aa144f8d0509e53cbd9252d73ab"
+      }
+    }
+  }
+}

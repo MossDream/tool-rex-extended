@@ -1,0 +1,1854 @@
+{
+  "version": 1,
+  "locale": "zh-CN",
+  "display_only": true,
+  "metadata": {
+    "purpose": "Chinese display names and concise functional summaries only; original code, datasets, retrieval text, labels and ranking are unchanged.",
+    "tool_description_kind": "summary",
+    "description_source": "Original tool descriptions, function docstrings and code; not inferred from noisy generated profiles.",
+    "tool_count": 262,
+    "query_count": 0,
+    "fallback": "Use original source when no matching translation exists.",
+    "scope": "262 tools in the bundled official demonstration subset. No claim of translating the full official corpus."
+  },
+  "tools": {
+    "craft_Tabmwp_tool_0": {
+      "name": "茎叶图精确值计数",
+      "description": "统计茎叶图中数值恰好等于给定值的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_groups_with_exact_value_in_stem_leaf(data_frame, stem_col, leaf_col, item_exact_value)",
+      "source_description_sha256": "b673bfb839da2050d5228549d1da277786f5c1214a3be86e8d9c2fa6e1afcee7"
+    },
+    "craft_Tabmwp_tool_1": {
+      "name": "频数表超阈值计数",
+      "description": "根据频数表，统计数值大于指定阈值的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_instances_above_threshold_in_frequency_table(data_frame, value_col, frequency_col, threshold_value)",
+      "source_description_sha256": "22e4c72002f1c487e7c8f752039d2caa24710164f8bc860f34fc96f7abd85414"
+    },
+    "craft_Tabmwp_tool_10": {
+      "name": "数值列众数计算",
+      "description": "计算数据表中指定数值列的众数。",
+      "description_kind": "summary",
+      "source_name": "calculate_mode_of_numerical_column(data_frame, num_col)",
+      "source_description_sha256": "79939b18e7db2c05ce4475d966d97b9a85440ab3c752a432724c4901e4071c1f"
+    },
+    "craft_Tabmwp_tool_100": {
+      "name": "按单位量与数量计算总量",
+      "description": "从数量与总量对应表中读取单位数量的总量，再计算给定数量对应的总量。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_from_unit_and_quantity(df, quantity_col, total_col, num_items)",
+      "source_description_sha256": "576630fd243ae48670501b63af5efcb08a069672b0df269a710c7f14fb375f48"
+    },
+    "craft_Tabmwp_tool_101": {
+      "name": "茎叶图最大值查找",
+      "description": "找出茎叶图中数据项的最大值。",
+      "description_kind": "summary",
+      "source_name": "find_largest_value_in_stem_leaf(data_frame, stem_col, leaf_col)",
+      "source_description_sha256": "5362a32c104cc3a9d7eff02905525404dc4bd17e37804a15053075bba764228e"
+    },
+    "craft_Tabmwp_tool_102": {
+      "name": "茎叶图最大数查询",
+      "description": "返回茎叶图中的最大数值。",
+      "description_kind": "summary",
+      "source_name": "find_largest_number_in_stem_leaf(data_frame, stem_col, leaf_col)",
+      "source_description_sha256": "c0e0035ea78d64a89008596c1dd0d2aca9c4bd33d6c8ce74992a4d938908a4ad"
+    },
+    "craft_Tabmwp_tool_103": {
+      "name": "指定人员跨项目捐款差计算",
+      "description": "根据捐款表，计算指定人员对两个公益项目的捐款金额之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_in_donations_for_person_between_causes(donations_df, person_col, cause1_col, cause2_col, person_name)",
+      "source_description_sha256": "34342efbd408608c7be3a92f9a055fe44b838f2e92958ddec206bcfbf82747fc"
+    },
+    "craft_Tabmwp_tool_104": {
+      "name": "活动参与人数差计算",
+      "description": "根据活动表，计算两项活动的参与人数之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_in_participants_between_activities(activity_df, activity_col, participant1_col, participant2_col, activity1, activity2)",
+      "source_description_sha256": "e850d9bfb68bf4ab56add72a3dcdc2e9238288d0effefdefddfc253332b6734f"
+    },
+    "craft_Tabmwp_tool_105": {
+      "name": "个人捐款金额差计算",
+      "description": "根据捐款表，计算指定人员向两个公益项目捐赠金额的差值。",
+      "description_kind": "summary",
+      "source_name": "calculate_donation_difference_for_person(donations_df, person_col, cause1_col, cause2_col, person_name)",
+      "source_description_sha256": "727e2439519d994ad3528ef73fc5509c0eaa947fb66cbbe094bfd975656df4e8"
+    },
+    "craft_Tabmwp_tool_106": {
+      "name": "茎叶图最低值查询",
+      "description": "返回茎叶图中的最低数值。",
+      "description_kind": "summary",
+      "source_name": "find_lowest_value_in_stem_leaf(data_frame, stem_col, leaf_col)",
+      "source_description_sha256": "0effab3df78b82ef0a31eb8c7981fb06395c76ee28fed4a2bedb603ea251bb08"
+    },
+    "craft_Tabmwp_tool_107": {
+      "name": "两对象数值差计算",
+      "description": "根据对象与数值表，计算两个指定对象之间的数值差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_entities(data_frame, entity_col, value_col, entity1, entity2)",
+      "source_description_sha256": "60a773acc34ae46dfb59d0e8bb160483c9bd7c767c0aea14e42978d57913e860"
+    },
+    "craft_Tabmwp_tool_108": {
+      "name": "指定类别对象差值计算",
+      "description": "根据各对象的分类数量表，计算两个对象在指定类别中的数量差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_entities_for_category(df, entity_col, amount_cols, entity1, entity2, category)",
+      "source_description_sha256": "de31297e590f8f42c2cea64c7737ef11d10353a35600b92203f8fc30b736c219"
+    },
+    "craft_Tabmwp_tool_109": {
+      "name": "表格单元格值读取",
+      "description": "根据行标识列、行标识和列标识，读取对应单元格的值。",
+      "description_kind": "summary",
+      "source_name": "get_table_cell_value(data_frame, row_id_col, row_id, col_id)",
+      "source_description_sha256": "b96bb5108152277929f4b8395f0ff1f2841a83fb7d18672f8074d4085a80b910"
+    },
+    "craft_Tabmwp_tool_11": {
+      "name": "列极差计算",
+      "description": "计算数据表中指定列的最大值与最小值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_range_of_values_in_column(data_frame, column_name)",
+      "source_description_sha256": "cff9333a04e0d7dfde7ecef965ab88b230e3fc4feb39df6823d0871217f6047d"
+    },
+    "craft_Tabmwp_tool_110": {
+      "name": "人员项目间捐款差计算",
+      "description": "根据捐款表，计算指定人员对两个公益项目的捐款金额之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_in_donations_for_person(donations_df, person_col, cause1_col, cause2_col, person_name)",
+      "source_description_sha256": "d5c3e8cf90d3c23b8c2be5d6cb776f21490988e9232fc0cb503db790c02d7a18"
+    },
+    "craft_Tabmwp_tool_111": {
+      "name": "对象间分类数量差计算",
+      "description": "根据对象与类别表，计算两个对象在指定类别中的数量差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_in_category_between_entities(data_frame, entity_col, category_col, entity1, entity2)",
+      "source_description_sha256": "38e8055c071fd68cd93fe22eff40ee243c4f036b485e2e8e46068830e4a4c4ed"
+    },
+    "craft_Tabmwp_tool_112": {
+      "name": "茎叶图特定值出现次数统计",
+      "description": "统计指定数值在茎叶图中出现的次数。",
+      "description_kind": "summary",
+      "source_name": "count_occurrences_of_specific_value_in_stem_leaf(data_frame, stem_col, leaf_col, specific_value)",
+      "source_description_sha256": "d3ea8e2255a27cbc1a10d15a858f80be6e9019cab170addf320fa1fb67cad5de"
+    },
+    "craft_Tabmwp_tool_113": {
+      "name": "财务记录收款查询",
+      "description": "根据交易描述，从财务记录表中获取对应的收款金额。",
+      "description_kind": "summary",
+      "source_name": "get_transaction_amount_from_financial_records(financial_records_df, description_col, received_col, transaction_description)",
+      "source_description_sha256": "64b4795cec16a73ee6ccff3adc45080bc9104fd67963f6cde3fccc3f22597dca"
+    },
+    "craft_Tabmwp_tool_114": {
+      "name": "对象间指定类别数量差计算",
+      "description": "根据各对象的分类数量表，计算两个对象在给定类别中的数量差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_in_amounts(data_frame, entity_col, entity1, entity2, category)",
+      "source_description_sha256": "feb2a33098b8edfcc2f53a1357fa6b1bf3a6a8b1764acb834356ba59b264cbd2"
+    },
+    "craft_Tabmwp_tool_115": {
+      "name": "公益项目捐款差计算",
+      "description": "根据捐款表，计算指定人员对两个公益项目的捐款金额之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_donation_difference_between_causes(donations_df, person_col, cause1_col, cause2_col, person_name)",
+      "source_description_sha256": "0b53d0e2c65559c34c3bd423b116e610d06a9777b1b7d00497877d4b783617f4"
+    },
+    "craft_Tabmwp_tool_116": {
+      "name": "两变量比例常数计算",
+      "description": "计算两变量的逐行比值；当所有比值相同时返回该比例常数，否则返回空值。",
+      "description_kind": "summary",
+      "source_name": "calculate_constant_of_proportionality_between_two_variables(data_frame, variable1_col, variable2_col)",
+      "source_description_sha256": "a3f2cb7faedfeac440e5dd9a1d18f8ff35eefeb0c25967ef638e9c58e11a8412"
+    },
+    "craft_Tabmwp_tool_117": {
+      "name": "两类别组合概率计算",
+      "description": "根据分类计数表，计算指定的两类别组合的概率。",
+      "description_kind": "summary",
+      "source_name": "calculate_probability_of_category_combination(data_frame, category1, category2)",
+      "source_description_sha256": "e2f468ae1da672148c85653cafef64a094f6750b0fccf4b908cdf543fcc0f0d3"
+    },
+    "craft_Tabmwp_tool_118": {
+      "name": "频数表事件与类别概率计算",
+      "description": "根据事件频数表，计算指定事件与类别组合的概率。",
+      "description_kind": "summary",
+      "source_name": "calculate_probability_of_event_from_frequency_table(frequency_df, event_col, category_cols, event_name, category_name)",
+      "source_description_sha256": "75162754c3e4ab3d79751f41392ecee0b0c86d5a8fff7194d6735c2a13d6aa55"
+    },
+    "craft_Tabmwp_tool_119": {
+      "name": "指定对象属性值求和",
+      "description": "根据对象及其属性值表，汇总给定对象清单的属性值。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_attribute_value_for_entities(data_frame, entity_col, attribute_col, entity_list)",
+      "source_description_sha256": "9655d68ef58bf0dc8af4c6cd7b11bd8acd18dfbb87ace6e35567ced5507e50bb"
+    },
+    "craft_Tabmwp_tool_12": {
+      "name": "茎叶图目标值计数",
+      "description": "统计茎叶图中数值恰好等于目标值的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_items_with_exact_value_in_stem_leaf(data_frame, stem_col, leaf_col, target_value)",
+      "source_description_sha256": "dd90841b87f0e513976ca946888e17d226ba0d8f62fb829520c5208261e2f660"
+    },
+    "craft_Tabmwp_tool_120": {
+      "name": "指定对象商品费用查询",
+      "description": "根据对象、商品及费用表，查询指定对象对应商品的费用。",
+      "description_kind": "summary",
+      "source_name": "get_item_cost_for_entity(cost_df, entity_col, item_col, entity_name)",
+      "source_description_sha256": "474a244375a0266f06f923b2e79830ca9e2022bb16134faa99709834f46a0fc2"
+    },
+    "craft_Tabmwp_tool_121": {
+      "name": "指定类别票价差计算",
+      "description": "根据票价表，计算两个对象在指定类别中的票价差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_two_entities_in_category(fare_table, entity_col, category_col, entity1, entity2)",
+      "source_description_sha256": "ad96e1d123e1c79397ed9530861d52e4f5e87839fad90bfd9d386622eed7b1d9"
+    },
+    "craft_Tabmwp_tool_122": {
+      "name": "指定列两行差值计算",
+      "description": "根据两个行标识定位数据行，计算指定数值列中的差值。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_two_rows_for_column(df, row_id_col, value_col, row_id1, row_id2)",
+      "source_description_sha256": "078196e8a489dd52c001d0b7b55d1175e9ffc6599acf53f09dcb834f0c9a76dc"
+    },
+    "craft_Tabmwp_tool_123": {
+      "name": "目标组数对应物品数计算",
+      "description": "根据每组物品数量表，计算目标组数对应的物品数量。",
+      "description_kind": "summary",
+      "source_name": "calculate_items_in_target_groups(df, group_col, item_col, target_groups)",
+      "source_description_sha256": "4b9cb1e2f90199d59c79d1f32efc3e7de6c02a28c31b291aac66cd6a9803f64f"
+    },
+    "craft_Tabmwp_tool_124": {
+      "name": "指定商品服务费查询",
+      "description": "根据服务费用表，查询指定商品接受指定服务的费用。",
+      "description_kind": "summary",
+      "source_name": "get_service_cost_for_item(service_costs_df, service_col, item_col, service_name, item_name)",
+      "source_description_sha256": "d5bc35a2200d5d01f78e0fddcdd3ac2c1eeaa334f2323c463aa7895cc9ef09a0"
+    },
+    "craft_Tabmwp_tool_125": {
+      "name": "商品与服务费用查询",
+      "description": "根据费用表，查询指定商品和服务组合的费用。",
+      "description_kind": "summary",
+      "source_name": "get_cost_for_item_and_service(costs_df, item_col, service_col, item_name, service_type)",
+      "source_description_sha256": "1684f25df61a68405fb339720451218d0c5edd4732eb0930fd41f39d985edb96"
+    },
+    "craft_Tabmwp_tool_126": {
+      "name": "新增数量后的物品总数计算",
+      "description": "根据新增数量字典更新物品频数表中已有项目的数量，并返回更新后的总数。",
+      "description_kind": "summary",
+      "source_name": "update_total_items_from_frequencies_and_new_quantities(item_freq_df, item_col, frequency_col, new_item_quantities)",
+      "source_description_sha256": "7aece2cf78e4a2a7301181cff748a971455863cf3b3340d24055eae5c579dafa"
+    },
+    "craft_Tabmwp_tool_127": {
+      "name": "对象间商品费用差计算",
+      "description": "根据对象与商品费用表，计算两个对象的同一商品费用之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_cost_difference_between_two_entities(cost_df, entity_col, item_col, entity1, entity2)",
+      "source_description_sha256": "36f1009b56c523d9ec1af780d8f3e050f077c8bdaea7f6b2e87932f7b17be7ef"
+    },
+    "craft_Tabmwp_tool_128": {
+      "name": "目标数值频数查询",
+      "description": "从频数表中返回目标数值的频数。",
+      "description_kind": "summary",
+      "source_name": "count_frequency_of_target_value(frequency_df, value_col, frequency_col, target_value)",
+      "source_description_sha256": "2caf9da663c0849278361038beb9e3e6aca42e19a41c37f0e1d2569636ee5d99"
+    },
+    "craft_Tabmwp_tool_129": {
+      "name": "商品服务费用查询",
+      "description": "根据各类服务的商品费用表，查询指定商品的相应服务费用。",
+      "description_kind": "summary",
+      "source_name": "get_cost_for_service(data_frame, item_col, service_col, item_name)",
+      "source_description_sha256": "ee46ecfb1baf1ce7374b85e888239f9579e150557b2e4cf9b63e7e5d7885f447"
+    },
+    "craft_Tabmwp_tool_13": {
+      "name": "指定值频数查询",
+      "description": "从频数表中获取指定数值的频数。",
+      "description_kind": "summary",
+      "source_name": "get_frequency_of_specific_value(df, value_col, frequency_col, specific_value)",
+      "source_description_sha256": "fd079d3bf5007ccfe7a8ce3d40f36d10d7c03b6fbcf0ce5f026725b5639d8ac4"
+    },
+    "craft_Tabmwp_tool_130": {
+      "name": "两对象属性差计算",
+      "description": "根据对象与属性表，计算两个指定对象的属性值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_attribute_difference_between_two_entities(df, entity_col, attribute_col, entity1, entity2)",
+      "source_description_sha256": "d461cf71eddaf4e777873c9362789f8c9e12dc48255d187be36ae51ccc788c85"
+    },
+    "craft_Tabmwp_tool_131": {
+      "name": "按键值计算两列差值",
+      "description": "根据指定键值定位数据行，计算该行两列数值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_columns_for_specific_row(data_frame, key_col, value_col1, value_col2, key_value)",
+      "source_description_sha256": "4e467fd3d7e91796e1371607313391b1e3543c6cf049dab69d35f8409379794f"
+    },
+    "craft_Tabmwp_tool_132": {
+      "name": "按行列条件查值",
+      "description": "根据行条件列、条件值和列条件，从数据表中返回匹配的值。",
+      "description_kind": "summary",
+      "source_name": "get_value_based_on_row_and_column_criteria(table_df, row_criterion_col, row_criterion_value, column_criterion)",
+      "source_description_sha256": "f3cd99129d94cb782fad14a5db37f3dc5df97bf1e52551c19e7f9240e3d3abb5"
+    },
+    "craft_Tabmwp_tool_133": {
+      "name": "指定类别两对象数值差计算",
+      "description": "根据各对象的分类数值表，计算两个对象在指定类别中的数值差。",
+      "description_kind": "summary",
+      "source_name": "calculate_value_difference_between_entities(data_frame, entity_col, category_col, entity1, entity2, category_name)",
+      "source_description_sha256": "49bae76c48d90080f37246a4e750179913739a877f6d1244c2ce5a4d51507ab3"
+    },
+    "craft_Tabmwp_tool_134": {
+      "name": "指定车型渡轮票价差计算",
+      "description": "根据渡轮票价表，计算两条渡轮线路对指定车辆类型收取的票价差。",
+      "description_kind": "summary",
+      "source_name": "calculate_fare_difference_for_vehicle_type(fares_df, ferry_col, vehicle_type_col, ferry1, ferry2)",
+      "source_description_sha256": "3de21b16ffc65b369c0cf38d359fc1d6e1bd1f5e44df41b61c610ba3a1c47606"
+    },
+    "craft_Tabmwp_tool_135": {
+      "name": "单位组数量乘组数",
+      "description": "根据每组物品数量表及给定组数，计算这些组中的物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_from_items_per_group_and_number_of_groups(df, group_col, item_col, number_of_groups)",
+      "source_description_sha256": "a0cb03a1c2ff0be71ebf853be52fb0cf18e4670cd9bf310704dee1959cab929c"
+    },
+    "craft_Tabmwp_tool_136": {
+      "name": "指定车辆类型票价差计算",
+      "description": "根据票价表，计算两个对象对于指定车辆类型的票价差。",
+      "description_kind": "summary",
+      "source_name": "calculate_fare_difference_between_entities(fares_df, entity_col, entity1, entity2, vehicle_type_col)",
+      "source_description_sha256": "69ff6e251bea674f420f76727d48f1c10e22e80307fb506b75781e2c3fad7422"
+    },
+    "craft_Tabmwp_tool_137": {
+      "name": "指定地点物品数量查询",
+      "description": "根据各地点的物品数量表，查询指定地点的某种物品数量。",
+      "description_kind": "summary",
+      "source_name": "get_item_count_in_specific_location(data_frame, location_col, item_col, specific_location)",
+      "source_description_sha256": "1c088e9e0a295a11b8aba2df75a46c7a32851ac369699605ecf7341424fbfc57"
+    },
+    "craft_Tabmwp_tool_138": {
+      "name": "指定群组物品数量查询",
+      "description": "根据各群组的物品数量表，查询指定群组内指定类型物品的数量。",
+      "description_kind": "summary",
+      "source_name": "get_item_count_in_group(data_frame, group_col, item_col, group_name, item_type)",
+      "source_description_sha256": "20e347945f2eb6837f840e5d13924e3a02af7ac5a41e186e7e3ce27cf6cc400b"
+    },
+    "craft_Tabmwp_tool_139": {
+      "name": "指定票价列项目差计算",
+      "description": "根据票价表，计算两个项目在指定票价列中的差值。",
+      "description_kind": "summary",
+      "source_name": "calculate_fare_difference_between_items(df, item_col, fare_col, item1, item2)",
+      "source_description_sha256": "38cdf010b9e2a41e870f648d5e3b6b0429ef35d41aae6a8c4ee1298c0827fb1b"
+    },
+    "craft_Tabmwp_tool_14": {
+      "name": "按单价与重量计算总价",
+      "description": "根据商品的单位重量价格和给定重量，计算总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_from_unit_price_and_weight(item_prices_df, item_col, unit_price_col, item_name, item_weight)",
+      "source_description_sha256": "ef55d74501ac73eb893af1c2b557dbecc8b7042631fa71a17619eaaa70f8d009"
+    },
+    "craft_Tabmwp_tool_140": {
+      "name": "对象对应商品费用查询",
+      "description": "根据对象与商品费用表，查询指定对象的指定商品费用。",
+      "description_kind": "summary",
+      "source_name": "get_item_cost_for_specific_entity(df, entity_col, item_col, entity_name)",
+      "source_description_sha256": "5b90d4d03760403d63f20645104b07b14fafb960d81db05da33677a30f2bb481"
+    },
+    "craft_Tabmwp_tool_141": {
+      "name": "频数表目标值频数查询",
+      "description": "返回目标数值在频数表中的频数。",
+      "description_kind": "summary",
+      "source_name": "count_frequency_of_value_in_frequency_table(df, value_col, frequency_col, target_value)",
+      "source_description_sha256": "dfa7d4d69567fbe39c7a1ff4718215e616cb0b277ac1dff56d5e4701640fa412"
+    },
+    "craft_Tabmwp_tool_142": {
+      "name": "同一渡轮车型票价差计算",
+      "description": "根据票价表，计算指定渡轮对两种车辆类型收取的票价差。",
+      "description_kind": "summary",
+      "source_name": "calculate_fare_difference_for_vehicles(fare_df, ferry_col, vehicle1_col, vehicle2_col, ferry_name)",
+      "source_description_sha256": "ac88bc1dc183814d0169d7850d05897fde34994ac5d69af65dff3e0c80688805"
+    },
+    "craft_Tabmwp_tool_143": {
+      "name": "指定项目类别值查询",
+      "description": "根据项目名称，从数据表的指定类别列中获取对应值。",
+      "description_kind": "summary",
+      "source_name": "get_value_from_category_and_item(data_frame, category_col, item_col, item_name)",
+      "source_description_sha256": "23651b03402ae5822dac9c35d4f491022ce7c69b1dd5adee21f6dda3f6a7075c"
+    },
+    "craft_Tabmwp_tool_144": {
+      "name": "指定行列取值",
+      "description": "根据行名称与列名称，读取数据表中对应的值。",
+      "description_kind": "summary",
+      "source_name": "get_value_from_table_by_row_and_column(data_frame, row_col, value_col, row_name)",
+      "source_description_sha256": "5a50361164f78280d594a239fc5c2469ea1d3514e866ca9257364a8ca1d631a5"
+    },
+    "craft_Tabmwp_tool_145": {
+      "name": "工作人员总数计算",
+      "description": "根据地点数量和每个地点的工作人员数量，计算工作人员总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_workers_from_places_and_workers_per_place(places, workers_per_place)",
+      "source_description_sha256": "2dd9684aa13fb2ab20fc921da8c5be53d23bdda7c3debee002220fa03ae9faf2"
+    },
+    "craft_Tabmwp_tool_146": {
+      "name": "两对象绝对差计算",
+      "description": "根据对象与数值表，计算两个指定对象数值的绝对差。",
+      "description_kind": "summary",
+      "source_name": "calculate_absolute_difference_between_two_entities(df, entity_col, value_col, entity1, entity2)",
+      "source_description_sha256": "313c6379e9242890092c3ba979cdae72a1bece3323bc9e7afec00b9817f5f67a"
+    },
+    "craft_Tabmwp_tool_147": {
+      "name": "组数与每组数量相乘",
+      "description": "根据组数和每组的物品数量，计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_from_groups_and_items_per_group(num_groups, items_per_group)",
+      "source_description_sha256": "c0b88539c5347c7534648323fc38a4aa96089a46f67ae3be86b0bae590bc1439"
+    },
+    "craft_Tabmwp_tool_148": {
+      "name": "指定项目两列差计算",
+      "description": "根据项目名称定位数据行，计算该项目的两列数值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_columns_for_item(data_frame, item_col, value_col1, value_col2, item_name)",
+      "source_description_sha256": "505ba843d57a948f63f4db4fd04d31a7dc2f4230e2517bc41b5539d55f5e922c"
+    },
+    "craft_Tabmwp_tool_149": {
+      "name": "指定年份对象属性差计算",
+      "description": "根据不同对象的年度属性表，计算两个对象在指定年份的属性差。",
+      "description_kind": "summary",
+      "source_name": "calculate_attribute_difference_between_entities_in_year(df, entity_col, entity1, entity2, attribute_year)",
+      "source_description_sha256": "600fe9ab5adcd4f1352fdadbf05153466043e3e34b1d8e638fd72da376b9ffec"
+    },
+    "craft_Tabmwp_tool_15": {
+      "name": "多商品按数量计算总价",
+      "description": "根据商品价格表及各商品数量的字典，计算所有商品的总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_from_unit_prices_and_quantities(item_prices_df, item_col, unit_price_col, item_quantities)",
+      "source_description_sha256": "57a90f4649d55a61db428827d159f04bc8bc17e96166e0d229ae99e3838c24a4"
+    },
+    "craft_Tabmwp_tool_150": {
+      "name": "对象间年度属性差计算",
+      "description": "根据对象属性表，计算两个对象在指定年份的属性值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_in_attribute_between_entities(df, entity_col, entity1, entity2, attribute_year_col)",
+      "source_description_sha256": "1257ffdb5632b84c288359ba4d3870fa302a0d6fd9d075d36d443573cbd5416e"
+    },
+    "craft_Tabmwp_tool_151": {
+      "name": "两地点类别数量差计算",
+      "description": "根据地点和类别列，计算两个地点在指定类别中的数量差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_in_category_between_two_locations(df, location_col, category_col, location1, location2)",
+      "source_description_sha256": "d91a5574e974b222c2a6b5ec01b7c9bd3d602e46c33a91d2ae9d4d4253dd0276"
+    },
+    "craft_Tabmwp_tool_152": {
+      "name": "按比例计算变体偏好人数",
+      "description": "根据物品频数表、物品名称及变体比例，计算偏好该变体的人数。",
+      "description_kind": "summary",
+      "source_name": "calculate_variant_preference(data_frame, item_col, frequency_col, item_name, variant_ratio)",
+      "source_description_sha256": "790e31867fd114e4287b74d10d84f8c9aa8d0913a8dfe4a298000d9f529f95f5"
+    },
+    "craft_Tabmwp_tool_153": {
+      "name": "两类别物品总数差计算",
+      "description": "根据分类物品数量表，计算两个类别的物品总数之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_categories(data_frame, category_col, item_col1, item_col2, category1, category2)",
+      "source_description_sha256": "360ac340b3e7ff5fd433d0bc03734a24db6e082f71e5da76360bff1841fc374b"
+    },
+    "craft_Tabmwp_tool_154": {
+      "name": "按比例计算指定类型数量",
+      "description": "根据物品频数表、指定物品类型和比例，计算该类型的物品数量。",
+      "description_kind": "summary",
+      "source_name": "calculate_items_of_type_with_ratio(data_frame, item_col, frequency_col, item_type, item_ratio)",
+      "source_description_sha256": "753977cee6dff4bad63dcd40a46dde6fc6ef2202898983ee91921fe1c83d6dd0"
+    },
+    "craft_Tabmwp_tool_155": {
+      "name": "频数总和加额外数量",
+      "description": "在频数表的数量总和上加上额外数量，计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_from_frequency_and_additional_count(df, frequency_col, additional_count)",
+      "source_description_sha256": "d280e5a20708e8465440e0413e36bc9ef7a1f841d92c9dd6841115a9d9c8c9a7"
+    },
+    "craft_Tabmwp_tool_156": {
+      "name": "指定物品群组间数量差计算",
+      "description": "根据物品与群组数量表，计算两个群组中指定物品的数量差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_groups_for_item(data_frame, item_col, group1_col, group2_col, target_item)",
+      "source_description_sha256": "a8aa52081ac79bcf1fb9378cec5358832827b803d7bea4c1813e420a3ace566c"
+    },
+    "craft_Tabmwp_tool_157": {
+      "name": "数值超阈值物品计数",
+      "description": "根据物品数值与频数表，统计数值大于指定阈值的物品数量。",
+      "description_kind": "summary",
+      "source_name": "count_items_with_value_above_threshold(data_frame, value_col, frequency_col, value_threshold)",
+      "source_description_sha256": "84ac41d2dd4be2ced5a54713eed402b336b6b6f6c28589f1b9bd0d445cbacb5e"
+    },
+    "craft_Tabmwp_tool_158": {
+      "name": "指定日期计数汇总",
+      "description": "根据每日数量表，汇总指定日期清单对应的数量。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_count_for_specific_days(df, day_col, count_col, days_list)",
+      "source_description_sha256": "2324ee9e3c8e7e3b1ce2bc9b19bd217677343a25060659f19541095358e6ce94"
+    },
+    "craft_Tabmwp_tool_159": {
+      "name": "按标识符查值",
+      "description": "根据标识列和值列，读取指定标识符对应的数值。",
+      "description_kind": "summary",
+      "source_name": "get_value_from_table_by_identifier(data_frame, identifier_col, value_col, identifier_value)",
+      "source_description_sha256": "1d5f412fc91328dd4286e8dd7b1b26051c29cfa7204ed12ddc0b0f11c931523f"
+    },
+    "craft_Tabmwp_tool_16": {
+      "name": "茎叶图最小值查询",
+      "description": "从茎叶图中找出最小值。",
+      "description_kind": "summary",
+      "source_name": "find_smallest_value_in_stem_leaf(data_frame, stem_col, leaf_col)",
+      "source_description_sha256": "de736f362e74742755784853e09297cafcf8735892c29c3a57010c0ec42608ae"
+    },
+    "craft_Tabmwp_tool_160": {
+      "name": "按每组数量计算总量",
+      "description": "根据每组物品数量表和给定组数，计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_from_item_quantities_per_group(item_quantities_df, group_col, item_col, num_groups)",
+      "source_description_sha256": "cfad7f08a5c5b084ddd34ebe3e127cb4e6b562ff9929b04b78a53c756e426cfb"
+    },
+    "craft_Tabmwp_tool_161": {
+      "name": "追加后的物品总数计算",
+      "description": "根据分类频数表和额外添加的数量，计算添加后的物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_after_addition(data_frame, category_col, frequency_col, additional_items)",
+      "source_description_sha256": "b93a454ab84511dc589ac068ffb4555893ac451cde3180ad17dd469f501a31d6"
+    },
+    "craft_Tabmwp_tool_162": {
+      "name": "按子组汇总群组人数",
+      "description": "根据群组及其子组人数表，计算指定群组的总人数。",
+      "description_kind": "summary",
+      "source_name": "count_total_people_in_group_from_subgroups(data_frame, group_col, subgroup1_col, subgroup2_col, group_name)",
+      "source_description_sha256": "5c1d64cf660dcb917f39c18dfef0fdbfdbfdd41fdc53d337da15aa99c54b3ffb"
+    },
+    "craft_Tabmwp_tool_163": {
+      "name": "对象间指定商品价差计算",
+      "description": "根据各对象的商品价格表，计算两个对象在指定商品类型上的价格差。",
+      "description_kind": "summary",
+      "source_name": "calculate_price_difference_between_entities(data_frame, entity_col, item_col, entity1, entity2, item_type)",
+      "source_description_sha256": "af6623f3a7404fd9786fb33e5626d11e2bf7008bf857740193b7ad2543114a10"
+    },
+    "craft_Tabmwp_tool_164": {
+      "name": "按组数与比例计算总量",
+      "description": "根据给定组数和比例，计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_items_based_on_ratio(num_groups, ratio)",
+      "source_description_sha256": "e18c7e9f3b82eac8cb048595f7dc9b55a18fbb21466655df619a5863670c2aa1"
+    },
+    "craft_Tabmwp_tool_165": {
+      "name": "对象年度增量计算",
+      "description": "根据各对象的年度数值表，计算指定对象从一个年份到另一个年份的数值增量。",
+      "description_kind": "summary",
+      "source_name": "calculate_increase_in_value_for_entity_between_years(data_frame, entity_col, year1_col, year2_col, entity_name)",
+      "source_description_sha256": "a5263fe06939f00d80e6badf481328d1f086c64d3cc8f760863bf3b687a17c2a"
+    },
+    "craft_Tabmwp_tool_166": {
+      "name": "指定类别组合概率计算",
+      "description": "根据两类属性组合的计数表，计算指定类别值组合的概率。",
+      "description_kind": "summary",
+      "source_name": "calculate_probability_of_specific_combination(data_frame, category1_col, category2_col, category1_value, category2_value)",
+      "source_description_sha256": "cfa890819e5068932ef8a551c0acd870f8579c52f400b2290fa441458eacea34"
+    },
+    "craft_Tabmwp_tool_167": {
+      "name": "茎叶图精确物品数组数统计",
+      "description": "根据茎叶图，统计物品数量恰好等于指定数量的组数。",
+      "description_kind": "summary",
+      "source_name": "count_groups_with_exact_item_count_in_stem_leaf(data_frame, stem_col, leaf_col, item_count)",
+      "source_description_sha256": "4b2c9ebcdf6d29a4be7c51e0418a59939c312521ab17342623b0b39eecc9dfae"
+    },
+    "craft_Tabmwp_tool_168": {
+      "name": "指定对象两列差值计算",
+      "description": "根据对象名称定位数据行，计算该对象的两列数值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_two_columns_for_entity(data_frame, entity_col, value1_col, value2_col, entity_name)",
+      "source_description_sha256": "fd94123a75945fe2edaa9d103734e91526c17457eae972a13e8a342610f325d9"
+    },
+    "craft_Tabmwp_tool_169": {
+      "name": "按条件计算两行差值",
+      "description": "根据指定列的值定位两行，计算它们在目标列中的数值差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_two_rows(data_frame, row_id_col, value_col, row_id1, row_id2)",
+      "source_description_sha256": "3ebd6bcf7043b1b36a332826ae412c6790e158eaed93752842df8c06faab03ad"
+    },
+    "craft_Tabmwp_tool_17": {
+      "name": "两商品价格差计算",
+      "description": "根据商品价格表，计算两个指定商品的价格差。",
+      "description_kind": "summary",
+      "source_name": "calculate_price_difference_between_two_items(item_prices_df, item_col, price_col, item1, item2)",
+      "source_description_sha256": "0d66d987b9f6b58be9b901d7afe59b263069ec6857e6043654e6f0e0b1c07795"
+    },
+    "craft_Tabmwp_tool_170": {
+      "name": "指定商品价格差计算",
+      "description": "根据商品价格表，计算两个指定商品的价格差。",
+      "description_kind": "summary",
+      "source_name": "calculate_price_difference_between_items(item_prices_df, item_col, price_col, item1, item2)",
+      "source_description_sha256": "adaafad03cd0a248a46f777870ba76ee04080e25c629580d6fb8ae7e928844ae"
+    },
+    "craft_Tabmwp_tool_171": {
+      "name": "群组成员总数计算",
+      "description": "根据群组名称和成员数量列清单，汇总指定群组的成员总数。",
+      "description_kind": "summary",
+      "source_name": "count_total_members_in_group(group_df, group_col, member_cols, group_name)",
+      "source_description_sha256": "41299a5db0b332d3778cdc3b9e6ed2d0acf239cfb9293379cd5226e73b8b78ab"
+    },
+    "craft_Tabmwp_tool_172": {
+      "name": "两类别总数量差计算",
+      "description": "根据分类计数表，计算两个指定类别的总数量之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_in_counts_of_two_categories(df, category_col, count_col1, count_col2, category1, category2)",
+      "source_description_sha256": "dac57c287da64ecf4dd9e69cd12b9ee96e97c410784e83fad7cf3f4638c2b41c"
+    },
+    "craft_Tabmwp_tool_173": {
+      "name": "按每组物品数计算总数",
+      "description": "根据组数与物品数量关系表，计算给定组数对应的物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_for_groups(data_frame, group_col, item_col, num_groups)",
+      "source_description_sha256": "7bd21a112864839aa35ad91e1eb22366355c2ca08912e2c20559934477a9b40e"
+    },
+    "craft_Tabmwp_tool_174": {
+      "name": "商品年度数值查询",
+      "description": "根据商品的历年数值表，查询指定商品在指定年份的数值。",
+      "description_kind": "summary",
+      "source_name": "get_item_value_in_specific_year(item_values_df, item_col, item_name, year)",
+      "source_description_sha256": "19a94c8fe6ee8c775ddccaac0d6ff2cbc89333eb3d01a7a3c51c92b3cd301383"
+    },
+    "craft_Tabmwp_tool_175": {
+      "name": "指定列极差计算",
+      "description": "计算数据表中指定列的极差。",
+      "description_kind": "summary",
+      "source_name": "calculate_range_of_column(data_frame, column_name)",
+      "source_description_sha256": "b39d725d804833b5a787f1be29e7dd05279cae90ece96056bf5308fb6135e555"
+    },
+    "craft_Tabmwp_tool_176": {
+      "name": "频数表物品总数计算",
+      "description": "根据频数表中的频数，计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_from_frequency_table(data_frame, frequency_col)",
+      "source_description_sha256": "2a3b52d459061261f7855a6ad64bfb9f9373a588e700f82b72ebaac55650af90"
+    },
+    "craft_Tabmwp_tool_177": {
+      "name": "频数列总计",
+      "description": "根据频数表中的频数列计算总数量。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_count_from_frequency(data_frame, frequency_col)",
+      "source_description_sha256": "1d1ae83f34c2aca4e0ef8c2fc9f93a86ea24843a0e346eaa70d3508e3d54aea9"
+    },
+    "craft_Tabmwp_tool_178": {
+      "name": "商品跨年度价差计算",
+      "description": "根据商品年度价格表，计算指定商品在第二个年份与第一个年份之间的价格差。",
+      "description_kind": "summary",
+      "source_name": "calculate_price_difference_between_years(item_prices_df, item_col, year1_col, year2_col, item_name)",
+      "source_description_sha256": "ee5bcfd8ee523d68765083beb3fafdd73500d6dbd08ddb5962d1baff946702b7"
+    },
+    "craft_Tabmwp_tool_179": {
+      "name": "茎叶图指定值实例统计",
+      "description": "统计茎叶图中数值等于指定值的实例数量。",
+      "description_kind": "summary",
+      "source_name": "count_instances_with_specified_value_in_stem_leaf(data_frame, stem_col, leaf_col, specified_value)",
+      "source_description_sha256": "e283adee09cca29b86944382f2cf29a9f49ca3efd809deeff4cc781fe518629d"
+    },
+    "craft_Tabmwp_tool_18": {
+      "name": "商品清单总价计算",
+      "description": "根据商品价格表和商品名称清单，计算所列商品的总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_from_unit_prices_and_items(item_prices_df, item_col, unit_price_col, item_list)",
+      "source_description_sha256": "532c6c6cafac59267bc5e50588b09fe8dfc9a81c0272abe46d4db8658cf36cc8"
+    },
+    "craft_Tabmwp_tool_19": {
+      "name": "税后工资计算",
+      "description": "根据工资单表计算扣税后的工资。",
+      "description_kind": "summary",
+      "source_name": "calculate_net_pay_after_taxes(pay_stub_df, item_col, amount_col, earnings_item, tax_items)",
+      "source_description_sha256": "37d50d2d2468f33724163d7f7cd739e08d78b112180992c2e8879e62b8c16ac0"
+    },
+    "craft_Tabmwp_tool_2": {
+      "name": "时间序列变化率计算",
+      "description": "根据时间序列表，计算两个指定时间点之间的变化率。",
+      "description_kind": "summary",
+      "source_name": "calculate_rate_of_change_in_time_series(df, time_col, value_col, time1, time2)",
+      "source_description_sha256": "5b38d8e105071b8cb88821fdfb4da36b763a5c4008ac800f58f74aac7e7402f2"
+    },
+    "craft_Tabmwp_tool_20": {
+      "name": "指定商品总价计算",
+      "description": "根据价格表，计算指定数量的某种商品的总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_for_item(item_prices_df, item_col, unit_price_col, item_name, quantity)",
+      "source_description_sha256": "ce45edfee755667f2663c87f882c64859839418904e88f1da36781a7e99a4bbf"
+    },
+    "craft_Tabmwp_tool_21": {
+      "name": "茎叶图区间计数",
+      "description": "统计茎叶图中数值大于或等于下限、且小于上限的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_items_in_range_in_stem_leaf(data_frame, stem_col, leaf_col, lower_bound, upper_bound)",
+      "source_description_sha256": "91ab035e7b934805adfe8caf4bb36603b39c6bfe779665b1d66f044f93fcdc8a"
+    },
+    "craft_Tabmwp_tool_22": {
+      "name": "茎叶图阈值以上计数",
+      "description": "统计茎叶图中数值大于或等于指定阈值的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_groups_above_threshold_in_stem_leaf(data_frame, stem_col, leaf_col, item_threshold)",
+      "source_description_sha256": "039087b9e1651dd25f3ab828c270ff6f695fbea6173dbbe88d0c7677b72eb7dd"
+    },
+    "craft_Tabmwp_tool_23": {
+      "name": "指定对象商品销量差计算",
+      "description": "根据销量表，计算指定对象的两类商品之间的销量差。",
+      "description_kind": "summary",
+      "source_name": "calculate_item_sales_difference_for_entity(data_frame, entity_col, item1_col, item2_col, entity_name)",
+      "source_description_sha256": "85138d5034a91c0d351eff34c8ae1fc3ae0d2e06e0bcda9c2b2acf3a4f8ea28b"
+    },
+    "craft_Tabmwp_tool_24": {
+      "name": "按组数计算物品总数",
+      "description": "根据组数与物品数量关系表，计算给定组数对应的物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_from_group_item_relationship(data_frame, group_col, item_col, num_groups)",
+      "source_description_sha256": "b3734e1f68aa0c1d2ff1f9d3a48d1b3f2849e071e863f13f0f34b846e7eae880"
+    },
+    "craft_Tabmwp_tool_25": {
+      "name": "茎叶图指定数量计数",
+      "description": "根据茎叶图，统计物品数量恰好等于给定数量的组数。",
+      "description_kind": "summary",
+      "source_name": "count_groups_with_exact_number_in_stem_leaf(data_frame, stem_col, leaf_col, item_number)",
+      "source_description_sha256": "f44fce0dcea805d31c84d16704b902f458b2918050fba260a0e8c1cbdb5fab10"
+    },
+    "craft_Tabmwp_tool_26": {
+      "name": "指定行两列差值计算",
+      "description": "计算数据表中指定行的两列数值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_columns_for_row(df, id_col, row_id, col1, col2)",
+      "source_description_sha256": "d3836d920f12af22d785116b0f2c4ae60971e41d280f0818d173f5d6be29e9f1"
+    },
+    "craft_Tabmwp_tool_27": {
+      "name": "列平均值计算",
+      "description": "计算数据表中指定列的平均值。",
+      "description_kind": "summary",
+      "source_name": "calculate_mean_of_column(data_frame, column_name)",
+      "source_description_sha256": "6d4a946bdb828426c32cadff80d8f197a4416508492eca8d3c1f9e4c96a42945"
+    },
+    "craft_Tabmwp_tool_28": {
+      "name": "茎叶图最小值查找",
+      "description": "查找茎叶图中所有数据项的最小值。",
+      "description_kind": "summary",
+      "source_name": "find_minimum_value_in_stem_leaf(data_frame, stem_col, leaf_col)",
+      "source_description_sha256": "ef1fd53fbe7fe6f20475db6e3f98ce6102fd3e84f3b9e145f53a4825147c577d"
+    },
+    "craft_Tabmwp_tool_29": {
+      "name": "频数表元素总数计算",
+      "description": "根据频数表中的频数，计算元素总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_elements_from_frequency_table(frequency_table_df, value_col, frequency_col)",
+      "source_description_sha256": "42fc5efa7666232c652c38b817fd0c1fc9f40802b6dde6cba8c96f80e3a86f95"
+    },
+    "craft_Tabmwp_tool_3": {
+      "name": "列中位数计算",
+      "description": "计算数据表中指定列数值的中位数。",
+      "description_kind": "summary",
+      "source_name": "calculate_median_of_column(df, num_col)",
+      "source_description_sha256": "b714970cdaa70377bb5314299b3a80dbad71b5ac9a024ceea075dc25dd9abae5"
+    },
+    "craft_Tabmwp_tool_30": {
+      "name": "指定对象跨时段差值计算",
+      "description": "根据数据表，计算指定对象在两个时段之间的数值差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_periods_for_entity(df, entity_col, period1_col, period2_col, entity_name)",
+      "source_description_sha256": "8eb93442649c8b9f71635e04aefcac62ace4eef216e3a270eba64bb3012cb55b"
+    },
+    "craft_Tabmwp_tool_31": {
+      "name": "茎叶图范围内组数统计",
+      "description": "根据茎叶图，统计数值在指定范围内的组数。",
+      "description_kind": "summary",
+      "source_name": "count_groups_within_range_in_stem_leaf(data_frame, stem_col, leaf_col, min_threshold, max_threshold)",
+      "source_description_sha256": "4aab4f4030b31a7551cd0704e7d2c8b6251583e4e38b4e0f495a399d830ea800"
+    },
+    "craft_Tabmwp_tool_32": {
+      "name": "按重量计算商品总价",
+      "description": "根据商品价格表和给定重量，计算指定商品的总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_from_unit_prices_and_weight(item_prices_df, item_col, unit_price_col, item_name, item_weight)",
+      "source_description_sha256": "d7858ab0e355392b057acb4265639081b54c3bf68af9c482cb60742843d58471"
+    },
+    "craft_Tabmwp_tool_33": {
+      "name": "频数表指定值计数",
+      "description": "从频数表中查询指定数值的频数。",
+      "description_kind": "summary",
+      "source_name": "count_frequency_of_specific_value(data_frame, value_col, frequency_col, specific_value)",
+      "source_description_sha256": "cd535f067ba37754b713f5898c96a61dddfa9ebcbe7dc015bb6e64170a0936c0"
+    },
+    "craft_Tabmwp_tool_34": {
+      "name": "数值列极差计算",
+      "description": "计算数据表中指定列数值的极差。",
+      "description_kind": "summary",
+      "source_name": "calculate_range_of_column_values(data_frame, column_name)",
+      "source_description_sha256": "c31b958b43b184001c251af83ed8f01e7c787336bdf6d1886996f9966b0cebde"
+    },
+    "craft_Tabmwp_tool_35": {
+      "name": "按比例计算物品总数",
+      "description": "根据组数及给定比例计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_from_ratio(num_groups, ratio_per_group)",
+      "source_description_sha256": "e777a1a9aaf1193cd9dc09d7823d67f17fd965c4652a0f60ef7eb81651845648"
+    },
+    "craft_Tabmwp_tool_36": {
+      "name": "茎叶图低于阈值计数",
+      "description": "统计茎叶图中数值小于指定阈值的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_groups_below_threshold_in_stem_leaf(data_frame, stem_col, leaf_col, item_threshold)",
+      "source_description_sha256": "bc8fab6095a269bc3bd2b2261d760ba1c1a294c7529165d348a7e30cea1ee95d"
+    },
+    "craft_Tabmwp_tool_37": {
+      "name": "列众数计算",
+      "description": "计算数据表中指定列的众数。",
+      "description_kind": "summary",
+      "source_name": "calculate_mode_of_column(df, column_name)",
+      "source_description_sha256": "18fcdf9bf8cafaa93db6ab49230aa223a616876ea9c43f6e7a6a2b7abce2852b"
+    },
+    "craft_Tabmwp_tool_38": {
+      "name": "数据表数值众数计算",
+      "description": "计算数据表中指定数值列的众数。",
+      "description_kind": "summary",
+      "source_name": "calculate_mode_from_dataframe_column(data_frame, number_col)",
+      "source_description_sha256": "ecbaffefe10b9924b5193e6b43fa6ef31dcd6fcbe472c1e89c662e3bb7dcb5c9"
+    },
+    "craft_Tabmwp_tool_39": {
+      "name": "数值列最大最小差计算",
+      "description": "计算指定数值列的极差，即最大值减去最小值。",
+      "description_kind": "summary",
+      "source_name": "calculate_range_of_numbers_in_column(df, num_col)",
+      "source_description_sha256": "ed953f81d9a8e342e127c5687047ae2c9b7e486eb2b32dbf3b93e9426207d2c0"
+    },
+    "craft_Tabmwp_tool_4": {
+      "name": "两点变化率计算",
+      "description": "根据数值表，计算两个指定数据点之间的变化率。",
+      "description_kind": "summary",
+      "source_name": "calculate_rate_of_change_between_two_points(data_frame, year_col, value_col, start_point, end_point)",
+      "source_description_sha256": "9d70166b8122a535418b702a0ff74006662982729d383995fff7615cd441742d"
+    },
+    "craft_Tabmwp_tool_40": {
+      "name": "频数表低于阈值计数",
+      "description": "在频数表中筛选数值小于指定阈值的记录，并汇总其频数。",
+      "description_kind": "summary",
+      "source_name": "count_entities_below_threshold_in_frequency_table(data_frame, entity_col, frequency_col, threshold)",
+      "source_description_sha256": "079994609edfcd201972b4c6cab056d8470bb689d558ff1bc53b8aa218046fc3"
+    },
+    "craft_Tabmwp_tool_41": {
+      "name": "购物后剩余预算计算",
+      "description": "根据商品价格表、初始预算和购物清单，计算购买后的剩余预算。",
+      "description_kind": "summary",
+      "source_name": "calculate_remaining_budget_after_purchases(item_prices_df, item_col, price_col, initial_budget, items_to_buy)",
+      "source_description_sha256": "3ce1d1e1e0f3a8c0e1046f53ba194a4b4112122617103676799248e10c91d4c2"
+    },
+    "craft_Tabmwp_tool_42": {
+      "name": "单一商品总价计算",
+      "description": "根据商品价格表、商品名称和数量，计算该商品的总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_for_single_item(item_prices_df, item_col, unit_price_col, item_name, quantity)",
+      "source_description_sha256": "d866a2c76c9aef9f5d02ebb7264be9bfaf97a14f7fe4d2d62b31120028fa39b9"
+    },
+    "craft_Tabmwp_tool_43": {
+      "name": "按单位重量价格计算总价",
+      "description": "根据单位重量价格表、商品名称和重量，计算商品总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_from_unit_weight_prices_and_weight(item_prices_df, item_col, unit_price_col, item_name, item_weight)",
+      "source_description_sha256": "1aa8679f351045ee18bb6966ebaad9c1546d3e1c21718fe428740d2b551ce507"
+    },
+    "craft_Tabmwp_tool_44": {
+      "name": "指定列众数计算",
+      "description": "计算数据表中指定列的众数。",
+      "description_kind": "summary",
+      "source_name": "calculate_mode_of_column(data_frame, column_name)",
+      "source_description_sha256": "fb5028c18765bb7ad681c670ae24d05153a91e170142e092e172a03e5259a078"
+    },
+    "craft_Tabmwp_tool_45": {
+      "name": "给定组数物品数量计算",
+      "description": "根据组数与物品数量表，计算给定组数对应的物品数量。",
+      "description_kind": "summary",
+      "source_name": "calculate_items_in_groups(df, group_col, item_col, group_count)",
+      "source_description_sha256": "b826624b0397ddab9cb0ca7e16117caf93848bd769f62ef048f1531ed864c31f"
+    },
+    "craft_Tabmwp_tool_46": {
+      "name": "指定时段产量汇总",
+      "description": "根据各时段的产量表，汇总指定时段清单内的物品产量。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_in_periods(df, period_col, item_count_col, periods_list)",
+      "source_description_sha256": "b05b1d97e52120018f0013f91ec1bedf59cffc55758364cd1fe451fda0785793"
+    },
+    "craft_Tabmwp_tool_47": {
+      "name": "数据点间变化率计算",
+      "description": "根据指定数值列，计算两个数据点之间的变化率。",
+      "description_kind": "summary",
+      "source_name": "calculate_rate_of_change_between_data_points(data_frame, index_col, value_col, data_point1, data_point2)",
+      "source_description_sha256": "a2cd9b67c943a2a9ac0e2fc08585d28c7dd2823f1dd250726f605e24d4b65881"
+    },
+    "craft_Tabmwp_tool_48": {
+      "name": "频数表众数查找",
+      "description": "在频数表中找出频数最高的数值。",
+      "description_kind": "summary",
+      "source_name": "find_most_common_value_in_frequency_table(frequency_table_df, value_col, frequency_col)",
+      "source_description_sha256": "da42316c5e32c77c3116b92e8ef8c0504ba07ba5c7ecf9b583432e99bd8f93bf"
+    },
+    "craft_Tabmwp_tool_49": {
+      "name": "数值列中位数计算",
+      "description": "使用 NumPy 计算数据表中指定数值列的中位数。",
+      "description_kind": "summary",
+      "source_name": "calculate_median_of_numerical_column(df, num_col)",
+      "source_description_sha256": "0f5cdfb074cf2a2ddfb78d1b9704146bc4e8b58550b84c41051b48b804f04d64"
+    },
+    "craft_Tabmwp_tool_5": {
+      "name": "按单价与数量计算总价",
+      "description": "根据商品价格表中的单价和购买数量，计算指定商品的总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_from_unit_price_and_quantity(item_prices_df, item_col, unit_price_col, item_name, quantity)",
+      "source_description_sha256": "376880bcf0d02d19ed902a9b7d37a0f89a5cce860ee0de118acc32372ce0a00b"
+    },
+    "craft_Tabmwp_tool_50": {
+      "name": "订购次数差计算",
+      "description": "根据频数表，计算两个指定物品的订购次数之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_frequency_difference(data_frame, item_col, frequency_col, item1, item2)",
+      "source_description_sha256": "255301d0f0fee32b07b8edbc7d329ca9289b7c98f31d0387f265ed97ebc1a3ea"
+    },
+    "craft_Tabmwp_tool_51": {
+      "name": "达到物品数量阈值的人数统计",
+      "description": "根据物品数量与频数表，统计找到的物品数量至少达到指定阈值的人数。",
+      "description_kind": "summary",
+      "source_name": "count_people_with_at_least_threshold_items(data_frame, item_col, frequency_col, item_threshold)",
+      "source_description_sha256": "3c17abebfe46192c99d98b5526f6fbf281192a814239951d896902d7d7031817"
+    },
+    "craft_Tabmwp_tool_52": {
+      "name": "目标值频数获取",
+      "description": "根据数值列和频数列，从频数表中获取目标数值的频数。",
+      "description_kind": "summary",
+      "source_name": "get_frequency_from_table(df, value_col, frequency_col, target_value)",
+      "source_description_sha256": "0662764f8d3c8303693234438ad1719cbc0d2d26ab3e7140fcd7cb134ace401a"
+    },
+    "craft_Tabmwp_tool_53": {
+      "name": "最高频物品查找",
+      "description": "从物品及其频数表中找出频数最高的物品。",
+      "description_kind": "summary",
+      "source_name": "find_item_with_highest_frequency(data_frame, item_col, frequency_col)",
+      "source_description_sha256": "7b0ffe3727b28a4c7850928b278046f363aae1fec23aa6f51cf2780b7f0c49d7"
+    },
+    "craft_Tabmwp_tool_54": {
+      "name": "低于出行阈值计数",
+      "description": "根据出行次数频数表，统计出行数值低于指定阈值的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_items_below_threshold(data_frame, trip_col, frequency_col, trip_threshold)",
+      "source_description_sha256": "c585f248a8ba301b8a90dbeb3cc290d2aca14fcfefd108d66bac3dceb66fb059"
+    },
+    "craft_Tabmwp_tool_55": {
+      "name": "两行差值计算",
+      "description": "根据标识列定位两行，计算它们在指定数值列中的差值。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_rows(data_frame, common_col, value_col, row1, row2)",
+      "source_description_sha256": "5bba80da016b24ef8a8b61a1ab368c3bf03e772e40e747cda3d87cc1152c13bb"
+    },
+    "craft_Tabmwp_tool_56": {
+      "name": "茎叶图指定值实例计数",
+      "description": "统计茎叶图中数值等于指定值的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_instances_with_specific_value_in_stem_leaf(data_frame, stem_col, leaf_col, specific_value)",
+      "source_description_sha256": "f05f8eaf7a55ac1ce8c6bc36fc1c76a5a50b846988a2da5907b5a576e819fb6b"
+    },
+    "craft_Tabmwp_tool_57": {
+      "name": "茎叶图指定分数组数统计",
+      "description": "根据茎叶图，统计分数恰好等于指定分数的组数。",
+      "description_kind": "summary",
+      "source_name": "count_groups_with_specific_value_in_stem_leaf(data_frame, stem_col, leaf_col, specific_score)",
+      "source_description_sha256": "b54a7e082c09f227a50ff2445489b68a6137ffe63c0bb940825af34451ef1dba"
+    },
+    "craft_Tabmwp_tool_58": {
+      "name": "组织物品数量汇总",
+      "description": "根据组织与物品数量表，汇总指定组织清单对应的物品数量。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_for_organizations(df, organization_col, item_count_col, organization_list)",
+      "source_description_sha256": "7a4cf1f26507783e73bf10923ca2cd8934253ffbde2965934254a5356968c4f9"
+    },
+    "craft_Tabmwp_tool_59": {
+      "name": "固定每组数量总数计算",
+      "description": "根据组数和固定的每组物品数量，计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items(num_groups, items_per_group)",
+      "source_description_sha256": "f32343f57ddaeec6b7437d1002d1bf179c54bdbd6ed2e8c189514fab438c20eb"
+    },
+    "craft_Tabmwp_tool_6": {
+      "name": "指定事件概率计算",
+      "description": "根据事件及其频数表，计算指定事件的概率。",
+      "description_kind": "summary",
+      "source_name": "calculate_probability_of_specific_event(event_frequency_df, specific_event)",
+      "source_description_sha256": "713c84814021f028e69a10e4c2bd28caaad5edcffdcf15ba0f2e117e964eadb5"
+    },
+    "craft_Tabmwp_tool_60": {
+      "name": "茎叶图上下阈值计数",
+      "description": "统计茎叶图中数值大于或等于下限、且小于上限的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_groups_within_thresholds_in_stem_leaf(data_frame, stem_col, leaf_col, lower_threshold, upper_threshold)",
+      "source_description_sha256": "e28ffeb0044f162bfc984b5f0e55a28d5b71b5a5bec24d37af9ad28f7044b772"
+    },
+    "craft_Tabmwp_tool_61": {
+      "name": "茎叶图范围计数",
+      "description": "统计茎叶图中数值大于或等于下限、且小于上限的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_items_in_range_from_stem_leaf(data_frame, stem_col, leaf_col, min_value, max_value)",
+      "source_description_sha256": "81d31f07834fea32a4cda6a7a03180155cc7f1f1617c078ec6dacd6978b94faa"
+    },
+    "craft_Tabmwp_tool_62": {
+      "name": "频数表阈值以下频次统计",
+      "description": "汇总频数表中物品数量小于指定阈值的记录频数。",
+      "description_kind": "summary",
+      "source_name": "count_occurrences_below_threshold_in_frequency_table(data_frame, item_col, frequency_col, item_threshold)",
+      "source_description_sha256": "83282fed1ebeb80e21e3ef64ebf76528eaf677b8bd1ff18c941223a563198c52"
+    },
+    "craft_Tabmwp_tool_63": {
+      "name": "按频数与比例计算销量",
+      "description": "根据物品频数表及各物品的售出比例，计算售出物品的总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_sold_from_frequency_and_proportions(frequency_df, item_col, frequency_col, sold_proportions)",
+      "source_description_sha256": "29a3356158ce4fcdc9aa8e1afdfc0770b66130b5a7b68babda1045b59eef3e8f"
+    },
+    "craft_Tabmwp_tool_64": {
+      "name": "频数表达到阈值计数",
+      "description": "根据频数表，统计数值大于或等于指定阈值的对象数量。",
+      "description_kind": "summary",
+      "source_name": "count_entities_above_threshold_in_frequency_table(data_frame, entity_col, frequency_col, threshold)",
+      "source_description_sha256": "6f4dfe903d3bcbd26b1eb51f37a71aecc141ae6793b3762ffcfeca182d424d08"
+    },
+    "craft_Tabmwp_tool_65": {
+      "name": "低于阈值频数汇总",
+      "description": "汇总频数表中数值小于指定阈值的数据项频数。",
+      "description_kind": "summary",
+      "source_name": "count_frequency_below_threshold(data_frame, item_col, frequency_col, item_threshold)",
+      "source_description_sha256": "612e486d4861422efdaac23eee0964ffb4bb210daa203a305d41e289fa7d6b58"
+    },
+    "craft_Tabmwp_tool_66": {
+      "name": "茎叶图指定值数量统计",
+      "description": "统计茎叶图中数值等于指定值的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_items_with_specific_value_in_stem_leaf(data_frame, stem_col, leaf_col, specific_value)",
+      "source_description_sha256": "9ec52abeb40c6a519ce0d898f0d238de4f3a7ae1d80d353c5c2f6a11fa1a2854"
+    },
+    "craft_Tabmwp_tool_67": {
+      "name": "目标组数物品数量计算",
+      "description": "根据组数与物品数量表，计算目标组数对应的物品数量。",
+      "description_kind": "summary",
+      "source_name": "calculate_items_on_target_groups(data_frame, group_col, item_col, target_groups)",
+      "source_description_sha256": "5602430acc50efa120cc04a53358ecd7d621c70de75b716e00a433cdb7272828"
+    },
+    "craft_Tabmwp_tool_68": {
+      "name": "按分组数量计算总数",
+      "description": "根据每组物品数量表及给定组数，计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_from_group_counts(data_frame, group_col, item_col, num_groups)",
+      "source_description_sha256": "e2afd1ae107ee1b4494009d867580bb60d5f910f768086676d1b7af8905062af"
+    },
+    "craft_Tabmwp_tool_69": {
+      "name": "茎叶图最小数查询",
+      "description": "返回茎叶图中的最小数值。",
+      "description_kind": "summary",
+      "source_name": "find_smallest_number_in_stem_leaf(data_frame, stem_col, leaf_col)",
+      "source_description_sha256": "b207e0bce7a01e52958ddc1ed1f794ea22bac1990137d7115e2549a6c66514ec"
+    },
+    "craft_Tabmwp_tool_7": {
+      "name": "套餐总价计算",
+      "description": "根据套餐价格表，计算所选套餐的总价。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_cost_from_package_prices(package_prices_df, package_col, price_col, selected_packages)",
+      "source_description_sha256": "8e949fa16d5e6dc586b3a0689c2371c83555ebf482e97b2dfd3887347d40ce89"
+    },
+    "craft_Tabmwp_tool_70": {
+      "name": "按行列条件读取单元格",
+      "description": "根据行、列条件，从数据表中读取符合条件的单元格值。",
+      "description_kind": "summary",
+      "source_name": "get_cell_value_by_row_and_column_criteria(data_frame, row_col, col_name, row_value, col_value)",
+      "source_description_sha256": "50ea6c5c773824c491c9fea483ae86b10762e0e944398e704ebe5ad95c3c571b"
+    },
+    "craft_Tabmwp_tool_71": {
+      "name": "指定群组投票差计算",
+      "description": "根据投票表，计算指定群组对两个项目的票数差。",
+      "description_kind": "summary",
+      "source_name": "calculate_vote_difference_between_two_items_for_group(votes_df, item_col, group_col, item1, item2)",
+      "source_description_sha256": "359ebecec79625c5556dd1aff7a1887ffb38b98d45f43d2758cb588a730b829e"
+    },
+    "craft_Tabmwp_tool_72": {
+      "name": "事件概率计算",
+      "description": "根据频数表及指定的事件信息，计算该事件的概率。",
+      "description_kind": "summary",
+      "source_name": "calculate_probability_of_event(frequency_df, frequency_col, event_cols, event_frequency, event_name)",
+      "source_description_sha256": "75fbefa4d061f7fa11519a39a55d11005ae8ba61615ac5e752da2d5dd9344933"
+    },
+    "craft_Tabmwp_tool_73": {
+      "name": "属性间变化率计算",
+      "description": "根据属性与数值表，计算两个指定属性对应数值之间的变化率。",
+      "description_kind": "summary",
+      "source_name": "calculate_rate_of_change_between_two_attributes(df, attribute_col, value_col, attribute1, attribute2)",
+      "source_description_sha256": "1102c57f90dbe9aaa978f216e6a1919b50a01265a1543e995a7df5c5d26fcc14"
+    },
+    "craft_Tabmwp_tool_74": {
+      "name": "按组数与比例计算数量",
+      "description": "根据给定组数和比例计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_items_from_ratio(groups, ratio)",
+      "source_description_sha256": "b042fb7d639b829607e53e5acafbf38667fca889a36caf77aa0434ba999d6c4b"
+    },
+    "craft_Tabmwp_tool_75": {
+      "name": "茎叶图最大值查询",
+      "description": "返回茎叶图中所有数据项的最大值。",
+      "description_kind": "summary",
+      "source_name": "find_max_value_in_stem_leaf(data_frame, stem_col, leaf_col)",
+      "source_description_sha256": "34dd3b6769117a9b2d58ba45b1aeba07dae7509c726f51bbc32c2a5093c2c52e"
+    },
+    "craft_Tabmwp_tool_76": {
+      "name": "按条件汇总频数",
+      "description": "使用给定的条件函数筛选频数表，并按频数统计满足条件的数据项数量。",
+      "description_kind": "summary",
+      "source_name": "count_items_with_condition_in_frequency_table(data_frame, value_col, frequency_col, condition_func)",
+      "source_description_sha256": "b42ddc183699fbb3199a2a41ad42062390fb5f6b1d3a0ea002f1d7cbeeedbba8"
+    },
+    "craft_Tabmwp_tool_77": {
+      "name": "物品频数总和计算",
+      "description": "根据物品频数表中的频数计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_count_from_frequency_table(data_frame, item_col, frequency_col)",
+      "source_description_sha256": "c517c36b5eaa47b13f285528d2e69af996fda8630a654c71df644659599473e7"
+    },
+    "craft_Tabmwp_tool_78": {
+      "name": "跨群组票数汇总",
+      "description": "根据各群组的投票表，汇总指定项目在各群组中的票数。",
+      "description_kind": "summary",
+      "source_name": "count_votes_for_item_from_groups(votes_df, item_col, group_cols, item_name)",
+      "source_description_sha256": "01c5d36dfd4d4a08451686ec0dc44c65200b550bdf2bf71ab122650511bb1297"
+    },
+    "craft_Tabmwp_tool_79": {
+      "name": "各组物品总数计算",
+      "description": "根据组数和每组物品数量计算物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_in_groups(group_count, items_per_group)",
+      "source_description_sha256": "d0a8a798870320aba90df7fb0c577e6d5bd3406150ad7f79da2a19ad8c4b37fe"
+    },
+    "craft_Tabmwp_tool_8": {
+      "name": "超阈值频数汇总",
+      "description": "汇总频数表中数值大于指定阈值的数据项的频数。",
+      "description_kind": "summary",
+      "source_name": "count_frequency_above_threshold(data_frame, item_col, frequency_col, item_threshold)",
+      "source_description_sha256": "992dd89e0f74b796ff664950f1e2bd92fef67b1be3ee33c626e0c2093c598676"
+    },
+    "craft_Tabmwp_tool_80": {
+      "name": "按行列标签读取值",
+      "description": "根据行标签列、行标签和列标签，读取对应的单元格值。",
+      "description_kind": "summary",
+      "source_name": "get_value_by_row_and_column_labels(df, row_label_col, row_label, col_label)",
+      "source_description_sha256": "580b1247e13f3324cba5107add5db5f03a586acd0aeaf15962059186e32c5a20"
+    },
+    "craft_Tabmwp_tool_81": {
+      "name": "两类别数值差计算",
+      "description": "根据类别与数值表，计算两个指定类别的数值差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_two_categories(df, category_col, value_col, category1, category2)",
+      "source_description_sha256": "41507aefad7c6576cfdcd111b097bc776b470bb32012b56981fe0bd653500bb4"
+    },
+    "craft_Tabmwp_tool_82": {
+      "name": "收支净额计算",
+      "description": "根据收入和支出项目表计算净额。",
+      "description_kind": "summary",
+      "source_name": "calculate_net_amount_from_income_and_expenses(finances_df, item_col, amount_col, income_keywords, expense_keywords)",
+      "source_description_sha256": "175ff7c2a1127d2da679b222dff43a6b0897da49c18d876bd64ba4eab9bdf1ba"
+    },
+    "craft_Tabmwp_tool_83": {
+      "name": "茎叶图指定值频次统计",
+      "description": "统计指定数值在茎叶图中出现的次数。",
+      "description_kind": "summary",
+      "source_name": "count_specific_value_in_stem_leaf(data_frame, stem_col, leaf_col, specific_value)",
+      "source_description_sha256": "841cf22a98fb73d3ffabaacc6f68f4cbdb96f89b06e9729c41b1bbdd7ece710c"
+    },
+    "craft_Tabmwp_tool_84": {
+      "name": "按更换比例计算订购量",
+      "description": "根据物品频数表及各物品的更换比例，计算需要订购的物品总数。",
+      "description_kind": "summary",
+      "source_name": "calculate_total_items_to_order_based_on_replacement_ratios(item_frequencies_df, item_col, frequency_col, item_replacement_ratios)",
+      "source_description_sha256": "83adb163d6e1eac7e68c5a09810207bc541391dc19cfc6942e683fa3cb3539b3"
+    },
+    "craft_Tabmwp_tool_85": {
+      "name": "交易收款金额查询",
+      "description": "根据交易描述，在财务记录表中查找相应的收款金额。",
+      "description_kind": "summary",
+      "source_name": "find_received_amount_for_transaction(financial_record_df, description_col, received_col, transaction_description)",
+      "source_description_sha256": "4505cc68f79ce5554ecd87f4a7e176101c9d8648be0c970d18e3d269b405fb54"
+    },
+    "craft_Tabmwp_tool_86": {
+      "name": "类别组合概率计算",
+      "description": "根据两类属性组合的计数表，计算指定组合的概率。",
+      "description_kind": "summary",
+      "source_name": "calculate_probability_of_combination(counts_df, category1, category2)",
+      "source_description_sha256": "d84550dd209aea1cf5b1cd55a21673334f85f7f48d3c0f7a5b51d1ca062e177e"
+    },
+    "craft_Tabmwp_tool_87": {
+      "name": "茎叶图目标值频次统计",
+      "description": "统计目标数值在茎叶图中出现的次数。",
+      "description_kind": "summary",
+      "source_name": "count_occurrences_of_value_in_stem_leaf(data_frame, stem_col, leaf_col, target_value)",
+      "source_description_sha256": "8c4f0f13f0ecc541bbb2f506f63410a108e241e6c4544b062599705a5f89acae"
+    },
+    "craft_Tabmwp_tool_88": {
+      "name": "平均比例常数计算",
+      "description": "根据两变量的数值表，计算两个变量之间比例常数的平均值。",
+      "description_kind": "summary",
+      "source_name": "calculate_mean_constant_of_proportionality(data_frame, variable1_col, variable2_col)",
+      "source_description_sha256": "3029ae9873b616e42f9713a85a72f9d633e77962683ed5739f3bef311dddb84d"
+    },
+    "craft_Tabmwp_tool_89": {
+      "name": "按描述查找表格数值",
+      "description": "在描述与数值对应表中，查找目标描述对应的数值。",
+      "description_kind": "summary",
+      "source_name": "find_value_by_description_in_table(data_frame, description_col, value_col, target_description)",
+      "source_description_sha256": "0830928fccd9ac865b31f4ec0e331ef54c5394e2f714591d5196985afd6e4b85"
+    },
+    "craft_Tabmwp_tool_9": {
+      "name": "年度变化率计算",
+      "description": "根据各年的数值表，计算两个指定年份之间的变化率。",
+      "description_kind": "summary",
+      "source_name": "calculate_rate_of_change_between_years(df, year_col, value_col, start_year, end_year)",
+      "source_description_sha256": "adeabdd7ace422f69a6964db0f83d8ff5b42d669bcb2713db0b8a704a014d68e"
+    },
+    "craft_Tabmwp_tool_90": {
+      "name": "比例常数计算",
+      "description": "根据两变量的数值表，计算逐行比值并返回其平均值。",
+      "description_kind": "summary",
+      "source_name": "calculate_constant_of_proportionality(data_frame, variable1_col, variable2_col)",
+      "source_description_sha256": "aa2449c874bc6594a03ba672779fc3e8303119dc0644a4c38374db162ad9b68b"
+    },
+    "craft_Tabmwp_tool_91": {
+      "name": "货架物品数量计算",
+      "description": "根据货架数量与物品数量表，计算指定数量货架上的物品数量。",
+      "description_kind": "summary",
+      "source_name": "calculate_items_on_racks(data_frame, rack_col, item_col, rack_number)",
+      "source_description_sha256": "c7ae8982ac5508cf0193b4281da5b4a814e9c45064ce778633139453800c96f2"
+    },
+    "craft_Tabmwp_tool_92": {
+      "name": "指定日期支出计算",
+      "description": "根据财务记录表，计算指定日期的支出金额。",
+      "description_kind": "summary",
+      "source_name": "calculate_expenses_on_date(financial_records_df, date_col, expenses_col, target_date)",
+      "source_description_sha256": "ce1c1544d81567b9fb666c84493a5fc18e12f137edc182b398659bcdcf1bab27"
+    },
+    "craft_Tabmwp_tool_93": {
+      "name": "两对象数量差计算",
+      "description": "根据对象与数量表，计算两个指定对象的数量差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_two_entities(df, entity_col, quantity_col, entity1, entity2)",
+      "source_description_sha256": "88335d009de3fe8c86c5376cd5725c2081cf16882626d8985356ec31e899f6b1"
+    },
+    "craft_Tabmwp_tool_94": {
+      "name": "茎叶图精确值实例计数",
+      "description": "统计茎叶图中数值恰好等于给定值的实例数量。",
+      "description_kind": "summary",
+      "source_name": "count_instances_with_exact_value_in_stem_leaf(data_frame, stem_col, leaf_col, given_value)",
+      "source_description_sha256": "e4da17c78c44cd533e21ef94e7ab5ade526c9a2ecc5bf2644a30f97f03e86da4"
+    },
+    "craft_Tabmwp_tool_95": {
+      "name": "类别概率计算",
+      "description": "根据不同类别的计数表，计算指定类别的概率。",
+      "description_kind": "summary",
+      "source_name": "calculate_probability_for_category(df, category, count_cols)",
+      "source_description_sha256": "7e20830938558a50f3c3642615113ea76491b21ee0169df8f955bc7ea83b7f37"
+    },
+    "craft_Tabmwp_tool_96": {
+      "name": "指定行列事件概率计算",
+      "description": "根据计数表，计算目标行和目标列所指定事件的概率。",
+      "description_kind": "summary",
+      "source_name": "calculate_probability_from_count_table(count_table, target_row, target_col)",
+      "source_description_sha256": "cf807827c95f8648947773c9f431cc09cb8679ed609ee5aeb8372be1c8d49881"
+    },
+    "craft_Tabmwp_tool_97": {
+      "name": "指定人员捐款差计算",
+      "description": "根据捐款表，计算指定人员对两个公益项目的捐款金额之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_donation_difference_for_person_and_causes(donations_df, person_col, person_name, cause1_col, cause2_col)",
+      "source_description_sha256": "ae5f110d2defcff4a40a8f1f04774af0d0bd88cabb4891240b821e17b811cf27"
+    },
+    "craft_Tabmwp_tool_98": {
+      "name": "指定行列间差值计算",
+      "description": "根据行名称定位数据行，计算该行两列数值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_two_columns_for_specific_row(table_df, row_name_col, row_name, column1, column2)",
+      "source_description_sha256": "cf00e8d69fc128a8b5cecc691495ae461c59e46d2f04d173ea0ef6ef89a7f56d"
+    },
+    "craft_Tabmwp_tool_99": {
+      "name": "按筛选条件计算列间差值",
+      "description": "根据指定筛选列和值定位数据行，计算两列数值之差。",
+      "description_kind": "summary",
+      "source_name": "calculate_difference_between_columns_based_on_filter_value(data_frame, filter_col, value_col1, value_col2, filter_value)",
+      "source_description_sha256": "6009adc735d8d6a9917026675805f1afc789b8a50f6baeb22d8422b8f7ff196c"
+    },
+    "appbench_tool_0": {
+      "name": "房源预订",
+      "description": "按给定日期和成人数量预订选定的房源。",
+      "description_kind": "summary",
+      "source_name": "bookhouse",
+      "source_description_sha256": "0ee9c18d3287e3717711463fb2df95c448c3acaf219ca4a18b23875289a9f958"
+    },
+    "appbench_tool_1": {
+      "name": "房源搜索",
+      "description": "查找指定地点的房源。",
+      "description_kind": "summary",
+      "source_name": "searchhouse",
+      "source_description_sha256": "b56eb2d97b44fcc0e5470f2c013d77e2a5ce469804c86d6d5511d33f808f2619"
+    },
+    "appbench_tool_10": {
+      "name": "往返航班搜索",
+      "description": "搜索行程所需的往返航班。",
+      "description_kind": "summary",
+      "source_name": "searchroundtripflights",
+      "source_description_sha256": "92dfb2082ebb62b6a60f1a5b67f8abf3234351f4628760b5a2985f044874b4da"
+    },
+    "appbench_tool_11": {
+      "name": "按城市查找房产",
+      "description": "在指定城市搜索可供租赁或购买的房产。",
+      "description_kind": "summary",
+      "source_name": "findhomebyarea",
+      "source_description_sha256": "36350562290e59e667a7e5187fcc50aa63bed34db815a58c34bf4e25a10c5895"
+    },
+    "appbench_tool_12": {
+      "name": "看房预约",
+      "description": "预约在指定日期参观房产。",
+      "description_kind": "summary",
+      "source_name": "schedulevisit",
+      "source_description_sha256": "74c4987e44feea6f8eba77ebb63afa5c773cd61b888a387884c1c6123b3bcdb0"
+    },
+    "appbench_tool_13": {
+      "name": "电影搜索",
+      "description": "根据个人偏好在线查找电影。",
+      "description_kind": "summary",
+      "source_name": "findmovies",
+      "source_description_sha256": "4edc94652b501e885cec469432798d5da69812be7c18e9b0a0198c76134edb6a"
+    },
+    "appbench_tool_14": {
+      "name": "在线电影播放",
+      "description": "使用偏好的字幕立即在线观看电影。",
+      "description_kind": "summary",
+      "source_name": "playmovie",
+      "source_description_sha256": "61e5126320b83f6172fcbd13e5bd04479d94e352a18c5dfbf961b06beaf1aec2"
+    },
+    "appbench_tool_15": {
+      "name": "电影票购买",
+      "description": "购买指定场次的电影票。",
+      "description_kind": "summary",
+      "source_name": "buymovietickets",
+      "source_description_sha256": "2466d5acc83dca8993fe4e0bf9cf2a0dbe61d08e419a4be3b84f1774c234e606"
+    },
+    "appbench_tool_16": {
+      "name": "电影场次查询",
+      "description": "查询指定地点、日期的电影放映时间。",
+      "description_kind": "summary",
+      "source_name": "gettimesformovie",
+      "source_description_sha256": "e254505d03c997e7a76e9b9d1e56b1fde23a1154d648cafa854b7913693fca2d"
+    },
+    "appbench_tool_17": {
+      "name": "感兴趣电影查找",
+      "description": "查找符合个人喜好的有趣电影。",
+      "description_kind": "summary",
+      "source_name": "reviewmovies",
+      "source_description_sha256": "55e20a440d62fead2aed2527110e8cfb572185732776a89b27dad94fa872b465"
+    },
+    "appbench_tool_18": {
+      "name": "音乐播放",
+      "description": "播放音乐。",
+      "description_kind": "summary",
+      "source_name": "playmedia",
+      "source_description_sha256": "c9168e5690caa915de1dc689a6e46b01b0bf873f4e1eb169292a95e971f4ee07"
+    },
+    "appbench_tool_19": {
+      "name": "歌曲搜索",
+      "description": "查找符合个人喜好的歌曲。",
+      "description_kind": "summary",
+      "source_name": "lookupmusic",
+      "source_description_sha256": "5186c8359dce8129a26eefb98e1fcd878cfcb45afc6a7d151f9590246aa52de2"
+    },
+    "appbench_tool_2": {
+      "name": "可租车辆查询",
+      "description": "查找指定地点和时段可供租赁的车辆。",
+      "description_kind": "summary",
+      "source_name": "getcarsavailable",
+      "source_description_sha256": "0b70ca5cf089f522cd3735f2e7f5ad890db6f016bb362bd2ab89a76c46ba40c0"
+    },
+    "appbench_tool_20": {
+      "name": "付款请求",
+      "description": "向他人请求付款。",
+      "description_kind": "summary",
+      "source_name": "requestpayment",
+      "source_description_sha256": "86fcb500cdf18ffa2de5f3ad6a62d2a1e21aefbb0a6a4bbfb4a576fdbd7fcbdf"
+    },
+    "appbench_tool_21": {
+      "name": "付款转账",
+      "description": "向朋友转账。",
+      "description_kind": "summary",
+      "source_name": "makepayment",
+      "source_description_sha256": "908406f3b094d98e98f0c2a0eb9e8c2f955369496b3df283b8389d31c67410a4"
+    },
+    "appbench_tool_22": {
+      "name": "餐厅餐位预订",
+      "description": "在餐厅预订餐位。",
+      "description_kind": "summary",
+      "source_name": "reserverestaurant",
+      "source_description_sha256": "3589665bb4f2a0b4003d2d6778f6b349873e3832456e592fb919165d583c69b6"
+    },
+    "appbench_tool_23": {
+      "name": "餐厅搜索",
+      "description": "根据地点和类别查找餐厅。",
+      "description_kind": "summary",
+      "source_name": "findrestaurants",
+      "source_description_sha256": "f985c55ca8573141fe0c054cc90afecb5e659535be9aa2865a131dbf8eb18311"
+    },
+    "appbench_tool_24": {
+      "name": "发型师预约",
+      "description": "预约发型师服务。",
+      "description_kind": "summary",
+      "source_name": "book_stylist_appointment",
+      "source_description_sha256": "4cc0221bcc97e00913f1ba58bfd540979da73a7e8f9e6f1182fbc6285d08ff92"
+    },
+    "appbench_tool_25": {
+      "name": "发型师搜索",
+      "description": "根据城市查找发型师，也可使用其他可选条件。",
+      "description_kind": "summary",
+      "source_name": "find_stylist_provider",
+      "source_description_sha256": "3dd4abec3b9b34d92a05d973ad7656ed3f294eaef4ba8e8a3e3c4bdc486e4058"
+    },
+    "appbench_tool_26": {
+      "name": "治疗师预约",
+      "description": "根据用户意愿预约治疗师。",
+      "description_kind": "summary",
+      "source_name": "book_therapist_appointment",
+      "source_description_sha256": "d2321412400842938a8773168dc489ab13b8b0810871b2c9ccf716ff91c09c65"
+    },
+    "appbench_tool_27": {
+      "name": "治疗师搜索",
+      "description": "根据用户条件查找治疗师。",
+      "description_kind": "summary",
+      "source_name": "find_therapist_provider",
+      "source_description_sha256": "ae0a7392180319dd16eb1922292f6050f14d677a632caf5b9ee4aeeed3ef0e83"
+    },
+    "appbench_tool_28": {
+      "name": "火车票预订",
+      "description": "预订火车行程的车票。",
+      "description_kind": "summary",
+      "source_name": "gettraintickets",
+      "source_description_sha256": "cb88b17b38a229b1cf7940351c3758ab70a0c7de139cf416226ed432c29102b6"
+    },
+    "appbench_tool_29": {
+      "name": "火车班次搜索",
+      "description": "查找前往指定目的地城市的火车。",
+      "description_kind": "summary",
+      "source_name": "findtrains",
+      "source_description_sha256": "4b7f42bd5fe2ad711a32dca6c313e11ef8a9757430928c1564801731913e2d4f"
+    },
+    "appbench_tool_3": {
+      "name": "租车预订",
+      "description": "创建租车预订。",
+      "description_kind": "summary",
+      "source_name": "reservecar",
+      "source_description_sha256": "f8265a9f574cf57a731f392d2fc1c334ff01db4fc958c09427b2a398b2201609"
+    },
+    "appbench_tool_30": {
+      "name": "城市景点查找",
+      "description": "浏览指定城市的景点。",
+      "description_kind": "summary",
+      "source_name": "findattractions",
+      "source_description_sha256": "0a61fd77430da83642797e873b33350229c7f39c846e6f04e0010a10b8c4a0e0"
+    },
+    "appbench_tool_31": {
+      "name": "指定日期天气查询",
+      "description": "查询某个地点在指定日期的天气。",
+      "description_kind": "summary",
+      "source_name": "getweather",
+      "source_description_sha256": "c8c0f71f3d73c249b0c584dc8f26720f26f9a23aad4a29403435b4c5f5a2ab5f"
+    },
+    "appbench_tool_4": {
+      "name": "出租车预订",
+      "description": "根据目的地、座位数量和乘车类型预订出租车。",
+      "description_kind": "summary",
+      "source_name": "getride",
+      "source_description_sha256": "b4725eb7255dcbefddbd51e2e27fd17f763375815fbca7d24af28bc85ccfda27"
+    },
+    "appbench_tool_5": {
+      "name": "巴士行程搜索",
+      "description": "搜索指定日期、两个地点之间的巴士行程。",
+      "description_kind": "summary",
+      "source_name": "findbus",
+      "source_description_sha256": "96dffd3664710dafe3291461acb9fc8088b9d4dedd227d98424435ad017960e6"
+    },
+    "appbench_tool_6": {
+      "name": "巴士车票购买",
+      "description": "购买巴士车票。",
+      "description_kind": "summary",
+      "source_name": "buybusticket",
+      "source_description_sha256": "62b998e31ce287581fe2f3e0f727cc3a45b88e8421313a8e6254726eca482df1"
+    },
+    "appbench_tool_7": {
+      "name": "文化活动搜索",
+      "description": "查找指定城市举办的音乐会、戏剧等文化活动。",
+      "description_kind": "summary",
+      "source_name": "findevents",
+      "source_description_sha256": "dff1388f5d360127e351b9a99cf48597437166d0104cd008fc0cb2fc6e4e6182"
+    },
+    "appbench_tool_8": {
+      "name": "文化活动门票购买",
+      "description": "购买指定城市、日期的文化活动门票。",
+      "description_kind": "summary",
+      "source_name": "buyeventtickets",
+      "source_description_sha256": "af65bc3c44d8f08382c9db55665506c4cc6d3f768f06a3cf92cae1936b3daf42"
+    },
+    "appbench_tool_9": {
+      "name": "单程航班搜索",
+      "description": "搜索前往指定目的地的单程航班。",
+      "description_kind": "summary",
+      "source_name": "searchonewayflight",
+      "source_description_sha256": "a76ba70bf7713717deb77c5f7782c1d477181ec740fc0254bf277cac5a961f5e"
+    },
+    "t_eval_step_tool_0": {
+      "name": "Airbnb 房源详情",
+      "description": "根据房源 ID 获取房源详情。",
+      "description_kind": "summary",
+      "source_name": "AirbnbSearch.get_property_details",
+      "source_description_sha256": "e475c60f6ced95c2eb3fbf3c4535195bce8357c29d5f4095f75b6395ae90cb0a"
+    },
+    "t_eval_step_tool_1": {
+      "name": "arXiv 文章搜索",
+      "description": "搜索 arXiv 并获取文章的元信息。",
+      "description_kind": "summary",
+      "source_name": "ArxivSearch.get_arxiv_article_information",
+      "source_description_sha256": "7ae5b020abced2971ec09a0ef36816552d4e96822541ac6a8f5ef8be6424636d"
+    },
+    "t_eval_step_tool_10": {
+      "name": "演示文稿文件创建",
+      "description": "使用指定主题创建 PPTX 文件。",
+      "description_kind": "summary",
+      "source_name": "PPT.create_file",
+      "source_description_sha256": "f237e3e3a28eabcbbdfcc0ae04db778c27af7bca304803ba2963424b54574c53"
+    },
+    "t_eval_step_tool_11": {
+      "name": "股票相关新闻查询",
+      "description": "获取与指定股票代码相关的最新新闻文章。",
+      "description_kind": "summary",
+      "source_name": "PolygonFinance.get_ticker_news",
+      "source_description_sha256": "665c56288c54ed7742978b00484b9883ece3e0c2195279ca02dba46ca0eb274f"
+    },
+    "t_eval_step_tool_12": {
+      "name": "邮件发送",
+      "description": "发送邮件。",
+      "description_kind": "summary",
+      "source_name": "Email.send",
+      "source_description_sha256": "22fecf8dbcbc96994548779f18e9c65e6e551c1e10624abe209aae8b2d541eb7"
+    },
+    "t_eval_step_tool_13": {
+      "name": "必应地图周边搜索",
+      "description": "搜索某地点给定半径内的附近地点，并返回结果列表；地点名称须放在查询末尾。",
+      "description_kind": "summary",
+      "source_name": "BINGMap.search_nearby",
+      "source_description_sha256": "1310f164d99e27d62af1fd305a374145753c3dc42be675ffadcf054df4056330"
+    },
+    "t_eval_step_tool_14": {
+      "name": "必应地图坐标查询",
+      "description": "获取指定地点的坐标。",
+      "description_kind": "summary",
+      "source_name": "BINGMap.get_coordinates",
+      "source_description_sha256": "985aa7830b3fb8dff18bd0e06b1763b3b689ae4e68916f3d19cba839b246a593"
+    },
+    "t_eval_step_tool_15": {
+      "name": "收件箱邮件查看",
+      "description": "显示收件箱中的邮件。",
+      "description_kind": "summary",
+      "source_name": "Email.show",
+      "source_description_sha256": "50748bf477988b7c31dd2ca536e6f5818daef455f8e4f174a1f71b8003e3ecc3"
+    },
+    "t_eval_step_tool_16": {
+      "name": "必应地图距离查询",
+      "description": "获取两个地点之间的距离，单位为千米。",
+      "description_kind": "summary",
+      "source_name": "BINGMap.get_distance",
+      "source_description_sha256": "098a98cd0b975df5ad23be225b410cc348b2c7fef4745d3670ff46065eea458a"
+    },
+    "t_eval_step_tool_17": {
+      "name": "文件写入",
+      "description": "将文件写入磁盘。",
+      "description_kind": "summary",
+      "source_name": "FileOperation.write_file",
+      "source_description_sha256": "28416a5a4939f6ff4491001222c61b4fc8fd33c7fa7165e1a5b54286fa460c3d"
+    },
+    "t_eval_step_tool_18": {
+      "name": "Airbnb 房源可用性查询",
+      "description": "根据房源 ID 检查房源是否可预订。",
+      "description_kind": "summary",
+      "source_name": "AirbnbSearch.check_availability",
+      "source_description_sha256": "0bd32f9e9ca5eef95cc05da1266446eaec85bc06ac5d9c05f54c5b7823c8f9ac"
+    },
+    "t_eval_step_tool_19": {
+      "name": "必应地图路线查询",
+      "description": "获取两个地点之间的路线，距离以千米表示。",
+      "description_kind": "summary",
+      "source_name": "BINGMap.get_route",
+      "source_description_sha256": "4fe079d71e39ea1b987db691931ac013d9c20b0582525353283807c3f7e813c5"
+    },
+    "t_eval_step_tool_2": {
+      "name": "Airbnb 住宿结算价格",
+      "description": "根据房源 ID 和入住日期获取住宿结算费用。",
+      "description_kind": "summary",
+      "source_name": "AirbnbSearch.get_property_checkout_price",
+      "source_description_sha256": "8353c6a6233a57c4156b8ea4431cb350b865b87d8cc6d65cb4f880fec5e24225"
+    },
+    "t_eval_step_tool_20": {
+      "name": "高分电影查询",
+      "description": "获取按评分排序的电影列表。",
+      "description_kind": "summary",
+      "source_name": "FilmTMDB.get_top_rated_movies",
+      "source_description_sha256": "afc3279fda6375ddc3a224fc0acf043ea8db60239b86ac6e35bc176eb0790eed"
+    },
+    "t_eval_step_tool_21": {
+      "name": "电影用户评价查询",
+      "description": "获取某部电影的用户评价。",
+      "description_kind": "summary",
+      "source_name": "FilmTMDB.get_movie_reviews",
+      "source_description_sha256": "5224ef446686f3d7c5075d0b2b96a2d7993a0d83fa77cc6ef69091800dc768be"
+    },
+    "t_eval_step_tool_22": {
+      "name": "电影详情查询",
+      "description": "根据电影 ID 获取主要详情。",
+      "description_kind": "summary",
+      "source_name": "FilmTMDB.get_movie_details",
+      "source_description_sha256": "cdf93284d9209784f2d5fa376254cad91b5c589fd7f8477eb34ce7fb74e0bf3e"
+    },
+    "t_eval_step_tool_23": {
+      "name": "当前时间查询",
+      "description": "获取当前时间。",
+      "description_kind": "summary",
+      "source_name": "TimeTool.get_curr_time",
+      "source_description_sha256": "e9f4ce9d6d82f39e70d99d7b587c0c64032f1ebd8ee8f4fc7cfb0d29bd08725c"
+    },
+    "t_eval_step_tool_24": {
+      "name": "空闲会议室查询",
+      "description": "查询给定时段是否有可用会议室。",
+      "description_kind": "summary",
+      "source_name": "ReserveMeeting.get_empty_room_with_time",
+      "source_description_sha256": "3cfa9938bc34e18dc782a411a2ba5021ac607fc41c0d193be1f1f24c91fd44a9"
+    },
+    "t_eval_step_tool_25": {
+      "name": "会议室预订状态查询",
+      "description": "获取会议室的预订状态。",
+      "description_kind": "summary",
+      "source_name": "ReserveMeeting.get_room_status",
+      "source_description_sha256": "7312927e3fdf291609b4dbd64ccf13d5b9a853d82b0e86bf37ef054af063cb59"
+    },
+    "t_eval_step_tool_26": {
+      "name": "今日天气查询",
+      "description": "获取今天的天气。",
+      "description_kind": "summary",
+      "source_name": "Weather.get_weather_today",
+      "source_description_sha256": "b00e856e18f8a7ea2fd05dafc277d3e799ec851d23e86f8f8f2b2449abff97c4"
+    },
+    "t_eval_step_tool_27": {
+      "name": "未来多日天气预报",
+      "description": "获取未来 N 天的天气预报。",
+      "description_kind": "summary",
+      "source_name": "Weather.forecast_weather",
+      "source_description_sha256": "ead9b0e74afca682fa87efb3231b91bec11274b64273023024358ccccdcdf1d5"
+    },
+    "t_eval_step_tool_28": {
+      "name": "股票聚合行情查询",
+      "description": "获取指定日期范围内的股票聚合行情柱数据，支持自定义时间窗口大小。",
+      "description_kind": "summary",
+      "source_name": "PolygonFinance.aggregate_stock_with_time",
+      "source_description_sha256": "539815f5aa6a1ea93795e8decf6dfb98abdcb2ed3bbbc8b03eadf37bc8b76044"
+    },
+    "t_eval_step_tool_29": {
+      "name": "股票代码详情查询",
+      "description": "获取 Polygon.io 支持的单个股票代码及其对应公司的详细信息。",
+      "description_kind": "summary",
+      "source_name": "PolygonFinance.get_ticker_detail",
+      "source_description_sha256": "11127d0f1200d171808c5b3433562e9fa9edc3ae95f182a4621229f30d0c0aaa"
+    },
+    "t_eval_step_tool_3": {
+      "name": "Airbnb 房源评价",
+      "description": "根据房源 ID 获取房源评价。",
+      "description_kind": "summary",
+      "source_name": "AirbnbSearch.get_property_reviews",
+      "source_description_sha256": "a1bb60bdaed08944e35f1511d778482381bb3526cc856b55ca432d8816ca893d"
+    },
+    "t_eval_step_tool_30": {
+      "name": "文件读取",
+      "description": "从磁盘读取文件。",
+      "description_kind": "summary",
+      "source_name": "FileOperation.read_file",
+      "source_description_sha256": "a0052922dde7f0ec778ee7dba2aaa49fa69accb1fc63698388e961a2986a2605"
+    },
+    "t_eval_step_tool_31": {
+      "name": "正在上映电影查询",
+      "description": "获取目前正在影院上映的电影列表。",
+      "description_kind": "summary",
+      "source_name": "FilmTMDB.get_now_playing",
+      "source_description_sha256": "1854fc9a0bc243705b80d069f6d1e0c4539b7c6cb9882604341a8b763ed4402a"
+    },
+    "t_eval_step_tool_32": {
+      "name": "Google 网页搜索",
+      "description": "调用 Google 搜索接口，查找特定问题的答案。",
+      "description_kind": "summary",
+      "source_name": "GoogleSearch.serper_search",
+      "source_description_sha256": "f5374a6405e6bb5a16e9c3b2d814e056be77f413198ec79e031ab7753c8d6810"
+    },
+    "t_eval_step_tool_33": {
+      "name": "中国在映电影筛选",
+      "description": "输出在中国正在上映、经过筛选的 outNum 部电影的详情。",
+      "description_kind": "summary",
+      "source_name": "FilmDouban.now_playing_out_filter",
+      "source_description_sha256": "7c5293207e286be622cf2afc846149eead127b649746be49c7874237cf36b596"
+    },
+    "t_eval_step_tool_34": {
+      "name": "今日会议室预订",
+      "description": "使用 check_empty 提供的会议室 ID 预订今天的会议室。",
+      "description_kind": "summary",
+      "source_name": "ReserveMeeting.reserve",
+      "source_description_sha256": "8969b6c11d2edc58290ae4c7af0bb61fe843448892c900caf717d032230ddb2f"
+    },
+    "t_eval_step_tool_35": {
+      "name": "MLA 引用格式查询",
+      "description": "根据自然搜索结果 ID 获取 MLA 引用格式。",
+      "description_kind": "summary",
+      "source_name": "GoogleScholar.get_citation_format",
+      "source_description_sha256": "c6b59f592133db98e6ca32b7a7dae96ee0444a393979e4686b20ff43963f8ed9"
+    },
+    "t_eval_step_tool_36": {
+      "name": "学术作者 ID 查询",
+      "description": "根据作者姓名查找作者 ID。",
+      "description_kind": "summary",
+      "source_name": "GoogleScholar.get_author_id",
+      "source_description_sha256": "12bbdfccc7d6100ae02fa260538cf77acbc297748691486fdb0a8305294a7de6"
+    },
+    "t_eval_step_tool_37": {
+      "name": "Google 学术搜索",
+      "description": "在 Google Scholar 上搜索学术文章。",
+      "description_kind": "summary",
+      "source_name": "GoogleScholar.search_google_scholar",
+      "source_description_sha256": "1ba53c9cea7282d4bce55e6425933edb0673b36db1cb50783321c93dffc59e49"
+    },
+    "t_eval_step_tool_38": {
+      "name": "中国即将上映电影筛选",
+      "description": "输出在中国即将上映、经过筛选的 outNum 部电影的详情。",
+      "description_kind": "summary",
+      "source_name": "FilmDouban.coming_out_filter",
+      "source_description_sha256": "a9a19161bee2d41c18a9a5f309f69dfb6e9c08411b6c0720e868cd15c4a9fb0e"
+    },
+    "t_eval_step_tool_39": {
+      "name": "豆瓣电影详情",
+      "description": "根据电影名称输出电影详情。",
+      "description_kind": "summary",
+      "source_name": "FilmDouban.print_detail",
+      "source_description_sha256": "282049604bbe4fe26ecb4ca38d625db7b9b68da2f7f4567b11fb24dfab79582a"
+    },
+    "t_eval_step_tool_4": {
+      "name": "Airbnb 地点房源搜索",
+      "description": "根据地点等参数搜索 Airbnb 房源。",
+      "description_kind": "summary",
+      "source_name": "AirbnbSearch.search_property_by_place",
+      "source_description_sha256": "04563f017116f1680c8343c607367c31e36f5c7c183af7dd90204c176916f19a"
+    },
+    "t_eval_step_tool_40": {
+      "name": "热门电影查询",
+      "description": "获取按热度排序的电影列表。",
+      "description_kind": "summary",
+      "source_name": "FilmTMDB.get_popular_movies",
+      "source_description_sha256": "ea25952e923100a098166ceef8f6eb232641761fc5be36dee2c92a55e681c6cf"
+    },
+    "t_eval_step_tool_41": {
+      "name": "按片名搜索电影",
+      "description": "根据原片名、译名或其他片名搜索电影。",
+      "description_kind": "summary",
+      "source_name": "FilmTMDB.search_movie",
+      "source_description_sha256": "78fbb1b4c52886535bf2be146c3546ce398270f664843965f86b5b90be44f29c"
+    },
+    "t_eval_step_tool_42": {
+      "name": "相似电影查询",
+      "description": "根据电影类型和关键词查找相似电影。",
+      "description_kind": "summary",
+      "source_name": "FilmTMDB.get_similar_movies",
+      "source_description_sha256": "b26f02dcd5a777fb47bdcae1d3e3048eb07fbd2018eccbe75c74467cd2b4d5a1"
+    },
+    "t_eval_step_tool_43": {
+      "name": "高德地图周边搜索",
+      "description": "搜索某地点给定半径内的附近地点，并返回结果列表；地点名称须放在查询末尾。",
+      "description_kind": "summary",
+      "source_name": "GaodeMap.search_nearby",
+      "source_description_sha256": "1310f164d99e27d62af1fd305a374145753c3dc42be675ffadcf054df4056330"
+    },
+    "t_eval_step_tool_44": {
+      "name": "学术作者信息查询",
+      "description": "使用 get_author_id 提供的作者 ID 查询作者信息。",
+      "description_kind": "summary",
+      "source_name": "GoogleScholar.get_author_information",
+      "source_description_sha256": "22983a9d08ef09ad998c5ce06573e7c118ae8e02b257b4c0a694e8ab34d8cf65"
+    },
+    "t_eval_step_tool_45": {
+      "name": "股票每日开收盘价查询",
+      "description": "获取某只股票在指定日期的开盘价、收盘价和盘后价格。",
+      "description_kind": "summary",
+      "source_name": "PolygonFinance.get_daliy_open_close",
+      "source_description_sha256": "8ff55ba3cf2a92175949a38663f09053b81d2d2a8f53307d6f89a9d154b0652f"
+    },
+    "t_eval_step_tool_46": {
+      "name": "公司股票代码查询",
+      "description": "根据公司名称获取股票代码。",
+      "description_kind": "summary",
+      "source_name": "PolygonFinance.search_stock_ticker",
+      "source_description_sha256": "1d33b99ff3600011a9fca867d4f653424dfb21dbc24ab414d3189eb91503071a"
+    },
+    "t_eval_step_tool_47": {
+      "name": "高德地图距离查询",
+      "description": "获取两个地点之间的距离，单位为千米。",
+      "description_kind": "summary",
+      "source_name": "GaodeMap.get_distance",
+      "source_description_sha256": "098a98cd0b975df5ad23be225b410cc348b2c7fef4745d3670ff46065eea458a"
+    },
+    "t_eval_step_tool_48": {
+      "name": "高德地图坐标查询",
+      "description": "获取地点坐标；参数必须使用中文。",
+      "description_kind": "summary",
+      "source_name": "GaodeMap.get_coordinate",
+      "source_description_sha256": "e116558030fbdf035ac78685731e81f3c6918c74c1ac73bac4bc4fc191b6cff5"
+    },
+    "t_eval_step_tool_49": {
+      "name": "高德地图路线查询",
+      "description": "获取两个地点之间的路线，距离以千米表示。",
+      "description_kind": "summary",
+      "source_name": "GaodeMap.get_route",
+      "source_description_sha256": "4fe079d71e39ea1b987db691931ac013d9c20b0582525353283807c3f7e813c5"
+    },
+    "t_eval_step_tool_5": {
+      "name": "星期查询",
+      "description": "获取今天是星期几。",
+      "description_kind": "summary",
+      "source_name": "TimeTool.get_weekday",
+      "source_description_sha256": "669708df6087b069a6fb9957533f6d88fb6dd8e4c17f9aa388cd05f90a4a68c1"
+    },
+    "t_eval_step_tool_6": {
+      "name": "演示文稿配图搜索",
+      "description": "根据关键词从互联网获取图片，并返回图片文件路径。",
+      "description_kind": "summary",
+      "source_name": "PPT.get_image",
+      "source_description_sha256": "667b946ce57ba8183574e096a4aabf56da99365ec6f5706dc19a445e4b4f7b01"
+    },
+    "t_eval_step_tool_7": {
+      "name": "演示文稿保存",
+      "description": "在演示文稿制作步骤完成后，将其保存为文件。",
+      "description_kind": "summary",
+      "source_name": "PPT.save_file",
+      "source_description_sha256": "08837bc532c1e2c6c6987afda4afbe8c1700b0c45373a034275b3a7f427209fb"
+    },
+    "t_eval_step_tool_8": {
+      "name": "添加文本幻灯片",
+      "description": "在演示文稿中添加文本幻灯片。",
+      "description_kind": "summary",
+      "source_name": "PPT.add_text_page",
+      "source_description_sha256": "12ca38842ed8e9feade189999d76a71e818a3ef24639a7c3a2248e657e611812"
+    },
+    "t_eval_step_tool_9": {
+      "name": "添加图文幻灯片",
+      "description": "添加包含一张图片的文本幻灯片；图片须以文件路径提供。",
+      "description_kind": "summary",
+      "source_name": "PPT.add_text_image_page",
+      "source_description_sha256": "8d4edffea649b16a020b85ad95f2ad8cfb29448da7692e28ddf46262b30a8973"
+    }
+  },
+  "queries": {
+    "demo": {},
+    "official": {}
+  }
+}

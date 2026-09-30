@@ -2,12 +2,13 @@
 
 (() => {
   const $ = id => document.getElementById(id);
-  const state = { meta: null, queries: [], fields: [], tab: 'search', search: null, evaluation: null, tools: [], selectedTool: null, requests: {}, sequences: {}, initialized: false };
-  const metricNames = { recall: '找回多少', ndcg: '排得好不好', completeness: '是否找全' };
+  const state = { meta: null, queries: [], fields: [], tab: 'search', search: null, evaluation: null, tools: [], selectedTool: null, requests: {}, sequences: {}, initialized: false, translations: [], showTranslations: true, sourceHashes: new Map() };
+  const metricNames = { recall: '召回率', ndcg: '排序质量（NDCG）', completeness: '完整覆盖率' };
+  const metricDescriptions = { recall: '衡量 Top-K 结果对已标注相关工具的覆盖比例，取值 0～1；1 表示全部检出。', ndcg: '衡量 Top-K 中相关工具的排序质量。相关程度越高的工具越靠前，得分越高；取值 0～1，1 表示达到理想排序。', completeness: '衡量相关工具是否被完整覆盖。单条查询全部覆盖时为 1，否则为 0；批量值表示完整覆盖查询的比例。' };
   const metricTerms = { recall: 'Recall', ndcg: 'NDCG', completeness: 'Completeness' };
-  const fieldNames = { function: '功能', tags: '关键词', when_to_use: '使用场景', limitation: '限制' };
+  const fieldNames = { function: '功能说明', tags: '关键词', when_to_use: '使用场景', limitation: '限制条件' };
   const metricKeys = Object.keys(metricNames);
-  const sectionNames = { search: '查找工具', evaluate: '看看效果', profiles: '工具目录' };
+  const sectionNames = { search: '工具检索', evaluate: '检索评估', profiles: '工具目录' };
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -18,14 +19,59 @@
   function fmt(value, digits = 3) { return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '—'; }
   function deltaText(value) { return typeof value === 'number' && Number.isFinite(value) ? `${value > 0 ? '+' : ''}${value.toFixed(3)}` : '—'; }
   function deltaClass(value) { return typeof value !== 'number' || Math.abs(value) < 0.0000001 ? 'neutral' : value > 0 ? 'positive' : 'negative'; }
+  async function prepareTranslations(records, type = 'tools') {
+    if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) return;
+    const hashes = [];
+    for (const record of records) {
+      const text = type === 'tools' ? record.description : record.text;
+      if (typeof text !== 'string' || state.sourceHashes.has(text)) continue;
+      const entries = state.translations.flatMap(map => type === 'tools' ? [(map.tools || {})[record.id]] : Object.values(map.queries || {}).map(group => group[record.id]));
+      if (!entries.some(item => item && (item.source_description_sha256 || item.source_text_sha256))) continue;
+      hashes.push(window.crypto.subtle.digest('SHA-256', new window.TextEncoder().encode(text)).then(buffer => {
+        state.sourceHashes.set(text, [...new Uint8Array(buffer)].map(byte => byte.toString(16).padStart(2, '0')).join(''));
+      }).catch(() => {}));
+    }
+    await Promise.all(hashes);
+  }
+  function translationForTool(tool) {
+    if (!state.showTranslations) return null;
+    return state.translations.map(map => (map.tools || {})[tool.id]).find(item => item && item.source_name === tool.name && (item.source_description === tool.description || (item.source_description_sha256 && item.source_description_sha256 === state.sourceHashes.get(tool.description)))) || null;
+  }
+  function translationForQuery(query) {
+    if (!state.showTranslations || !query) return '';
+    for (const map of state.translations) {
+      for (const group of Object.values(map.queries || {})) {
+        const item = group[query.id];
+        if (item && item.text !== query.text && (item.source_text === query.text || (item.source_text_sha256 && item.source_text_sha256 === state.sourceHashes.get(query.text))) && typeof item.text === 'string') return item.text;
+      }
+    }
+    return '';
+  }
+  function appendTranslation(target, text, original, className = '') {
+    if (typeof text !== 'string' || !text.trim() || text.trim() === String(original || '').trim()) return;
+    const line = el('p', `translation-text ${className}`.trim(), text); line.lang = 'zh-CN'; target.append(line);
+  }
+  function renderQueryOptions() {
+    const selected = $('example-select').value || (state.queries[0] || {}).id;
+    $('example-select').replaceChildren();
+    state.queries.forEach(query => {
+      const translated = translationForQuery(query); const option = el('option', '', query.text + (translated ? `（${translated}）` : ''));
+      option.value = query.id; $('example-select').append(option);
+    });
+    $('example-select').value = selected; $('example-select').disabled = !state.queries.length;
+  }
+  function datasetLabel(dataset) {
+    if (dataset.full_candidate_corpus === true || dataset.kind === 'official_full_candidates') return '官方完整候选集（查询子集）';
+    return { educational: '原创教学样例', official_subset: '官方查询子集（候选集已筛选）' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
+  }
   function fieldKeys() { return [...document.querySelectorAll('#field-options input:checked')].map(input => input.value); }
   function kValue() { return Number($('top-k').value); }
-  function selectedQuery() { const text = $('query-input').value.trim(); return state.queries.find(query => query.text.trim() === text) || null; }
+  function selectedQuery() { return state.queries.find(query => query.id === $('example-select').value) || null; }
   function fieldLabel(key) { return fieldNames[key] || (state.fields.find(field => field.key === key) || {}).label || key; }
   function ablationLabel(item, selected) {
-    if (!(item.fields || []).length) return '只读原文';
+    if (!(item.fields || []).length) return '原始文档';
     const removed = selected.filter(key => !item.fields.includes(key));
-    return removed.length ? `不看${removed.map(fieldLabel).join('、')}` : '当前组合';
+    return removed.length ? `移除${removed.map(fieldLabel).join('、')}` : '当前配置';
   }
   function scrollToWorkspace() {
     $('workspace').scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -36,7 +82,10 @@
     button.textContent = active ? busyText : idleText;
     if (!active) { const arrow = el('span', '', '↗'); arrow.setAttribute('aria-hidden', 'true'); button.append(arrow); }
   }
-  function errorMessage(error) { return error instanceof Error ? error.message : '请求失败，请重试'; }
+  function errorMessage(error) {
+    const message = error && typeof error.message === 'string' ? error.message : '请求失败';
+    return /failed to fetch|fetch failed|networkerror|network request failed|load failed/i.test(message) ? '无法连接本地服务' : message.replace(/[。.!]+$/, '');
+  }
 
   async function api(path, payload, key) {
     if (key && state.requests[key]) state.requests[key].abort();
@@ -82,25 +131,27 @@
   function updateFields() {
     $('field-count').textContent = `已选 ${fieldKeys().length} 项`;
     if (state.search) markSearchStale();
-    if (state.evaluation) status('evaluate-status', '设置变了。下面还是上次的结果，再评测一次就会更新。');
+    if (state.evaluation) status('evaluate-status', '配置已修改，请重新运行评估。');
     if (state.selectedTool) renderTool(state.selectedTool, $('profile-detail'));
   }
   function markSearchStale() {
-    if (state.search) status('search-status', '问题或设置变了。下面还是上次的结果，点击「看看结果」更新。');
+    if (state.search) status('search-status', '查询或配置已修改，请重新检索。');
   }
   $('select-all-fields').addEventListener('click', () => { document.querySelectorAll('#field-options input').forEach(input => { input.checked = true; }); updateFields(); });
   $('clear-fields').addEventListener('click', () => { document.querySelectorAll('#field-options input').forEach(input => { input.checked = false; }); updateFields(); });
   $('top-k').addEventListener('change', updateFields);
-  $('enable-ablation').addEventListener('change', () => { if (state.evaluation) status('evaluate-status', '比较方式变了，请重新评测。'); });
+  $('enable-ablation').addEventListener('change', () => { if (state.evaluation) status('evaluate-status', '消融设置已修改，请重新运行评估。'); });
 
   function updateQueryStatus() {
     const match = selectedQuery();
-    $('example-select').value = match ? match.id : '';
+    $('query-input').value = match ? match.text : '';
     const note = $('query-judgment');
-    note.textContent = match ? `这个示例有参考答案，包含 ${match.relevant_ids.length} 个相关工具` : '自己写的问题也能搜索，但没有参考答案';
+    note.textContent = match ? `已标注 ${match.relevant_ids.length} 个相关工具` : '暂无可用示例查询';
     note.classList.toggle('unjudged', !match);
+    const translation = translationForQuery(match);
+    $('query-translation').textContent = translation; $('query-translation').hidden = !translation;
+    $('query-translation').title = '中文对照仅供阅读；检索使用所选示例的原始查询';
   }
-  $('query-input').addEventListener('input', () => { updateQueryStatus(); markSearchStale(); });
   $('example-select').addEventListener('change', () => {
     const query = state.queries.find(item => item.id === $('example-select').value);
     if (query) { $('query-input').value = query.text; updateQueryStatus(); markSearchStale(); }
@@ -109,47 +160,52 @@
   function showSkeleton(target) { target.replaceChildren(...Array.from({ length: 3 }, () => el('div', 'skeleton'))); target.setAttribute('aria-busy', 'true'); }
   function renderSearchMetrics(metrics, target, k) {
     const block = el('div', `result-metrics${metrics ? '' : ' unjudged'}`);
-    if (!metrics) block.textContent = '没有参考答案，暂不计算指标';
-    else metricKeys.forEach(key => { const item = el('div'); item.title = `${metricTerms[key]}@${k}`; item.append(el('span', '', metricNames[key]), el('strong', '', fmt(metrics[key]))); block.append(item); });
+    if (!metrics) return;
+    else metricKeys.forEach(key => { const item = el('div'); item.title = `${metricTerms[key]}@${k}：${metricDescriptions[key]}`; item.append(el('span', '', metricNames[key]), el('strong', '', fmt(metrics[key]))); block.append(item); });
     target.append(block);
   }
   function renderResults(variant, target, data, isExpanded) {
     target.replaceChildren(); target.removeAttribute('aria-busy');
     renderSearchMetrics(variant.metrics, target, data.k);
     if (!variant.results || !variant.results.length) {
-      const empty = el('div', 'empty-state'); empty.append(el('span', '', '⌕'), el('h3', '', '没有匹配结果'), el('p', '', '换个说法，或选一个示例问题试试')); target.append(empty); return;
+      const empty = el('div', 'empty-state'); empty.append(el('span', '', '⌕'), el('h3', '', '无检索结果'), el('p', '', '请选择其他示例查询')); target.append(empty); return;
     }
     variant.results.forEach(result => {
       const card = el('article', 'result-card');
       const top = el('div', 'result-top'); const nameWrap = el('div', 'result-name-wrap');
-      const name = el('button', 'result-name', result.name || result.id); name.type = 'button'; name.title = '阅读这个工具的说明'; name.addEventListener('click', () => openToolDialog(result.id));
-      nameWrap.append(name, el('div', 'result-id', result.id));
+      const name = el('button', 'result-name', result.name || result.id); name.type = 'button'; name.title = '查看工具文档'; name.addEventListener('click', () => openToolDialog(result.id));
+      nameWrap.append(name);
+      const translated = translationForTool(result);
+      if (translated) appendTranslation(nameWrap, translated.name, result.name, 'result-name-translation');
       top.append(el('span', 'rank-number', String(result.rank).padStart(2, '0')), nameWrap);
-      if (typeof result.relevant === 'boolean') top.append(el('span', `relevance-badge${result.relevant ? '' : ' miss'}`, result.relevant ? '答案中有它' : '未标为相关'));
-      card.append(top, el('p', 'result-description', result.description || '无原始描述'));
-      const footer = el('div', 'result-footer'); footer.append(document.createTextNode('匹配分数'), el('strong', '', fmt(result.score, 4)));
+      if (typeof result.relevant === 'boolean') top.append(el('span', `relevance-badge${result.relevant ? '' : ' miss'}`, result.relevant ? '标注相关' : '未标注相关'));
+      card.append(top, el('p', 'result-description', result.description || '暂无原始文档说明'));
+      if (translated) appendTranslation(card, (translated.description_kind === 'summary' ? '中文摘要：' : '') + translated.description, result.description, 'result-description-translation');
+      const details = el('details', 'evidence-details'); const summary = el('summary', '', '检索详情'); details.append(summary);
+      const footer = el('div', 'result-footer'); footer.append(document.createTextNode('BM25 分数'), el('strong', '', fmt(result.score, 4)));
+      details.append(el('p', 'result-id', result.id), footer);
       if (isExpanded) {
         const rawResult = data.raw.results.find(raw => raw.id === result.id);
         const change = data.rank_changes ? data.rank_changes[result.id] : undefined;
         let label, cls;
         if (typeof change === 'number' && Number.isFinite(change)) { label = change > 0 ? `↑ ${change} 位` : change < 0 ? `↓ ${Math.abs(change)} 位` : '排名不变'; cls = deltaClass(change); }
-        else if (!rawResult) { label = `新进前 ${data.k} 名`; cls = 'positive'; }
+        else if (!rawResult) { label = `进入 Top ${data.k}`; cls = 'positive'; }
         else { label = '排名不变'; cls = 'neutral'; }
-        footer.append(el('span', `rank-delta ${cls}`, label));
+        summary.append(el('span', `rank-delta ${cls}`, label));
       }
-      card.append(footer);
-      const terms = el('div', 'matched-terms'); terms.append(el('span', '', '匹配词'));
+
+      const terms = el('div', 'matched-terms'); terms.append(el('span', '', '匹配词项'));
       if (Array.isArray(result.matched_terms) && result.matched_terms.length) result.matched_terms.forEach(term => terms.append(el('span', 'term-pill', term)));
-      else terms.append(el('span', '', '没有相同的词'));
-      card.append(terms);
+      else terms.append(el('span', '', '无匹配词项'));
+      details.append(terms);
       if (result.evidence) {
-        const evidence = el('details', 'evidence-details'); evidence.append(el('summary', '', '看看匹配到了哪些词'));
-        evidence.append(el('p', 'evidence-caveat', '下面列出问题和各段说明中相同的词，不能据此拆算匹配分数。'));
-        const sources = [['原文', result.evidence.raw || []], ...Object.entries(result.evidence.fields || {}).map(([key, value]) => [fieldLabel(key), value])];
-        sources.forEach(([label, matches]) => { const row = el('div', 'evidence-row'); row.append(el('strong', '', label)); const tokens = el('span'); if (Array.isArray(matches) && matches.length) matches.forEach(term => tokens.append(el('span', 'term-pill', term))); else tokens.textContent = '没有相同的词'; row.append(tokens); evidence.append(row); });
-        card.append(evidence);
+        const evidence = el('div', 'evidence-sources');
+        evidence.append(el('p', 'evidence-caveat', '词项交集不代表分数归因。'));
+        const sources = [['原始文档', result.evidence.raw || []], ...Object.entries(result.evidence.fields || {}).map(([key, value]) => [fieldLabel(key), value])];
+        sources.forEach(([label, matches]) => { const row = el('div', 'evidence-row'); row.append(el('strong', '', label)); const tokens = el('span'); if (Array.isArray(matches) && matches.length) matches.forEach(term => tokens.append(el('span', 'term-pill', term))); else tokens.textContent = '无匹配词项'; row.append(tokens); evidence.append(row); });
+        details.append(evidence);
       }
-      target.append(card);
+      card.append(details); target.append(card);
     });
   }
   function svgEl(tag, attributes = {}, text) {
@@ -165,8 +221,8 @@
     $('rank-flow-section').hidden = !union.length;
     if (!union.length) return;
     const rows = Math.max(raw.length, expanded.length); const step = rows > 10 ? 27 : 39; const top = 57; const height = top + rows * step + 68;
-    const svg = svgEl('svg', { viewBox: `0 0 900 ${height}`, role: 'group', 'aria-label': `前 ${data.k} 个结果的排名变化，点击工具名称查看说明` });
-    svg.append(svgEl('text', { x: 22, y: 20, class: 'flow-column-label' }, '只读原文'), svgEl('text', { x: 624, y: 20, class: 'flow-column-label' }, '补充说明后'));
+    const svg = svgEl('svg', { viewBox: `0 0 900 ${height}`, role: 'group', 'aria-label': `Top ${data.k} 排名变化，点击工具名称查看文档` });
+    svg.append(svgEl('text', { x: 22, y: 20, class: 'flow-column-label' }, '原始文档'), svgEl('text', { x: 624, y: 20, class: 'flow-column-label' }, '扩展文档'));
     for (let i = 0; i < rows; i++) svg.append(svgEl('line', { x1: 18, y1: top + i * step + step / 2, x2: 878, y2: top + i * step + step / 2, class: 'flow-grid' }));
     const outY = height - 31;
     svg.append(svgEl('text', { x: 306, y: outY + 4, class: 'flow-outside-label', 'text-anchor': 'end' }, `前 ${data.k} 名之外`), svgEl('text', { x: 619, y: outY + 4, class: 'flow-outside-label' }, `前 ${data.k} 名之外`));
@@ -177,8 +233,8 @@
       const y1 = left ? top + (left.rank - 1) * step : outY; const y2 = right ? top + (right.rank - 1) * step : outY;
       const relevant = result.relevant === true; const className = `flow-path${relevant ? ' is-relevant' : ''}${!left || !right ? ' is-outside' : ''}`;
       const path = svgEl('path', { d: `M 325 ${y1} C 430 ${y1}, 495 ${y2}, 600 ${y2}`, class: className });
-      path.append(svgEl('title', {}, `${result.name || id}：${left ? '原文第 ' + left.rank : '原文结果未显示'} → ${right ? '补充后第 ' + right.rank : '补充后结果未显示'}`));
-      paths.append(path); const group = svgEl('g', { class: `flow-tool${relevant ? ' is-relevant' : ''}`, tabindex: 0, role: 'button', 'aria-label': `阅读 ${result.name || id} 的说明` });
+      path.append(svgEl('title', {}, `${result.name || id}：${left ? '原始文档第 ' + left.rank : '原始文档结果未显示'} → ${right ? '扩展文档第 ' + right.rank : '扩展文档结果未显示'}`));
+      paths.append(path); const group = svgEl('g', { class: `flow-tool${relevant ? ' is-relevant' : ''}`, tabindex: 0, role: 'button', 'aria-label': `查看 ${result.name || id} 的工具文档` });
       function addSide(item, x, y, isRight) {
         if (!item) return;
         group.append(svgEl('circle', { cx: x, cy: y, r: 4.4, class: 'flow-node' }));
@@ -189,7 +245,7 @@
       const highlight = active => { svg.classList.toggle('has-highlight', active); path.classList.toggle('highlighted', active); group.classList.toggle('highlighted', active); };
       group.addEventListener('mouseenter', () => highlight(true)); group.addEventListener('mouseleave', () => highlight(false)); group.addEventListener('focus', () => highlight(true)); group.addEventListener('blur', () => highlight(false));
       group.addEventListener('click', () => openToolDialog(id)); group.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openToolDialog(id); } });
-      if (data.rank_positions && data.rank_positions[id]) { const position = data.rank_positions[id]; group.append(svgEl('title', {}, `${result.name || id}。完整排名：原文第 ${position.raw} 名，补充后第 ${position.expanded} 名`)); }
+      if (data.rank_positions && data.rank_positions[id]) { const position = data.rank_positions[id]; group.append(svgEl('title', {}, `${result.name || id}。完整排名：原始文档第 ${position.raw} 名，扩展文档第 ${position.expanded} 名`)); }
       nodes.append(group);
     });
     svg.append(paths, nodes); $('rank-flow').replaceChildren(svg);
@@ -198,16 +254,16 @@
     const fallen = expanded.filter(result => typeof data.rank_changes[result.id] === 'number' && data.rank_changes[result.id] < 0).length;
     const newcomers = expanded.filter(result => !byRaw.has(result.id)).length;
     $('rank-flow-stats').replaceChildren();
-    [[overlap, '两边都有', ''], [improved, '排名上升', 'positive'], [fallen, '排名下降', 'negative'], [newcomers, '新进结果', '']].forEach(([value, label, cls]) => { const item = el('div', 'flow-stat'); item.append(el('strong', cls, value), el('span', '', label)); $('rank-flow-stats').append(item); });
+    [[overlap, '共同结果', ''], [improved, '排名上升', 'positive'], [fallen, '排名下降', 'negative'], [newcomers, '新进入 Top-K', '']].forEach(([value, label, cls]) => { const item = el('div', 'flow-stat'); item.append(el('strong', cls, value), el('span', '', label)); $('rank-flow-stats').append(item); });
   }
   function renderAblationChart(data) {
     const ablations = data.ablations || []; $('ablation-chart-section').hidden = !ablations.length;
     $('ablation-chart').replaceChildren(); if (!ablations.length) return;
     const metric = $('ablation-metric').value; const baseline = Number(data.expanded[metric]);
     const changes = ablations.map(item => Number(item.metrics[metric]) - baseline); const range = Math.max(0.01, ...changes.map(Math.abs));
-    const height = 47 + ablations.length * 43; const svg = svgEl('svg', { viewBox: `0 0 900 ${height}`, role: 'img', 'aria-label': `${metricNames[metric]}：当前组合的平均值 ${fmt(baseline)} 作为零点` });
+    const height = 47 + ablations.length * 43; const svg = svgEl('svg', { viewBox: `0 0 900 ${height}`, role: 'img', 'aria-label': `${metricNames[metric]}相对当前配置的变化，基准值为 ${fmt(baseline)}` });
     const zeroX = 568; const maxWidth = 229;
-    svg.append(svgEl('text', { x: 335, y: 16, class: 'ablation-svg-axis' }, '更低'), svgEl('text', { x: zeroX, y: 16, 'text-anchor': 'middle', class: 'ablation-svg-axis' }, '0'), svgEl('text', { x: 805, y: 16, 'text-anchor': 'end', class: 'ablation-svg-axis' }, '更高'));
+    svg.append(svgEl('text', { x: 335, y: 16, class: 'ablation-svg-axis' }, '低于基准'), svgEl('text', { x: zeroX, y: 16, 'text-anchor': 'middle', class: 'ablation-svg-axis' }, '0'), svgEl('text', { x: 805, y: 16, 'text-anchor': 'end', class: 'ablation-svg-axis' }, '高于基准'));
     [zeroX - maxWidth, zeroX - maxWidth / 2, zeroX + maxWidth / 2, zeroX + maxWidth].forEach(x => svg.append(svgEl('line', { x1: x, y1: 28, x2: x, y2: height - 8, class: 'ablation-svg-grid' })));
     svg.append(svgEl('line', { x1: zeroX, y1: 27, x2: zeroX, y2: height - 8, class: 'ablation-svg-zero' }));
     ablations.forEach((item, index) => {
@@ -218,7 +274,7 @@
       group.append(svgEl('line', { x1: zeroX, y1: y, x2: end, y2: y, class: `ablation-svg-bar ${cls}` }));
       group.append(svgEl('circle', { cx: end, cy: y, r: 5.5, class: `ablation-svg-dot ${cls}` }));
       group.append(svgEl('text', { x: 888, y: y + 4, 'text-anchor': 'end', class: `ablation-svg-value ${cls}` }, deltaText(value)));
-      group.append(svgEl('title', {}, `${name}：${metricNames[metric]} ${fmt(item.metrics[metric])}，相对当前配置 ${deltaText(value)}。保留的说明：${(item.fields || []).map(fieldLabel).join('、') || '只读原文'}`));
+      group.append(svgEl('title', {}, `${name}：${metricNames[metric]} ${fmt(item.metrics[metric])}，相对当前配置 ${deltaText(value)}。保留字段：${(item.fields || []).map(fieldLabel).join('、') || '原始文档'}`));
       svg.append(group);
     });
     $('ablation-chart').append(svg);
@@ -230,33 +286,38 @@
     renderResults(data.raw, $('raw-results'), data, false);
     renderResults(data.expanded, $('expanded-results'), data, true);
     const summary = $('search-summary'); summary.replaceChildren(); summary.hidden = false;
-    const items = [['问题：', data.query], ['查看', `前 ${data.k} 个结果`], ['补充', `${data.fields.length} 种说明`], ['用时', `${fmt(data.timing_ms, 1)} 毫秒`]];
-    items.forEach(([label, value]) => { const part = el('span'); part.append(document.createTextNode(`${label} `), el('strong', '', value)); summary.append(part); });
-    if (data.judgment && data.judgment.source) summary.append(el('span', '', `标注来源：${data.judgment.source}`));
+    const record = el('details', 'run-record'); record.append(el('summary', '', '检索记录'));
+    const list = el('dl');
+    const items = [['查询', data.query], ['返回数量', `Top ${data.k}`], ['扩展字段', data.fields.map(fieldLabel).join('、') || '未启用'], ['耗时', `${fmt(data.timing_ms, 1)} ms`]];
+    if (data.judgment && data.judgment.source) items.push(['标注来源', { 'dataset qrels': '数据集相关性标注（qrels）', 'unjudged custom query': '未标注查询' }[data.judgment.source] || data.judgment.source]);
+    items.forEach(([label, value]) => list.append(el('dt', '', label), el('dd', '', value)));
+    record.append(list); summary.append(record);
     if (Array.isArray(data.warnings)) data.warnings.forEach(warning => summary.append(el('span', 'summary-warning', warning)));
     $('export-search').disabled = false;
   }
   async function runSearch(event) {
     if (event) event.preventDefault();
-    const query = $('query-input').value.trim();
-    if (!query) { $('query-input').focus(); status('search-status', '先写一个问题，再看看结果。', 'error'); return; }
-    const seq = nextSequence('search'); const match = selectedQuery();
+    const match = selectedQuery(); const query = match ? match.text.trim() : '';
+    if (!query) { status('search-status', '暂无可用示例查询。', 'error'); return; }
+    $('query-input').value = match.text;
+    const seq = nextSequence('search');
     const payload = { query, k: kValue(), fields: fieldKeys() }; if (match) payload.query_id = match.id;
-    busy('search-button', true, '看看结果', '正在检索…'); status('search-status', '正在比较补充说明前后的结果…', 'busy');
+    busy('search-button', true, '检索', '正在检索…'); status('search-status', '正在检索…', 'busy');
     $('export-search').disabled = true; $('search-summary').hidden = true;
     $('rank-flow-section').hidden = true;
     showSkeleton($('raw-results')); showSkeleton($('expanded-results'));
     try {
       const data = await api('/api/search', payload, 'search');
+      await prepareTranslations([...(data.raw.results || []), ...(data.expanded.results || [])]);
       if (seq !== state.sequences.search) return;
       state.search = data; renderSearch(data); status('search-status');
       if (query !== $('query-input').value.trim() || payload.k !== kValue() || payload.fields.join('|') !== fieldKeys().join('|')) markSearchStale();
     } catch (error) {
       if (error.name === 'AbortError' || seq !== state.sequences.search) return;
-      status('search-status', `检索失败：${errorMessage(error)}。请稍后重试。`, 'error');
+      status('search-status', `检索失败：${errorMessage(error)}`, 'error');
       if (state.search) renderSearch(state.search);
       else ['raw-results', 'expanded-results'].forEach(id => { $(id).replaceChildren(el('div', 'empty-state', '暂时无法检索，请重试')); $(id).removeAttribute('aria-busy'); });
-    } finally { if (seq === state.sequences.search) busy('search-button', false, '看看结果', '正在检索…'); }
+    } finally { if (seq === state.sequences.search) busy('search-button', false, '检索', '正在检索…'); }
   }
   $('search-form').addEventListener('submit', runSearch);
   $('query-input').addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') runSearch(event); });
@@ -266,66 +327,72 @@
   }
   function renderEvaluation(data) {
     $('evaluation-content').hidden = false; $('evaluation-empty').hidden = true;
-    $('evaluation-summary').textContent = `试了 ${data.query_count} 个问题，每次查看前 ${data.k} 个结果。${data.fields.length ? `补充的说明包括${data.fields.map(fieldLabel).join('、')}。` : '这次只读原文。'}用时 ${fmt(data.timing_ms, 1)} 毫秒。`;
+    $('evaluation-summary').textContent = `${data.query_count} 条查询，Top ${data.k}，等权宏平均`;
     $('evaluation-metrics').replaceChildren();
     metricKeys.forEach(key => {
       const card = el('article', 'metric-card'); const header = el('div', 'metric-card-heading');
-      header.title = `${metricTerms[key]}@${data.k}`;
+      header.title = `${metricTerms[key]}@${data.k}：${metricDescriptions[key]}`;
       header.append(el('h3', '', metricNames[key]), el('span', `metric-change ${deltaClass(data.delta[key])}`, deltaText(data.delta[key])));
       const bar = el('div', 'metric-bar'); const fill = el('span'); fill.style.width = `${Math.max(0, Math.min(1, Number(data.expanded[key]) || 0)) * 100}%`; bar.append(fill);
-      card.append(header, el('div', 'metric-main', fmt(data.expanded[key])), el('div', 'metric-baseline', `补充后的平均值。原文为 ${fmt(data.raw[key])}`), bar); $('evaluation-metrics').append(card);
+      card.append(header, el('div', 'metric-main', fmt(data.expanded[key])), el('div', 'metric-baseline', `原始 ${fmt(data.raw[key])} → 扩展 ${fmt(data.expanded[key])}`), bar); $('evaluation-metrics').append(card);
     });
     $('per-query-body').replaceChildren();
     (data.per_query || []).forEach(query => {
-      const row = el('tr'); const first = el('td', '', query.text); first.append(el('small', '', `参考答案包含 ${(query.relevant_ids || []).length} 个工具`)); row.append(first);
+      const row = el('tr'); const first = el('td', '', query.text); first.title = `${(query.relevant_ids || []).length} 个标注相关工具`; row.append(first);
       const raw = query.raw.metrics || query.raw; const expanded = query.expanded.metrics || query.expanded; const changes = query.delta.metrics || query.delta;
       metricKeys.forEach(key => row.append(metricCell(raw[key], expanded[key], changes[key])));
-      const last = el('td'); const button = el('button', 'table-view', '看看 ↗'); button.type = 'button'; button.setAttribute('aria-label', `比较这个问题：${query.text}`);
+      const last = el('td'); const button = el('button', 'table-view', '对照 ↗'); button.type = 'button'; button.setAttribute('aria-label', `检索对照：${query.text}`);
       button.addEventListener('click', () => {
         // Reopen exactly the configuration that produced this table row.
         $('top-k').value = String(data.k);
         document.querySelectorAll('#field-options input').forEach(input => { input.checked = data.fields.includes(input.value); });
-        updateFields(); $('query-input').value = query.text; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }); last.append(button); row.append(last); $('per-query-body').append(row);
+        updateFields(); $('example-select').value = query.id; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }); last.append(button); row.append(last); $('per-query-body').append(row);
     });
     renderAblationChart(data);
     $('ablation-section').hidden = !Array.isArray(data.ablations) || !data.ablations.length;
     $('ablation-body').replaceChildren();
     (data.ablations || []).forEach(ablation => {
-      const row = el('tr'); const first = el('td', '', ablationLabel(ablation, data.fields)); first.append(el('small', '', (ablation.fields || []).map(fieldLabel).join('、') || '只读原文')); row.append(first);
+      const row = el('tr'); const first = el('td', '', ablationLabel(ablation, data.fields)); first.append(el('small', '', (ablation.fields || []).map(fieldLabel).join('、') || '原始文档')); row.append(first);
       metricKeys.forEach(key => { const cell = el('td', 'table-metric', fmt(ablation.metrics[key])); if (ablation.delta) cell.append(el('small', deltaClass(ablation.delta[key]), deltaText(ablation.delta[key]))); row.append(cell); }); $('ablation-body').append(row);
     });
   }
   async function runEvaluation() {
     const seq = nextSequence('evaluation'); const payload = { k: kValue(), fields: fieldKeys(), ablation: $('enable-ablation').checked };
-    busy('evaluate-button', true, '开始评测', '正在评测…'); status('evaluate-status', '正在试所有示例问题，比较不同说明组合会多花一点时间。', 'busy');
+    busy('evaluate-button', true, '运行评估', '正在评估…'); status('evaluate-status', '正在运行批量评估…', 'busy');
     $('evaluation-content').setAttribute('aria-busy', 'true');
     try {
       const data = await api('/api/evaluate', payload, 'evaluation');
       if (seq !== state.sequences.evaluation) return;
       state.evaluation = data; renderEvaluation(data); status('evaluate-status');
-      if (payload.k !== kValue() || payload.fields.join('|') !== fieldKeys().join('|') || payload.ablation !== $('enable-ablation').checked) status('evaluate-status', '运行时设置变了。下面是刚才提交的结果，重新评测就会更新。');
-    } catch (error) { if (error.name !== 'AbortError' && seq === state.sequences.evaluation) status('evaluate-status', `评测失败：${errorMessage(error)}。请检查服务后重试。`, 'error'); }
-    finally { if (seq === state.sequences.evaluation) { busy('evaluate-button', false, '开始评测', '正在评测…'); $('evaluation-content').removeAttribute('aria-busy'); } }
+      if (payload.k !== kValue() || payload.fields.join('|') !== fieldKeys().join('|') || payload.ablation !== $('enable-ablation').checked) status('evaluate-status', '运行期间配置已修改，请重新运行评估。');
+    } catch (error) { if (error.name !== 'AbortError' && seq === state.sequences.evaluation) status('evaluate-status', `评估失败：${errorMessage(error)}`, 'error'); }
+    finally { if (seq === state.sequences.evaluation) { busy('evaluate-button', false, '运行评估', '正在评估…'); $('evaluation-content').removeAttribute('aria-busy'); } }
   }
   $('evaluate-button').addEventListener('click', runEvaluation);
 
   function renderTool(tool, target, dialog = false) {
-    target.replaceChildren();
+    target.replaceChildren(); if (dialog) target.dataset.toolId = tool.id;
     const heading = el('div', 'tool-detail-heading'); const title = el('div'); const h = el('h2', '', tool.name || tool.id); if (dialog) h.id = 'dialog-title';
-    title.append(h, el('p', '', tool.id)); heading.append(title); if (tool.category) heading.append(el('span', 'category-tag', tool.category)); target.append(heading);
-    const original = el('section', 'detail-section'); const originalLabel = el('h3', 'detail-section-label', '工具原文');
-    original.append(originalLabel, el('p', 'detail-description', tool.description || '暂无原始描述'));
-    if (tool.raw_text && tool.raw_text !== tool.description) { const details = el('details', 'raw-document'); details.append(el('summary', '', '展开搜索时读取的完整原文'), el('pre', '', tool.raw_text)); original.append(details); }
+    title.append(h);
+    const translated = translationForTool(tool); if (translated) appendTranslation(title, translated.name, tool.name, 'tool-name-translation');
+    title.append(el('p', 'tool-id', tool.id)); heading.append(title); if (tool.category) heading.append(el('span', 'category-tag', tool.category)); target.append(heading);
+    const original = el('section', 'detail-section'); const originalLabel = el('h3', 'detail-section-label', '原始文档');
+    original.append(originalLabel, el('p', 'detail-description', tool.description || '暂无原始文档说明'));
+    if (translated) appendTranslation(original, (translated.description_kind === 'summary' ? '中文摘要：' : '') + translated.description, tool.description, 'detail-translation');
+    if (tool.raw_text && tool.raw_text !== tool.description) { const details = el('details', 'raw-document'); details.append(el('summary', '', '完整原始文档'), el('pre', '', tool.raw_text)); original.append(details); }
     target.append(original);
-    const expanded = el('section', 'detail-section'); const expandedLabel = el('h3', 'detail-section-label', '补充说明'); expanded.append(expandedLabel);
+    const expanded = el('section', 'detail-section'); const expandedLabel = el('h3', 'detail-section-label', '扩展字段'); expanded.append(expandedLabel);
     const profile = tool.profile || {}; const keys = [...new Set([...state.fields.map(field => field.key), ...Object.keys(profile)])].filter(key => profile[key] !== undefined);
-    if (!keys.length) expanded.append(el('p', 'detail-description', '这个工具没有补充说明'));
+    if (!keys.length) expanded.append(el('p', 'detail-description', '暂无扩展字段'));
     keys.forEach(key => {
       const block = el('section', 'profile-field'); const h3 = el('h3', '', fieldLabel(key));
-      if (fieldKeys().includes(key)) h3.append(el('span', '', '这次会参考')); block.append(h3);
+      if (fieldKeys().includes(key)) h3.append(el('span', '', '已启用')); block.append(h3);
       const value = profile[key];
       if (Array.isArray(value)) { const ul = el('ul'); value.forEach(item => ul.append(el('li', '', typeof item === 'object' ? JSON.stringify(item) : item))); if (value.length) block.append(ul); else block.append(el('p', '', '暂无内容')); }
       else block.append(el('p', '', typeof value === 'object' ? JSON.stringify(value, null, 2) : value || '暂无内容'));
+      if (translated && translated.profile && translated.source_profile && JSON.stringify(translated.source_profile[key]) === JSON.stringify(value)) {
+        const text = translated.profile[key]; appendTranslation(block, Array.isArray(text) ? text.join('、') : text, Array.isArray(value) ? value.join('、') : value, 'detail-translation');
+      }
       expanded.append(block);
     }); target.append(expanded);
   }
@@ -335,6 +402,7 @@
     $('profile-detail').setAttribute('aria-busy', 'true');
     try {
       const tool = await api(`/api/tool?id=${encodeURIComponent(id)}`, undefined, 'tool');
+      await prepareTranslations([tool.tool || tool]);
       if (seq !== state.sequences.tool) return;
       state.selectedTool = tool.tool || tool; renderTool(state.selectedTool, $('profile-detail')); status('profiles-status');
     } catch (error) { if (error.name !== 'AbortError' && seq === state.sequences.tool) status('profiles-status', `工具详情加载失败：${errorMessage(error)}`, 'error'); }
@@ -344,15 +412,16 @@
     const seq = nextSequence('tools'); nextSequence('tool'); if (state.requests.tool) state.requests.tool.abort(); $('profile-detail').removeAttribute('aria-busy'); status('profiles-status', '正在加载工具目录…', 'busy');
     try {
       const data = await api(`/api/tools?q=${encodeURIComponent($('profile-search').value.trim())}`, undefined, 'tools');
+      await prepareTranslations(data.tools || []);
       if (seq !== state.sequences.tools) return;
       state.tools = data.tools || []; $('profile-list').replaceChildren(); $('profile-result-count').textContent = `${state.tools.length} 项`;
       state.tools.forEach(tool => {
         const button = el('button', 'profile-item'); button.type = 'button'; button.dataset.toolId = tool.id;
         const active = state.selectedTool && state.selectedTool.id === tool.id; button.classList.toggle('active', Boolean(active)); button.setAttribute('aria-pressed', String(Boolean(active)));
-        button.append(el('strong', '', tool.name || tool.id), el('small', '', tool.category || tool.id)); button.addEventListener('click', () => selectTool(tool.id)); $('profile-list').append(button);
+        button.append(el('strong', '', tool.name || tool.id)); const translated = translationForTool(tool); if (translated) appendTranslation(button, translated.name, tool.name, 'profile-name-translation'); button.title = tool.category || tool.id; button.addEventListener('click', () => selectTool(tool.id)); $('profile-list').append(button);
       });
       status('profiles-status');
-      if (!state.tools.length) { $('profile-list').append(el('div', 'empty-state', '没有找到匹配工具')); state.selectedTool = null; $('profile-detail').replaceChildren(el('div', 'empty-state', '试试其他关键词，或清空搜索查看全部工具')); $('profile-detail').removeAttribute('aria-busy'); }
+      if (!state.tools.length) { $('profile-list').append(el('div', 'empty-state', '没有找到匹配工具')); state.selectedTool = null; $('profile-detail').replaceChildren(el('div', 'empty-state', '请修改关键词或清空筛选条件')); $('profile-detail').removeAttribute('aria-busy'); }
       else if (!state.selectedTool || !state.tools.some(tool => tool.id === state.selectedTool.id)) selectTool(state.tools[0].id);
     } catch (error) { if (error.name !== 'AbortError' && seq === state.sequences.tools) status('profiles-status', `目录加载失败：${errorMessage(error)}`, 'error'); }
   }
@@ -364,23 +433,25 @@
   $('detail-dialog').addEventListener('click', event => { if (event.target === $('detail-dialog')) { const rect = event.target.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.target.close(); } });
   $('detail-dialog').addEventListener('close', () => { if (state.requests.dialog) state.requests.dialog.abort(); nextSequence('dialog'); });
   async function openToolDialog(id) {
+    $('dialog-content').dataset.toolId = id;
     const seq = nextSequence('dialog'); const title = el('h2', '', '正在加载工具详情…'); title.id = 'dialog-title'; $('dialog-content').replaceChildren(title); showDialog();
-    try { const data = await api(`/api/tool?id=${encodeURIComponent(id)}`, undefined, 'dialog'); if (seq === state.sequences.dialog) renderTool(data.tool || data, $('dialog-content'), true); }
+    try { const data = await api(`/api/tool?id=${encodeURIComponent(id)}`, undefined, 'dialog'); await prepareTranslations([data.tool || data]); if (seq === state.sequences.dialog) renderTool(data.tool || data, $('dialog-content'), true); }
     catch (error) { if (error.name !== 'AbortError' && seq === state.sequences.dialog) { title.textContent = '工具详情加载失败'; $('dialog-content').append(el('p', 'detail-description', errorMessage(error))); } }
   }
   $('dataset-info').addEventListener('click', () => {
     if (!state.meta) return;
     if (state.requests.dialog) state.requests.dialog.abort(); nextSequence('dialog');
-    const dataset = state.meta.dataset || {}; const section = el('section', 'dataset-detail'); const title = el('h2', '', dataset.label || '数据集来源'); title.id = 'dialog-title'; section.append(title);
+    delete $('dialog-content').dataset.toolId;
+    const dataset = state.meta.dataset || {}; const section = el('section', 'dataset-detail'); const title = el('h2', '', '数据来源'); title.id = 'dialog-title'; section.append(title);
     const list = el('dl');
-    [['数据名称', dataset.id], ['种类', dataset.kind], ['来源', dataset.source], ['整理方式', dataset.provenance], ['范围', `${dataset.tool_count} 个工具，${dataset.query_count} 个有参考答案的问题`]].forEach(([label, value]) => {
+    [['数据集', datasetLabel(dataset)], ['数据标识', dataset.id], ['来源', dataset.source], ['处理方式', dataset.provenance], ['数据规模', `${dataset.tool_count} 个工具，${dataset.query_count} 条已标注查询`]].forEach(([label, value]) => {
       if (value === undefined || value === null) return;
       list.append(el('dt', '', label)); const dd = el('dd');
       if (typeof value === 'string' && /^https?:\/\/[^\s]+$/i.test(value)) { const link = el('a', '', value); link.href = value; link.target = '_blank'; link.rel = 'noopener noreferrer'; dd.append(link); }
       else dd.textContent = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value);
       list.append(dd);
     });
-    section.append(list, el('p', 'dataset-warning', '这里使用 BM25 按词语匹配搜索工具。数据范围和参考答案都会影响结果，不能把这里的数值当作 Tool-REX 论文的完整实验结果。')); $('dialog-content').replaceChildren(section); showDialog();
+    section.append(list, el('p', 'dataset-warning', '指标由当前本地数据计算；数据范围与相关性标注以本页记录为准。')); $('dialog-content').replaceChildren(section); showDialog();
   });
   $('methodology-toggle').addEventListener('click', () => { const expanded = $('methodology-toggle').getAttribute('aria-expanded') === 'true'; $('methodology-toggle').setAttribute('aria-expanded', String(!expanded)); $('methodology-content').hidden = expanded; document.querySelector('.disclosure-plus').textContent = expanded ? '+' : '−'; });
 
@@ -405,33 +476,54 @@
     download('\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n'), `tool-rex-evaluation-${timestamp()}.csv`, 'text/csv;charset=utf-8');
   });
 
+  $('show-translations').addEventListener('change', () => {
+    state.showTranslations = $('show-translations').checked;
+    renderQueryOptions(); updateQueryStatus();
+    if (state.search) { renderResults(state.search.raw, $('raw-results'), state.search, false); renderResults(state.search.expanded, $('expanded-results'), state.search, true); }
+    if (state.selectedTool) renderTool(state.selectedTool, $('profile-detail'));
+    if (state.tools.length) loadTools();
+    if ($('detail-dialog').open && $('dialog-content').dataset.toolId) openToolDialog($('dialog-content').dataset.toolId);
+  });
+
   async function initialize() {
     $('search-button').disabled = true; $('evaluate-button').disabled = true;
     try {
-      const [meta, queryData] = await Promise.all([api('/api/meta'), api('/api/queries')]);
+      const [meta, queryData, translationMaps] = await Promise.all([api('/api/meta'), api('/api/queries'), Promise.all(['/static/translations-demo.json', '/static/translations-official.json'].map(path => api(path).catch(() => null)))]);
+      state.translations = translationMaps.filter(map => map && map.locale === 'zh-CN');
       state.meta = meta; state.queries = queryData.queries || []; state.fields = meta.fields || [];
-      const datasetLabels = { educational: '原创教学样例', official_subset: '官方数据的部分问题，候选工具也经过筛选', official_full_candidates: '官方完整候选工具，部分问题' };
-      $('dataset-label').textContent = datasetLabels[meta.dataset.kind] || (meta.dataset.label || meta.dataset.id).replace(/\s*·\s*/g, '，');
+      await prepareTranslations(state.queries, 'queries');
+      $('dataset-label').textContent = datasetLabel(meta.dataset);
       $('tool-count').textContent = meta.dataset.tool_count;
       $('query-count').textContent = meta.dataset.query_count;
-      $('top-k').replaceChildren(); (meta.k_values || [1, 3, 5, 10, 20]).forEach(value => { const option = el('option', '', `前 ${value} 个`); option.value = value; option.selected = value === 5; $('top-k').append(option); });
+      $('top-k').replaceChildren(); (meta.k_values || [1, 3, 5, 10, 20]).forEach(value => { const option = el('option', '', `Top ${value}`); option.value = value; option.selected = value === 5; $('top-k').append(option); });
       $('field-options').replaceChildren(); state.fields.forEach(field => {
-        const label = el('label', 'field-option'); label.title = field.description || field.label;
+        const label = el('label', 'field-option'); label.title = { function: '工具功能及输入、输出说明', tags: '主题关键词与相关术语', when_to_use: '适用任务与使用条件', limitation: '能力边界与限制条件' }[field.key] || field.description || field.label;
         const input = el('input'); input.type = 'checkbox'; input.value = field.key; input.checked = (meta.default_fields || []).includes(field.key); input.addEventListener('change', updateFields);
         const text = el('span', '', fieldLabel(field.key)); label.append(input, text); $('field-options').append(label);
       }); updateFields();
-      state.queries.forEach(query => { const option = el('option', '', query.text); option.value = query.id; $('example-select').append(option); });
-      const byLength = [...state.queries].sort((a, b) => a.text.length - b.text.length);
-      const presets = [['找多个工具', state.queries.find(query => query.relevant_ids.length > 1)], ['短一点的问题', byLength[0]], ['长一点的问题', byLength[byLength.length - 1]]];
-      $('query-presets').replaceChildren(el('span', 'presets-label', '也可以试试'));
-      const seenPresets = new Set(); presets.forEach(([label, query]) => { if (!query || seenPresets.has(query.id)) return; seenPresets.add(query.id); const button = el('button', 'query-preset', label + ' ↗'); button.type = 'button'; button.title = query.text; button.addEventListener('click', () => { $('query-input').value = query.text; updateQueryStatus(); runSearch(); }); $('query-presets').append(button); });
+      renderQueryOptions();
+      const byLength = [...state.queries].sort((a, b) => a.text.length - b.text.length || a.id.localeCompare(b.id));
+      const poolSize = Math.min(byLength.length, Math.max(2, Math.ceil(byLength.length / 3)));
+      const presets = [['multi', '多工具查询', state.queries.filter(query => query.relevant_ids.length > 1)], ['short', '较短查询', byLength.slice(0, poolSize)], ['long', '较长查询', byLength.slice(-poolSize)]];
+      $('query-presets').replaceChildren();
+      presets.forEach(([key, label, pool]) => {
+        if (!pool.length) return;
+        let cursor = -1; const button = el('button', 'query-preset', label + ' ↗'); button.type = 'button'; button.dataset.preset = key;
+        button.title = key === 'multi' ? '切换包含多个相关工具的示例' : '连续点击可切换同类示例';
+        button.addEventListener('click', () => {
+          const currentId = $('example-select').value;
+          for (let attempt = 0; attempt < pool.length; attempt++) { cursor = (cursor + 1) % pool.length; if (pool[cursor].id !== currentId) break; }
+          $('example-select').value = pool[cursor].id; updateQueryStatus(); runSearch();
+        });
+        $('query-presets').append(button);
+      });
       $('metric-definitions').replaceChildren();
-      const fallbackDefinitions = { recall: '前 k 个结果中找回的相关工具数量，占该查询全部相关工具的比例。', ndcg: '衡量相关工具的排名质量，并用理想排名归一化；越靠前的相关工具贡献越大。', completeness: '以服务端评测定义为准，衡量该查询所需相关工具是否被完整找回。' };
-      metricKeys.forEach(key => { const block = el('div', 'metric-definition'); const definition = (meta.metrics || {})[key]; block.append(el('h3', '', `${metricNames[key]}（${metricTerms[key]}@k）`), el('p', '', typeof definition === 'string' ? definition : definition && definition.description ? definition.description : fallbackDefinitions[key])); $('metric-definitions').append(block); });
+      const fallbackDefinitions = { recall: '衡量前 K 个结果对相关工具的覆盖程度。取值 0～1，1 表示该查询全部已标注相关工具均被检出；批量评估取查询等权平均。', ndcg: 'NDCG（归一化折损累积增益）衡量 Top-K 中相关工具的排序质量。相关程度越高的工具越靠前，得分越高；与理想排序比较后归一化为 0～1，1 表示达到理想排序。界面显示小数，数值不是概率或置信度。DCG / IDCG；线性增益为相关性等级，位置折扣为 log₂(rank + 1)。', completeness: '衡量单条查询是否完整覆盖相关工具。全部已标注相关工具均进入 Top-K 时为 1，否则为 0；批量评估取查询等权平均，表示完整覆盖查询的比例。' };
+      metricKeys.forEach(key => { const block = el('div', 'metric-definition'); const definition = (meta.metrics || {})[key]; block.append(el('h3', '', `${key === 'ndcg' ? '排序质量' : metricNames[key]}（${metricTerms[key]}@k）`), el('p', '', typeof definition === 'string' ? definition : definition && definition.description ? definition.description : fallbackDefinitions[key])); $('metric-definitions').append(block); });
       state.initialized = true; status('global-status'); $('search-button').disabled = false; $('evaluate-button').disabled = false;
-      if (state.queries.length || $('query-input').value.trim()) { if (!$('query-input').value.trim()) $('query-input').value = state.queries[0].text; updateQueryStatus(); runSearch(); } else updateQueryStatus();
+      updateQueryStatus(); if (state.queries.length) runSearch();
     } catch (error) {
-      status('global-status', `暂时连不上服务：${errorMessage(error)}。请确认启动命令还在运行，再刷新页面。`, 'error'); $('dataset-label').textContent = '数据集尚未加载';
+      status('global-status', `无法连接服务：${errorMessage(error)}。请检查本地服务并刷新页面。`, 'error'); $('dataset-label').textContent = '数据集尚未加载';
     }
   }
   initialize();
