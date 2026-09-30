@@ -100,6 +100,8 @@ h2 { text-wrap: balance; }
 .dataset-counts strong { color: var(--ink); }
 .dataset-strip > .text-button { margin-left: auto; }
 .dataset-note { color: var(--muted); }
+#dataset-select { max-width: 100%; }
+#dataset-availability:not(:empty) { margin-left: 1em; }
 .text-button { padding: 2px 0; color: var(--ink-soft); border-bottom: 1px solid var(--line-strong); }
 .text-button:hover { color: var(--accent); border-color: var(--accent); }
 .global-status:empty, .inline-status:empty { display: none; }
@@ -500,3 +502,25 @@ th { font-size: var(--text-note); font-weight: var(--weight-medium); line-height
   .hero { min-height: 0; padding: 20px 0; }
   .hero-intro, .hero-link { display: none; }
 }
+
+/* Source names remain on the first line of bilingual rank labels. */
+.flow-tool-translation { fill: var(--muted); font-family: var(--font-sans); font-size: 11px; font-weight: var(--weight-regular); }
+.flow-tool.is-relevant .flow-tool-translation { fill: var(--accent-strong); }
+.evaluation-query-translation { margin-top: 8px; font-size: var(--text-note); line-height: var(--leading-note); }
+
+/* Source details use open sections and restrained disclosures, including on narrow screens. */
+.source-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); min-width: 0; }
+.source-section > h3 { margin-bottom: 16px; }
+.source-section > p + p, .source-disclosure > p + p { margin-top: 12px; }
+.dataset-detail .source-overview { margin-top: 0; }
+.source-disclosure { margin-top: 20px; }
+.source-disclosure > summary { cursor: pointer; color: var(--ink-soft); overflow-wrap: anywhere; }
+.source-disclosure[open] > summary { margin-bottom: 16px; }
+.source-note { color: var(--muted); margin-top: 20px; }
+.source-steps { margin: 18px 0; padding-left: 22px; }
+.source-steps > li { padding-left: 4px; }
+.source-steps > li + li { margin-top: 20px; }
+.source-command { display: block; max-width: 100%; min-width: 0; margin: 12px 0; padding: 12px 14px; border-left: 2px solid var(--accent); background: var(--paper-raised); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.source-records { margin-top: 24px; }
+.source-faq .source-disclosure + .source-disclosure { padding-top: 18px; border-top: 1px solid var(--line); }
+@media (max-width: 480px) { .dataset-detail .source-command { padding: 10px; } .source-steps { padding-left: 18px; } }

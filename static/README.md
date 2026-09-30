@@ -1,25 +1,32 @@
-# Browser interface
+# 浏览器界面
 
-Chinese classroom UI with ranking comparisons, field-removal experiments, tool
-profiles, and client-side exports. No build system, CDN, external font, model,
-paid API, or package installation is needed. Served by `../app.py`.
+中文课堂演示界面支持检索排名对照、字段消融、工具画像和浏览器端导出。
+应用由 `../app.py` 提供服务，无需构建系统、CDN、外部字体、模型、付费 API 或额外安装软件包。
 
-## Presentation
+## 视觉与交互设计
 
-The interface takes its visual direction from [MossDream's blog](https://mossdream.github.io/),
-checked against its [stylesheet](https://github.com/MossDream/MossDream.github.io/blob/main/src/styles/global.css)
-and header/hero source: warm paper, near-black type, brick-red accents, sparse
-dots, a centered reading width, large headings, and fine dividing rules.
-The application layout and retrieval illustration are independently written;
-no blog artwork, assets, dependencies, or content are redistributed.
+界面的视觉设计参考 [MossDream 的博客](https://mossdream.github.io/)，
+并核对了其[样式表](https://github.com/MossDream/MossDream.github.io/blob/main/src/styles/global.css)
+及页头、首屏源码：采用暖纸色背景、近黑色文字、砖红色强调、稀疏点阵、居中阅读区域、
+大标题和细分隔线。应用布局与检索示意图为独立编写；项目不分发该博客的插画、素材、依赖或正文内容。
 
-Navigation is horizontal. Results and profiles use open lists rather than a
-stack of rounded cards. Visible controls use short Chinese labels; exact metric
-names and definitions remain available in tooltips and the expandable explanation.
-Graphs, source information, field evidence, and export schemas are preserved.
+导航采用横向布局。检索结果与工具画像使用开放式列表，避免堆叠圆角卡片。
+可见控件使用简短中文标签，精确指标名称与定义保留在提示文字和可展开说明中。
+“工具检索”和“检索评估”页保留指标与方法说明，“工具目录”页隐藏该说明。
+图表、来源信息、字段证据与导出结构均予以保留。
 
-## Checks
+## 切换当前数据
 
-`node --check static/app.js` checks syntax. The optional real-API DOM test is
-explained in `../tests/README.md`. It checks behavior, not browser layout.
-The final page still needs a visual check in a real browser.
+页面顶部的“当前数据”下拉框可在原创教学样例与已导入的官方数据之间切换，无需重启服务。
+官方数据未导入时禁用对应选项，并显示“官方数据集未导入”；文件缺失或无效时显示读取失败原因。
+网页不会自行下载或导入数据。
+
+切换会取消旧请求并忽略过期响应，清空旧结果、评估记录、导出状态、工具详情和过滤条件，
+再加载当前数据集的示例、字段与数量。当前页签保持不变，K 和字段恢复新数据集的默认配置。
+检索和评估结果使用各自的数据指纹校验；网页 CSV 与 JSON 导出记录实际结果所属的数据集。
+
+## 检查方法
+
+运行 `node --check static/app.js` 可检查 JavaScript 语法。
+可选的真实 API DOM 集成测试见 `../tests/README.md`；该测试验证交互逻辑，不验证浏览器排版。
+整页视觉效果仍需在真实浏览器中检查。
