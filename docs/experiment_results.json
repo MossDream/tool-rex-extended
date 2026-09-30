@@ -1,0 +1,582 @@
+{
+  "recorded_date_utc": "2026-09-30",
+  "runtime": {
+    "python": "3.12.14",
+    "platform": "Linux CPU",
+    "optional_import_pyarrow": "25.0.1",
+    "runtime_dependencies": []
+  },
+  "warning": "Aggregate records of actual local runs. Not a full paper reproduction. Official corpus/query contents are not included in this file.",
+  "retriever": {
+    "name": "independent Okapi BM25",
+    "k1": 1.5,
+    "b": 0.75,
+    "query_input": "query text only; preserved optional instruction not prepended",
+    "tokenizer": "casefolded Latin alphanumeric words and CJK uni/bigrams; no stopwords or stemming",
+    "ndcg_gain": "linear relevance",
+    "aggregation": "macro over individual queries"
+  },
+  "runs": [
+    {
+      "name": "original_educational_fixture",
+      "dataset_id": "toolrex-educational-v1",
+      "label": "原创教学样例 · 48 工具 / 24 问题",
+      "kind": "educational",
+      "data_fingerprint_sha256": "b71d251eab85947d722c759b25f5c63dc5d8d76d88415f76be37abbeb8f03b31",
+      "candidate_tools": 48,
+      "queries": 24,
+      "k": 5,
+      "fields": [
+        "function",
+        "tags",
+        "when_to_use",
+        "limitation"
+      ],
+      "tasks": [],
+      "query_selection": "24 authored teaching questions",
+      "candidate_selection": "all 48 authored teaching tools",
+      "full_candidate_corpus": false,
+      "profile_parse_error_count": 0,
+      "raw": {
+        "recall": 0.5416666666666666,
+        "ndcg": 0.5286894337959135,
+        "completeness": 0.2916666666666667
+      },
+      "expanded": {
+        "recall": 1.0,
+        "ndcg": 0.9848490701159421,
+        "completeness": 1.0
+      },
+      "delta": {
+        "recall": 0.45833333333333337,
+        "ndcg": 0.45615963632002865,
+        "completeness": 0.7083333333333333
+      },
+      "ablations": [
+        {
+          "label": "原始文档",
+          "fields": [],
+          "metrics": {
+            "recall": 0.5416666666666666,
+            "ndcg": 0.5286894337959135,
+            "completeness": 0.2916666666666667
+          },
+          "delta": {
+            "recall": 0.0,
+            "ndcg": 0.0,
+            "completeness": 0.0
+          },
+          "delta_from_selected": {
+            "recall": -0.45833333333333337,
+            "ndcg": -0.45615963632002865,
+            "completeness": -0.7083333333333333
+          }
+        },
+        {
+          "label": "当前全部选中字段",
+          "fields": [
+            "function",
+            "tags",
+            "when_to_use",
+            "limitation"
+          ],
+          "metrics": {
+            "recall": 1.0,
+            "ndcg": 0.9848490701159421,
+            "completeness": 1.0
+          },
+          "delta": {
+            "recall": 0.45833333333333337,
+            "ndcg": 0.45615963632002865,
+            "completeness": 0.7083333333333333
+          },
+          "delta_from_selected": {
+            "recall": 0.0,
+            "ndcg": 0.0,
+            "completeness": 0.0
+          }
+        },
+        {
+          "label": "移除 功能描述",
+          "fields": [
+            "tags",
+            "when_to_use",
+            "limitation"
+          ],
+          "metrics": {
+            "recall": 1.0,
+            "ndcg": 0.9589524513942728,
+            "completeness": 1.0
+          },
+          "delta": {
+            "recall": 0.45833333333333337,
+            "ndcg": 0.4302630175983593,
+            "completeness": 0.7083333333333333
+          },
+          "delta_from_selected": {
+            "recall": 0.0,
+            "ndcg": -0.025896618721669373,
+            "completeness": 0.0
+          }
+        },
+        {
+          "label": "移除 关键词标签",
+          "fields": [
+            "function",
+            "when_to_use",
+            "limitation"
+          ],
+          "metrics": {
+            "recall": 1.0,
+            "ndcg": 0.9803845025886461,
+            "completeness": 1.0
+          },
+          "delta": {
+            "recall": 0.45833333333333337,
+            "ndcg": 0.4516950687927326,
+            "completeness": 0.7083333333333333
+          },
+          "delta_from_selected": {
+            "recall": 0.0,
+            "ndcg": -0.0044645675272960705,
+            "completeness": 0.0
+          }
+        },
+        {
+          "label": "移除 使用场景",
+          "fields": [
+            "function",
+            "tags",
+            "limitation"
+          ],
+          "metrics": {
+            "recall": 0.9652777777777778,
+            "ndcg": 0.9550379561696406,
+            "completeness": 0.9166666666666666
+          },
+          "delta": {
+            "recall": 0.42361111111111116,
+            "ndcg": 0.4263485223737271,
+            "completeness": 0.625
+          },
+          "delta_from_selected": {
+            "recall": -0.03472222222222221,
+            "ndcg": -0.029811113946301537,
+            "completeness": -0.08333333333333337
+          }
+        },
+        {
+          "label": "移除 限制说明",
+          "fields": [
+            "function",
+            "tags",
+            "when_to_use"
+          ],
+          "metrics": {
+            "recall": 1.0,
+            "ndcg": 0.9915390043535931,
+            "completeness": 1.0
+          },
+          "delta": {
+            "recall": 0.45833333333333337,
+            "ndcg": 0.4628495705576796,
+            "completeness": 0.7083333333333333
+          },
+          "delta_from_selected": {
+            "recall": 0.0,
+            "ndcg": 0.006689934237650963,
+            "completeness": 0.0
+          }
+        }
+      ],
+      "elapsed_ms_observed": 16.07,
+      "sources": []
+    },
+    {
+      "name": "official_selected_task_candidates",
+      "dataset_id": "official-tool-rex-classroom-slice",
+      "label": "官方 Tool-REX · 3 任务查询子集 · 受限候选库",
+      "kind": "official_subset",
+      "data_fingerprint_sha256": "496d91c5efc43233224cfd0966ae7184d35ded2348b7a8aa9b4b901c3b01010e",
+      "candidate_tools": 262,
+      "queries": 36,
+      "k": 5,
+      "fields": [
+        "function",
+        "tags",
+        "when_to_use",
+        "limitation"
+      ],
+      "tasks": [
+        "appbench",
+        "t-eval-step",
+        "craft-tabmwp"
+      ],
+      "query_selection": "Each task's first 12 source-order queries",
+      "candidate_selection": "Every tool from selected tasks, plus all positive qrels if needed; same candidate IDs across methods",
+      "full_candidate_corpus": false,
+      "profile_parse_error_count": 1,
+      "raw": {
+        "recall": 0.7060846560846561,
+        "ndcg": 0.6566215254168726,
+        "completeness": 0.5555555555555556
+      },
+      "expanded": {
+        "recall": 0.7222883597883598,
+        "ndcg": 0.6676504700264914,
+        "completeness": 0.5277777777777778
+      },
+      "delta": {
+        "recall": 0.01620370370370372,
+        "ndcg": 0.011028944609618785,
+        "completeness": -0.02777777777777779
+      },
+      "ablations": [
+        {
+          "label": "原始文档",
+          "fields": [],
+          "metrics": {
+            "recall": 0.7060846560846561,
+            "ndcg": 0.6566215254168726,
+            "completeness": 0.5555555555555556
+          },
+          "delta": {
+            "recall": 0.0,
+            "ndcg": 0.0,
+            "completeness": 0.0
+          },
+          "delta_from_selected": {
+            "recall": -0.01620370370370372,
+            "ndcg": -0.011028944609618785,
+            "completeness": 0.02777777777777779
+          }
+        },
+        {
+          "label": "当前全部选中字段",
+          "fields": [
+            "function",
+            "tags",
+            "when_to_use",
+            "limitation"
+          ],
+          "metrics": {
+            "recall": 0.7222883597883598,
+            "ndcg": 0.6676504700264914,
+            "completeness": 0.5277777777777778
+          },
+          "delta": {
+            "recall": 0.01620370370370372,
+            "ndcg": 0.011028944609618785,
+            "completeness": -0.02777777777777779
+          },
+          "delta_from_selected": {
+            "recall": 0.0,
+            "ndcg": 0.0,
+            "completeness": 0.0
+          }
+        },
+        {
+          "label": "移除 功能说明",
+          "fields": [
+            "tags",
+            "when_to_use",
+            "limitation"
+          ],
+          "metrics": {
+            "recall": 0.7262566137566138,
+            "ndcg": 0.6871814153125816,
+            "completeness": 0.5277777777777778
+          },
+          "delta": {
+            "recall": 0.020171957671957674,
+            "ndcg": 0.030559889895709014,
+            "completeness": -0.02777777777777779
+          },
+          "delta_from_selected": {
+            "recall": 0.003968253968253954,
+            "ndcg": 0.01953094528609023,
+            "completeness": 0.0
+          }
+        },
+        {
+          "label": "移除 关键词",
+          "fields": [
+            "function",
+            "when_to_use",
+            "limitation"
+          ],
+          "metrics": {
+            "recall": 0.7222883597883598,
+            "ndcg": 0.6668837863889754,
+            "completeness": 0.5277777777777778
+          },
+          "delta": {
+            "recall": 0.01620370370370372,
+            "ndcg": 0.01026226097210281,
+            "completeness": -0.02777777777777779
+          },
+          "delta_from_selected": {
+            "recall": 0.0,
+            "ndcg": -0.0007666836375159747,
+            "completeness": 0.0
+          }
+        },
+        {
+          "label": "移除 使用场景",
+          "fields": [
+            "function",
+            "tags",
+            "limitation"
+          ],
+          "metrics": {
+            "recall": 0.7292328042328042,
+            "ndcg": 0.6589376652003204,
+            "completeness": 0.5277777777777778
+          },
+          "delta": {
+            "recall": 0.02314814814814814,
+            "ndcg": 0.0023161397834478015,
+            "completeness": -0.02777777777777779
+          },
+          "delta_from_selected": {
+            "recall": 0.00694444444444442,
+            "ndcg": -0.008712804826170983,
+            "completeness": 0.0
+          }
+        },
+        {
+          "label": "移除 限制条件",
+          "fields": [
+            "function",
+            "tags",
+            "when_to_use"
+          ],
+          "metrics": {
+            "recall": 0.698478835978836,
+            "ndcg": 0.6542998078535913,
+            "completeness": 0.5
+          },
+          "delta": {
+            "recall": -0.007605820105820116,
+            "ndcg": -0.002321717563281256,
+            "completeness": -0.05555555555555558
+          },
+          "delta_from_selected": {
+            "recall": -0.023809523809523836,
+            "ndcg": -0.01335066217290004,
+            "completeness": -0.02777777777777779
+          }
+        }
+      ],
+      "elapsed_ms_observed": 279.82,
+      "sources": [
+        {
+          "kind": "queries",
+          "dataset": "Lux1997/Tool-REX-Queries",
+          "revision": "199fc50f6423ce24958a34e78a90ae5f9e80ccdf",
+          "file": "appbench/queries-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Queries/resolve/199fc50f6423ce24958a34e78a90ae5f9e80ccdf/appbench/queries-00000-of-00001.parquet",
+          "bytes": 29833,
+          "sha256": "e7efff5e12a7676df46ded343abfdd44cc3c4fbeacee3d6b89edec8a9022b5d7"
+        },
+        {
+          "kind": "queries",
+          "dataset": "Lux1997/Tool-REX-Queries",
+          "revision": "199fc50f6423ce24958a34e78a90ae5f9e80ccdf",
+          "file": "t-eval-step/queries-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Queries/resolve/199fc50f6423ce24958a34e78a90ae5f9e80ccdf/t-eval-step/queries-00000-of-00001.parquet",
+          "bytes": 49745,
+          "sha256": "eddd81571593a320e09b96d3807350d81f5c2778087489844d73551fca14c899"
+        },
+        {
+          "kind": "queries",
+          "dataset": "Lux1997/Tool-REX-Queries",
+          "revision": "199fc50f6423ce24958a34e78a90ae5f9e80ccdf",
+          "file": "craft-tabmwp/queries-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Queries/resolve/199fc50f6423ce24958a34e78a90ae5f9e80ccdf/craft-tabmwp/queries-00000-of-00001.parquet",
+          "bytes": 93220,
+          "sha256": "c86458e41e26ac631aea4223fb9e24803d1b8117e31c28265824c10d221cfdf5"
+        },
+        {
+          "kind": "original",
+          "dataset": "mangopy/ToolRet-Tools",
+          "revision": "e06c38c75612b6536bd959e08cdd345894aba6a7",
+          "file": "code/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/mangopy/ToolRet-Tools/resolve/e06c38c75612b6536bd959e08cdd345894aba6a7/code/tools-00000-of-00001.parquet",
+          "bytes": 788678,
+          "sha256": "a5b1a8111a40128b1429fe53a490e627fd2832ebe2e641db5eeb695ecb4f0d9a"
+        },
+        {
+          "kind": "expanded",
+          "dataset": "Lux1997/Tool-REX-Tools",
+          "revision": "89a6d1eb463976a12febbbda0c4df6377d1bc067",
+          "file": "code/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Tools/resolve/89a6d1eb463976a12febbbda0c4df6377d1bc067/code/tools-00000-of-00001.parquet",
+          "bytes": 1160373,
+          "sha256": "0cd14ed8ffd4d1d72643917baa757df54593c8b326a04a25780e62eaba62b2d1"
+        },
+        {
+          "kind": "original",
+          "dataset": "mangopy/ToolRet-Tools",
+          "revision": "e06c38c75612b6536bd959e08cdd345894aba6a7",
+          "file": "customized/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/mangopy/ToolRet-Tools/resolve/e06c38c75612b6536bd959e08cdd345894aba6a7/customized/tools-00000-of-00001.parquet",
+          "bytes": 384413,
+          "sha256": "e3d0cf64f5d5321751401677c820c5e8c7df79bfd67a85c01e275fe573cbde41"
+        },
+        {
+          "kind": "expanded",
+          "dataset": "Lux1997/Tool-REX-Tools",
+          "revision": "89a6d1eb463976a12febbbda0c4df6377d1bc067",
+          "file": "customized/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Tools/resolve/89a6d1eb463976a12febbbda0c4df6377d1bc067/customized/tools-00000-of-00001.parquet",
+          "bytes": 665105,
+          "sha256": "8678d5ab3941be286513f45acfca28b83a7d0bccc0f89123146e23601ed84a63"
+        },
+        {
+          "kind": "original",
+          "dataset": "mangopy/ToolRet-Tools",
+          "revision": "e06c38c75612b6536bd959e08cdd345894aba6a7",
+          "file": "web/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/mangopy/ToolRet-Tools/resolve/e06c38c75612b6536bd959e08cdd345894aba6a7/web/tools-00000-of-00001.parquet",
+          "bytes": 8143446,
+          "sha256": "57faceebd778b2cb74571dca0e71e8bc8078c11ba05dce0efc562e818d3950e6"
+        },
+        {
+          "kind": "expanded",
+          "dataset": "Lux1997/Tool-REX-Tools",
+          "revision": "89a6d1eb463976a12febbbda0c4df6377d1bc067",
+          "file": "web/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Tools/resolve/89a6d1eb463976a12febbbda0c4df6377d1bc067/web/tools-00000-of-00001.parquet",
+          "bytes": 11033005,
+          "sha256": "4c6764f1c62e68681083366746374b91bca233c5be03c5cbbea2c510ee3d65b2"
+        }
+      ]
+    },
+    {
+      "name": "official_full_candidates_query_subset",
+      "dataset_id": "official-tool-rex-classroom-slice",
+      "label": "官方 Tool-REX · 3 任务查询子集 · 全量候选库",
+      "kind": "official_subset",
+      "data_fingerprint_sha256": "038157dda2fde7d1d0436f95f4cc7f832776479b10331adba4ddc4154c693670",
+      "candidate_tools": 44453,
+      "queries": 36,
+      "k": 5,
+      "fields": [
+        "function",
+        "tags",
+        "when_to_use",
+        "limitation"
+      ],
+      "tasks": [
+        "appbench",
+        "t-eval-step",
+        "craft-tabmwp"
+      ],
+      "query_selection": "Each task's first 12 source-order queries",
+      "candidate_selection": "Full paired 44,453-tool corpus; same candidate IDs across methods",
+      "full_candidate_corpus": true,
+      "profile_parse_error_count": 11,
+      "raw": {
+        "recall": 0.378505291005291,
+        "ndcg": 0.29667307003949056,
+        "completeness": 0.2222222222222222
+      },
+      "expanded": {
+        "recall": 0.43736772486772485,
+        "ndcg": 0.3763328509582236,
+        "completeness": 0.2777777777777778
+      },
+      "delta": {
+        "recall": 0.05886243386243384,
+        "ndcg": 0.07965978091873305,
+        "completeness": 0.05555555555555558
+      },
+      "ablations": [],
+      "elapsed_ms_observed": 32588.67,
+      "sources": [
+        {
+          "kind": "queries",
+          "dataset": "Lux1997/Tool-REX-Queries",
+          "revision": "199fc50f6423ce24958a34e78a90ae5f9e80ccdf",
+          "file": "appbench/queries-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Queries/resolve/199fc50f6423ce24958a34e78a90ae5f9e80ccdf/appbench/queries-00000-of-00001.parquet",
+          "bytes": 29833,
+          "sha256": "e7efff5e12a7676df46ded343abfdd44cc3c4fbeacee3d6b89edec8a9022b5d7"
+        },
+        {
+          "kind": "queries",
+          "dataset": "Lux1997/Tool-REX-Queries",
+          "revision": "199fc50f6423ce24958a34e78a90ae5f9e80ccdf",
+          "file": "t-eval-step/queries-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Queries/resolve/199fc50f6423ce24958a34e78a90ae5f9e80ccdf/t-eval-step/queries-00000-of-00001.parquet",
+          "bytes": 49745,
+          "sha256": "eddd81571593a320e09b96d3807350d81f5c2778087489844d73551fca14c899"
+        },
+        {
+          "kind": "queries",
+          "dataset": "Lux1997/Tool-REX-Queries",
+          "revision": "199fc50f6423ce24958a34e78a90ae5f9e80ccdf",
+          "file": "craft-tabmwp/queries-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Queries/resolve/199fc50f6423ce24958a34e78a90ae5f9e80ccdf/craft-tabmwp/queries-00000-of-00001.parquet",
+          "bytes": 93220,
+          "sha256": "c86458e41e26ac631aea4223fb9e24803d1b8117e31c28265824c10d221cfdf5"
+        },
+        {
+          "kind": "original",
+          "dataset": "mangopy/ToolRet-Tools",
+          "revision": "e06c38c75612b6536bd959e08cdd345894aba6a7",
+          "file": "code/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/mangopy/ToolRet-Tools/resolve/e06c38c75612b6536bd959e08cdd345894aba6a7/code/tools-00000-of-00001.parquet",
+          "bytes": 788678,
+          "sha256": "a5b1a8111a40128b1429fe53a490e627fd2832ebe2e641db5eeb695ecb4f0d9a"
+        },
+        {
+          "kind": "expanded",
+          "dataset": "Lux1997/Tool-REX-Tools",
+          "revision": "89a6d1eb463976a12febbbda0c4df6377d1bc067",
+          "file": "code/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Tools/resolve/89a6d1eb463976a12febbbda0c4df6377d1bc067/code/tools-00000-of-00001.parquet",
+          "bytes": 1160373,
+          "sha256": "0cd14ed8ffd4d1d72643917baa757df54593c8b326a04a25780e62eaba62b2d1"
+        },
+        {
+          "kind": "original",
+          "dataset": "mangopy/ToolRet-Tools",
+          "revision": "e06c38c75612b6536bd959e08cdd345894aba6a7",
+          "file": "customized/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/mangopy/ToolRet-Tools/resolve/e06c38c75612b6536bd959e08cdd345894aba6a7/customized/tools-00000-of-00001.parquet",
+          "bytes": 384413,
+          "sha256": "e3d0cf64f5d5321751401677c820c5e8c7df79bfd67a85c01e275fe573cbde41"
+        },
+        {
+          "kind": "expanded",
+          "dataset": "Lux1997/Tool-REX-Tools",
+          "revision": "89a6d1eb463976a12febbbda0c4df6377d1bc067",
+          "file": "customized/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Tools/resolve/89a6d1eb463976a12febbbda0c4df6377d1bc067/customized/tools-00000-of-00001.parquet",
+          "bytes": 665105,
+          "sha256": "8678d5ab3941be286513f45acfca28b83a7d0bccc0f89123146e23601ed84a63"
+        },
+        {
+          "kind": "original",
+          "dataset": "mangopy/ToolRet-Tools",
+          "revision": "e06c38c75612b6536bd959e08cdd345894aba6a7",
+          "file": "web/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/mangopy/ToolRet-Tools/resolve/e06c38c75612b6536bd959e08cdd345894aba6a7/web/tools-00000-of-00001.parquet",
+          "bytes": 8143446,
+          "sha256": "57faceebd778b2cb74571dca0e71e8bc8078c11ba05dce0efc562e818d3950e6"
+        },
+        {
+          "kind": "expanded",
+          "dataset": "Lux1997/Tool-REX-Tools",
+          "revision": "89a6d1eb463976a12febbbda0c4df6377d1bc067",
+          "file": "web/tools-00000-of-00001.parquet",
+          "url": "https://huggingface.co/datasets/Lux1997/Tool-REX-Tools/resolve/89a6d1eb463976a12febbbda0c4df6377d1bc067/web/tools-00000-of-00001.parquet",
+          "bytes": 11033005,
+          "sha256": "4c6764f1c62e68681083366746374b91bca233c5be03c5cbbea2c510ee3d65b2"
+        }
+      ]
+    }
+  ]
+}
