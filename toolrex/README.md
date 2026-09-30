@@ -1,3 +1,5 @@
-# Retrieval engine
+# Runtime modules
 
-Python modules for dataset validation, BM25 retrieval, evaluation metrics and the local HTTP API.
+Standard-library data validation, deterministic BM25, metric calculations,
+comparison/ablation services, and the local HTTP server. Start with `../app.py`.
+No upstream tools are executed and no remote API is contacted at runtime.
