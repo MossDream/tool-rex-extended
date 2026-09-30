@@ -23,8 +23,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 42026,
-      "sha256": "b587971692d280378cb5a6611b79c0bbd22c419c01fd8dc56007750b41d10e87"
+      "bytes": 42013,
+      "sha256": "8274351bb0a622d5e5f2c9d3695df3dd2a125240531296c7e93036955c31a6f0"
     },
     {
       "path": "app.py",
@@ -98,18 +98,18 @@
     },
     {
       "path": "docs/report-architecture.svg",
-      "bytes": 9250,
-      "sha256": "ab378d47d0151a82308953fe8641a9c3f63ece4197b558246a487f6441ead255"
+      "bytes": 8479,
+      "sha256": "7539fcd75bfb0f54181f864db7306c1e34c9ee97b789a0fa55fbf9971d234bb1"
     },
     {
       "path": "docs/report-candidate-comparison.svg",
-      "bytes": 6420,
-      "sha256": "73e9a2b646cbe945fd8eebafc6cb0ebdec6deb753960ded5548df2aa760ff2f3"
+      "bytes": 5686,
+      "sha256": "8461b2861679e060b2147125833417f14849d43be44b0681176a2e336032d372"
     },
     {
       "path": "docs/report-learning-flow.svg",
-      "bytes": 6160,
-      "sha256": "3f966de2f669b94e808df376d7b2ab2c919aed7813ec9caee1a2be5b12cf592a"
+      "bytes": 6207,
+      "sha256": "2de29598c31173c1c766991b63f7e99e2279e1848fdfdc6fd5125c4b72ee953d"
     },
     {
       "path": "evaluate.py",
@@ -148,13 +148,13 @@
     },
     {
       "path": "static/app.js",
-      "bytes": 54191,
-      "sha256": "7d31bbffaf001573aefb3253f419fa259da968c03aee93f7782587d154b2135f"
+      "bytes": 55468,
+      "sha256": "97f80d23119df651806d8afb1b9639e3f53f342672c9f94db31af040e6d8e857"
     },
     {
       "path": "static/index.html",
-      "bytes": 16448,
-      "sha256": "e1386627d022ddf3526fc4d8acf4c545483de928469d195b15793803abe83c91"
+      "bytes": 16008,
+      "sha256": "ac858f5beea4ff959590e63d9e5066fd8ee5583a137e56694f7aa62ec222113a"
     },
     {
       "path": "static/styles.css",
@@ -163,13 +163,13 @@
     },
     {
       "path": "static/translations-demo.json",
-      "bytes": 31186,
-      "sha256": "446b3f30884f09c10f19991d21fb3074889cb7ac57302f1ba2ccb32397c48e61"
+      "bytes": 71980,
+      "sha256": "809119538183ac35acfeb7e4ca5e7d3d3018cd35bb311383038fd4b4780e6bc3"
     },
     {
       "path": "static/translations-official.json",
-      "bytes": 104769,
-      "sha256": "31ef7efcd8728cfb6d0512aee716016cf60b7e8555645d4847a60d98242b6eea"
+      "bytes": 291750,
+      "sha256": "5d836b923e091ab0ac8d40d818c1fbc2b7f061d27ac18e650f76683f5bc7fefc"
     },
     {
       "path": "tests/README.md",
@@ -178,8 +178,8 @@
     },
     {
       "path": "tests/frontend_dom_test.js",
-      "bytes": 26261,
-      "sha256": "41f4d9b1173127ad8f6014ed63b26227d315185f06ff86dadd1cca16ddd51958"
+      "bytes": 32135,
+      "sha256": "afeb93fedf7b24c8bf43cc610aafb23dcedbedb79c5db9ae07ee36e939e3cea1"
     },
     {
       "path": "tests/test_cli.py",
@@ -218,8 +218,8 @@
     },
     {
       "path": "tests/test_translations.py",
-      "bytes": 3096,
-      "sha256": "46f118f9038c9605bf660f479bed935e244213429f041a7cdc321c88ea9cde38"
+      "bytes": 6574,
+      "sha256": "5630797147b9177e68c052570a1fbef36db2c9e52e61771becc0396c80e86c44"
     },
     {
       "path": "toolrex/README.md",
