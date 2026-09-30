@@ -23,8 +23,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 8030,
-      "sha256": "a3088541049d9251b249a2427a45fca7228782c4396d0a3bbd6f070d16da4b0f"
+      "bytes": 42080,
+      "sha256": "5e624f57fdf06e763f9bdaf21f995b807d10687c26cfa7041728f50f8125a433"
     },
     {
       "path": "app.py",
@@ -95,6 +95,21 @@
       "path": "docs/experiment_results.json",
       "bytes": 21208,
       "sha256": "b28c1425aadbd63c9c9f0f8fb293b8b66ff36b366feee5a4843fb89afd98436c"
+    },
+    {
+      "path": "docs/report-architecture.svg",
+      "bytes": 9250,
+      "sha256": "ab378d47d0151a82308953fe8641a9c3f63ece4197b558246a487f6441ead255"
+    },
+    {
+      "path": "docs/report-candidate-comparison.svg",
+      "bytes": 6420,
+      "sha256": "73e9a2b646cbe945fd8eebafc6cb0ebdec6deb753960ded5548df2aa760ff2f3"
+    },
+    {
+      "path": "docs/report-learning-flow.svg",
+      "bytes": 6160,
+      "sha256": "3f966de2f669b94e808df376d7b2ab2c919aed7813ec9caee1a2be5b12cf592a"
     },
     {
       "path": "evaluate.py",
