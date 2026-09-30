@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#133a37">
+  <title>Tool-REX · 工具检索实验室</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+  <aside class="sidebar" aria-label="实验导航">
+    <a class="brand" href="/" aria-label="Tool-REX 首页"><span class="brand-mark" aria-hidden="true">R<span>↗</span></span><span>Tool-REX<small>RETRIEVAL LAB</small></span></a>
+    <div class="sidebar-caption">工作空间 <span>01</span></div>
+    <nav class="nav-tabs" role="tablist" aria-label="实验模块" aria-orientation="vertical">
+      <button class="nav-tab active" id="tab-search" role="tab" aria-selected="true" aria-controls="panel-search" data-tab="search"><span class="nav-icon" aria-hidden="true">⌕</span><span>检索对照<small>Compare retrieval</small></span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+      <button class="nav-tab" id="tab-evaluate" role="tab" aria-selected="false" aria-controls="panel-evaluate" data-tab="evaluate" tabindex="-1"><span class="nav-icon" aria-hidden="true">▥</span><span>批量评测<small>Evaluate & ablate</small></span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+      <button class="nav-tab" id="tab-profiles" role="tab" aria-selected="false" aria-controls="panel-profiles" data-tab="profiles" tabindex="-1"><span class="nav-icon" aria-hidden="true">▦</span><span>工具画像<small>Explore profiles</small></span><span class="nav-arrow" aria-hidden="true">↗</span></button>
+    </nav>
+    <div class="sidebar-note"><div class="note-orbit" aria-hidden="true"><span></span><i></i><b></b></div><p>更丰富的描述<br>会带来更好的检索吗？</p><span>让结果回答，而非预设结论</span></div>
+    <div class="sidebar-footer"><span class="small-dot"></span> LOCAL · OFFLINE BASELINE<small>面向课堂的可解释检索实验</small></div>
+  </aside>
+
+  <main id="main-content" class="main">
+    <header class="topbar"><div><span class="breadcrumb">实验工作台</span><span class="slash">/</span><span id="current-section">检索对照</span></div><span class="runtime-pill"><span class="small-dot"></span> BM25 词法检索</span></header>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy"><div class="eyebrow"><span></span> TOOL DOCUMENTATION, REIMAGINED</div><h1 id="page-title">从工具描述，<br>到<span>检索证据。</span></h1><p>并排观察原始文档与扩展画像的检索差异。<br class="desktop-break">选择字段、提出问题，理解每一次排名变化。</p></div>
+      <div class="hero-visual" aria-hidden="true"><div class="diagram-label">ONE QUERY. TWO PERSPECTIVES.</div><div class="query-node"><span>⌕</span> 用户意图</div><div class="branch-lines"><span></span><span></span></div><div class="diagram-pair"><div class="diagram-node"><span>01</span><strong>原始文档</strong><i></i><i></i></div><div class="diagram-node green"><span>02</span><strong>扩展画像</strong><i></i><i></i><i></i></div></div><div class="diagram-bottom"><span></span> 排名 · 命中 · 覆盖 <span></span></div></div>
+    </section>
+    <section class="dataset-strip" aria-label="数据集信息"><div class="dataset-name"><span class="dataset-icon" aria-hidden="true">▧</span><div><span class="mini-label">当前实验数据</span><strong id="dataset-label">正在加载数据集…</strong></div></div><div class="dataset-stat"><strong id="tool-count">—</strong><span>工具</span></div><div class="dataset-stat"><strong id="query-count">—</strong><span>标注查询</span></div><div class="dataset-disclosure"><span class="baseline-tag">离线词法基线 · 非论文完整复现</span><button class="text-button" id="dataset-info" type="button">查看数据来源 ↗</button></div></section>
+    <div id="global-status" class="global-status" role="status" aria-live="polite"></div>
+
+    <section id="configuration" class="configuration" aria-labelledby="configuration-title">
+      <div class="config-heading"><div><span class="section-kicker">EXPERIMENT SETTINGS</span><h2 id="configuration-title">设置对照条件</h2></div><label class="k-control" for="top-k">返回数量 <select id="top-k"><option value="1">Top 1</option><option value="3">Top 3</option><option value="5" selected>Top 5</option><option value="10">Top 10</option><option value="20">Top 20</option></select></label></div>
+      <div class="field-heading"><span>扩展画像字段 <small id="field-count"></small></span><div><button id="select-all-fields" class="text-button" type="button">全选</button><span class="control-divider">/</span><button id="clear-fields" class="text-button" type="button">清空</button></div></div>
+      <div id="field-options" class="field-options" aria-label="选择参与检索的扩展字段"></div>
+      <p class="subtle-note">原始文档始终保留。仅为扩展索引追加已选字段；清空字段时，两组结果应完全一致。</p>
+    </section>
+
+    <section id="panel-search" class="tab-panel" role="tabpanel" aria-labelledby="tab-search">
+      <form id="search-form" class="query-card"><div class="query-heading"><label for="query-input"><span class="section-kicker">ASK A QUESTION</span><strong>你想找什么工具？</strong></label><label class="example-label" for="example-select"><span class="sr-only">选择标注示例查询</span><select id="example-select"><option value="">选择标注查询</option></select></label></div><textarea id="query-input" rows="2" placeholder="例如：我想自动整理收件箱中的邮件" required maxlength="10000"></textarea><div id="query-presets" class="query-presets" aria-label="课堂查询预设"></div><div class="query-bottom"><span id="query-judgment" class="query-judgment"><span class="small-dot"></span> 自定义查询可检索，暂不计算标注指标</span><button id="search-button" class="primary-button" type="submit">运行检索对照 <span aria-hidden="true">↗</span></button></div></form>
+      <div class="section-title-row"><div><span class="section-kicker">SIDE BY SIDE</span><h2>同一问题，两种检索视角</h2></div><button id="export-search" class="secondary-button" disabled type="button">↓ 导出 JSON</button></div>
+      <div id="search-status" class="inline-status" role="status" aria-live="polite"></div>
+      <div id="search-summary" class="search-summary" hidden></div>
+      <section id="rank-flow-section" class="rank-flow-section" aria-labelledby="rank-flow-title" hidden><div class="visualization-heading"><div><span class="section-kicker">FOLLOW THE RANKING</span><h3 id="rank-flow-title">看见排名的流动</h3><p>每条连线是一项工具，点击节点查看检索证据</p></div><div class="flow-legend"><span><i class="legend-dot relevant"></i> 标注相关</span><span><i class="legend-dot"></i> 其他 / 未标注</span></div></div><div id="rank-flow-stats" class="rank-flow-stats"></div><div id="rank-flow" class="rank-flow"></div><div class="visualization-footnote">连线仅连接两组 Top-k 结果的并集；虚线连接表示一侧位于 Top-k 之外，不推测其具体名次。</div></section><div class="results-grid"><section class="result-column"><header class="result-column-header"><span class="column-index">01</span><div><h3>原始文档</h3><p>完整原始工具文档</p></div><span class="index-badge">RAW</span></header><div id="raw-results" class="result-list"><div class="empty-state"><span aria-hidden="true">⌕</span><h3>从一个问题开始</h3><p>输入查询，观察原始文档的检索表现</p></div></div></section><section class="result-column expanded-column"><header class="result-column-header"><span class="column-index">02</span><div><h3>扩展画像</h3><p>原始文档 + 所选画像字段</p></div><span class="index-badge">ENRICHED</span></header><div id="expanded-results" class="result-list"><div class="empty-state"><span aria-hidden="true">✧</span><h3>把差异看清楚</h3><p>扩展可能改善，也可能降低相关工具的排名</p></div></div></section></div>
+      <p class="score-note"><span aria-hidden="true">ⓘ</span> BM25 分数仅用于同一索引内排序，不应直接比较两组分数的大小。排名变化比跨索引分数更有解释性。</p>
+    </section>
+
+    <section id="panel-evaluate" class="tab-panel" role="tabpanel" aria-labelledby="tab-evaluate" hidden>
+      <div class="evaluation-intro"><div><span class="section-kicker">MEASURE, DON'T ASSUME</span><h2>用全部标注查询，检验你的假设</h2><p>在相同 Top-k 下计算逐查询指标，再取宏平均。每次评测均由当前配置实时运行。</p></div><div class="evaluation-actions"><label class="checkbox-line"><input id="enable-ablation" type="checkbox" checked> 同时运行字段消融</label><button id="evaluate-button" class="primary-button" type="button">运行批量评测 <span aria-hidden="true">↗</span></button></div></div>
+      <div id="evaluate-status" class="inline-status" role="status" aria-live="polite"></div>
+      <div id="evaluation-content" hidden><div class="section-title-row"><div><span class="section-kicker">MACRO AVERAGE</span><h2>整体表现</h2></div><div class="export-group"><button id="export-evaluation-json" class="secondary-button" type="button">↓ JSON</button><button id="export-evaluation-csv" class="secondary-button" type="button">↓ CSV</button></div></div><div id="evaluation-summary" class="evaluation-summary"></div><div id="evaluation-metrics" class="metric-grid"></div><section class="table-card"><div class="table-card-heading"><h3>逐查询结果</h3><span>原始 → 扩展（变化量）</span></div><div class="table-scroll"><table><caption class="sr-only">每条标注查询的原始及扩展检索指标</caption><thead><tr><th scope="col">查询</th><th scope="col">Recall@k</th><th scope="col">NDCG@k</th><th scope="col">Completeness@k</th><th scope="col">查看</th></tr></thead><tbody id="per-query-body"></tbody></table></div></section><section id="ablation-chart-section" class="ablation-chart-section" aria-labelledby="ablation-chart-title" hidden><div class="visualization-heading"><div><span class="section-kicker">FIELD EFFECTS</span><h3 id="ablation-chart-title">哪些字段改变了结果？</h3><p>以本次所选字段组合为零点，观察各消融组合的宏平均差异</p></div><label for="ablation-metric"><span class="sr-only">选择消融图指标</span><select id="ablation-metric"><option value="recall">Recall</option><option value="ndcg" selected>NDCG</option><option value="completeness">Completeness</option></select></label></div><div class="ablation-chart-axis"><span>← 比当前组合低</span><span>零点</span><span>比当前组合高 →</span></div><div id="ablation-chart" class="ablation-chart"></div><div class="visualization-footnote">绿色表示高于当前配置，橙色表示低于当前配置。图中差值基准与下方表格的原始文档基准不同。</div></section><section id="ablation-section" class="table-card" hidden><div class="table-card-heading"><h3>字段消融实验</h3><span>每行采用服务端返回的字段组合</span></div><div class="table-scroll"><table><caption class="sr-only">不同字段组合的宏平均检索指标</caption><thead><tr><th scope="col">字段组合</th><th scope="col">Recall@k</th><th scope="col">NDCG@k</th><th scope="col">Completeness@k</th></tr></thead><tbody id="ablation-body"></tbody></table></div></section></div>
+      <div id="evaluation-empty" class="empty-state evaluation-empty"><span aria-hidden="true">▥</span><h3>一次实验，看到完整分布</h3><p>运行批量评测后，查看宏平均指标、逐查询差异和字段消融结果</p></div>
+    </section>
+
+    <section id="panel-profiles" class="tab-panel" role="tabpanel" aria-labelledby="tab-profiles" hidden><div class="section-title-row profile-title"><div><span class="section-kicker">LOOK INSIDE THE INDEX</span><h2>理解工具画像</h2></div><label class="profile-search-label" for="profile-search"><span aria-hidden="true">⌕</span><input id="profile-search" type="search" placeholder="搜索工具名称、描述…"></label></div><p class="profile-intro">检查原始描述与扩展字段。画像是供检索使用的附加文本，并不保证工具实际具备所有描述的能力。</p><div id="profiles-status" class="inline-status" role="status" aria-live="polite"></div><div class="profiles-layout"><div class="profile-browser"><div class="profile-browser-heading">工具目录 <span id="profile-result-count">—</span></div><div id="profile-list" class="profile-list"></div></div><div id="profile-detail" class="profile-detail"><div class="empty-state"><span aria-hidden="true">▦</span><h3>选择一个工具</h3><p>查看它的原始描述和扩展画像</p></div></div></div></section>
+
+    <section class="methodology" aria-labelledby="methodology-title"><button id="methodology-toggle" class="methodology-toggle" type="button" aria-expanded="false" aria-controls="methodology-content"><span><span aria-hidden="true">ⓘ</span> <strong id="methodology-title">如何解读这些指标？</strong> <small>实验口径与边界</small></span><span class="disclosure-plus" aria-hidden="true">+</span></button><div id="methodology-content" class="methodology-content" hidden><div id="metric-definitions" class="metric-definitions"></div><p>本页面展示 BM25 离线词法基线。结果依赖数据集、相关性标注、分词与所选字段，不代表语义检索、真实工具执行表现或论文全量实验。扩展文本也可能引入噪声；请结合逐查询结果判断。</p><p>查询与标注示例完全一致时，才计算相关性指标。自定义查询没有可靠标注，页面不会将其显示为零分。</p></div></section>
+    <footer class="page-footer"><span>TOOL-REX EXTENDED <span class="footer-dot">·</span> CLASSROOM EDITION</span><span>可观察 · 可对照 · 可复查</span></footer>
+  </main>
+  <dialog id="detail-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><span class="section-kicker">INSPECT THE EVIDENCE</span><button id="close-dialog" class="icon-button" type="button" aria-label="关闭详情">×</button></div><div id="dialog-content"></div></dialog>
+</body>
+</html>
