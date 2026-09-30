@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from .dataset import Dataset
+from .dataset import Dataset, is_official_dataset, validate_official_scope, UnsupportedOfficialScope
 from .engine import Engine
 
 MAX_BODY = 1_048_576
@@ -43,6 +43,8 @@ class DatasetRegistry:
         self._startup_engine = engine
         self.default_key = next((key for key, path in self._directories.items()
                                  if path == engine.dataset.directory.resolve()), "custom")
+        if self.default_key == "official" or is_official_dataset(engine.dataset):
+            validate_official_scope(engine.dataset)
         if self.default_key == "custom":
             self._directories["custom"] = engine.dataset.directory.resolve()
         self._cache = {}
@@ -93,7 +95,12 @@ class DatasetRegistry:
                 try:
                     if any(row[0] == "error" or not stat.S_ISREG(row[2]) for row in signature):
                         raise ValueError("missing dataset file")
-                    selected = Engine(Dataset(directory))
+                    dataset = Dataset(directory)
+                    if key == "official" or is_official_dataset(dataset):
+                        validate_official_scope(dataset)
+                    selected = Engine(dataset)
+                except UnsupportedOfficialScope as exc:
+                    error = str(exc)
                 except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
                     error = self._unavailable(key, signature)
                 after = self._signature(directory)

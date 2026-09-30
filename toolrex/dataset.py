@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -85,3 +86,26 @@ class Dataset:
 
     def qrels(self, query_id: str) -> dict[str, float]:
         return {label["id"]: float(label["relevance"]) for label in self.query_by_id[query_id]["labels"]}
+
+
+OFFICIAL_TASKS = ("appbench", "t-eval-step", "craft-tabmwp")
+OFFICIAL_SCOPE_ERROR = "官方数据集范围不受支持，仅支持 262 个工具、36 条查询的固定教学子集"
+
+
+class UnsupportedOfficialScope(ValueError):
+    pass
+
+
+def is_official_dataset(dataset):
+    return str(dataset.manifest.get("kind", "")).startswith("official_") or str(dataset.manifest.get("id", "")).startswith("official-tool-rex")
+
+
+def validate_official_scope(dataset):
+    """Validate actual rows, not claimed manifest counts; never rewrite files."""
+    if (len(dataset.tools) != 262 or len(dataset.queries) != 36
+            or Counter(query.get("task") for query in dataset.queries) != Counter({task: 12 for task in OFFICIAL_TASKS})
+            or dataset.manifest.get("tasks") != list(OFFICIAL_TASKS)
+            or dataset.manifest.get("full_candidate_corpus") is True
+            or dataset.manifest.get("kind") == "official_full_candidates"):
+        raise UnsupportedOfficialScope(OFFICIAL_SCOPE_ERROR)
+
