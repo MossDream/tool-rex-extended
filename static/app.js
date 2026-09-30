@@ -95,7 +95,7 @@
     $('example-select').value = selected; $('example-select').disabled = !state.queries.length;
   }
   function datasetLabel(dataset) {
-    return { educational: '原创教学样例', official_subset: '官方查询子集（候选集已筛选）' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
+    return { educational: '原创教学样例', official_subset: '官方数据集' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
   }
   // Display-only translations; the source metadata, identifiers and hashes stay intact.
   function sourceText(value) {
@@ -549,7 +549,7 @@
       const sources = el('section', 'source-records'); sources.append(el('h4', 'type-item-title', `来源文件与校验信息（${dataset.sources.length} 项）`));
       dataset.sources.forEach((source, index) => {
         const record = el('section', 'source-record'); record.append(el('h5', 'type-item-title', `${index + 1}. ${{ queries: '查询与标注', original: '原始工具文档', expanded: '扩展工具文档' }[source.kind] || source.kind || '来源文件'}`));
-        const fields = el('dl'); [['数据集标识', source.dataset], ['固定版本', source.revision], ['文件路径', source.file], ['下载地址', source.url], ['文件大小', typeof source.bytes === 'number' ? `${source.bytes} 字节` : undefined], ['校验值（SHA-256）', source.sha256]].forEach(([label, value]) => appendSourceEntry(fields, label, value)); record.append(fields); sources.append(record);
+        const fields = el('dl');[['数据集标识', source.dataset], ['固定版本', source.revision], ['文件路径', source.file], ['下载地址', source.url], ['文件大小', typeof source.bytes === 'number' ? `${source.bytes} 字节` : undefined], ['校验值（SHA-256）', source.sha256]].forEach(([label, value]) => appendSourceEntry(fields, label, value)); record.append(fields); sources.append(record);
       }); provenance.append(sources);
     }
     overview.append(provenance, el('p', 'source-note', '指标由当前本地数据计算；数据范围与相关性标注以本页记录为准。')); section.append(overview);
