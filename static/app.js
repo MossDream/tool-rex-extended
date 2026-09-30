@@ -17,7 +17,7 @@
     return node;
   }
   function fmt(value, digits = 3) { return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : '—'; }
-  function deltaText(value) { return typeof value === 'number' && Number.isFinite(value) ? `${value > 0 ? '+' : ''}${value.toFixed(3)}` : '—'; }
+  function deltaText(value) { if (typeof value !== 'number' || !Number.isFinite(value)) return '—'; const rounded = Number(value.toFixed(3)); return `${rounded > 0 ? '+' : ''}${rounded.toFixed(3)}`; }
   function deltaClass(value) { return typeof value !== 'number' || Math.abs(value) < 0.0000001 ? 'neutral' : value > 0 ? 'positive' : 'negative'; }
   async function prepareTranslations(records, type = 'tools') {
     if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) return;
@@ -29,7 +29,7 @@
       if (!entries.some(item => item && (item.source_description_sha256 || item.source_text_sha256))) continue;
       hashes.push(window.crypto.subtle.digest('SHA-256', new window.TextEncoder().encode(text)).then(buffer => {
         state.sourceHashes.set(text, [...new Uint8Array(buffer)].map(byte => byte.toString(16).padStart(2, '0')).join(''));
-      }).catch(() => { }));
+      }).catch(() => {}));
     }
     await Promise.all(hashes);
   }
@@ -64,14 +64,42 @@
     if (dataset.full_candidate_corpus === true || dataset.kind === 'official_full_candidates') return '官方完整候选集（查询子集）';
     return { educational: '原创教学样例', official_subset: '官方查询子集（候选集已筛选）' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
   }
+  // Display-only translations; the source metadata, identifiers and hashes stay intact.
+  function sourceText(value) {
+    if (typeof value !== 'string') return value;
+    const translations = {
+      'Original educational fixture authored for this extension; no official dataset rows redistributed.': '本扩展独立编写的原创教学样例，未重新分发任何官方数据集记录。',
+      'Concepts and field names follow Tool-REX. All tools, descriptions, profiles and questions in this fixture are independently authored teaching examples. Profiles and judgments are intentionally related educational material, not held-out scientific evaluation.': '概念与字段名称参考 Tool-REX；工具、描述、扩展字段和查询均为独立编写的教学样例。扩展内容与相关性标注有意配合教学设计，不属于独立留出的科学评测。',
+      'Small, designed corpus; not representative of the 44,453-tool official candidate pool.': '这是专门设计的小型语料，不能代表含 44,453 个工具的官方候选库。',
+      'Hand-authored profile expansions and questions are not an independent test of LLM-generated profiles.': '扩展字段与查询由人工编写，不能作为对大语言模型生成画像的独立检验。',
+      'BM25 lexical baseline; no neural encoder, LLM generation, task execution, or automatic translation.': '检索采用 BM25 词项基线，不含神经编码器、大语言模型生成、工具执行或自动翻译；页面中文对照仅用于阅读。',
+      "No explicit dataset license found in the pinned dataset cards. Download locally; do not apply the code's Apache-2.0 license to this data or redistribute without checking source terms.": '固定版本的数据集说明中未找到明确的数据许可。请仅下载至本地使用；本项目代码的 Apache-2.0 许可不适用于这些数据，重新分发前需核对来源条款。',
+      'Retain original tool with empty profile; never drop its qrels or invent replacement text': '保留原始工具并将无法解析的扩展字段留空，不删除相关性标注，也不编造替代内容。',
+      'All queries in selected tasks': '所选任务中的全部查询。',
+      'Every tool from selected tasks, plus all positive qrels if needed; same candidate IDs across methods': '保留所选任务的全部工具，并在需要时补齐正相关标注涉及的工具；两种检索方法使用相同候选工具 ID。',
+      'Full paired 44,453-tool corpus; same candidate IDs across methods': '使用完成原始文档与扩展文档配对的 44,453 个工具；两种检索方法使用相同候选工具 ID。',
+      'Actual mangopy/ToolRet-Tools documentation, not a reconstructed short description': '原始检索基线使用 mangopy/ToolRet-Tools 的实际完整文档，不以重新编写的短描述替代。'
+    };
+    const firstQueries = value.match(/^Each task's first (\d+) source-order queries$/);
+    if (firstQueries) return `按源数据顺序选取每个任务的前 ${firstQueries[1]} 条查询。`;
+    return translations[value] || value;
+  }
+  function appendSourceEntry(list, label, value) {
+    if (value === undefined || value === null || value === '') return;
+    list.append(el('dt', '', label)); const dd = el('dd');
+    if (typeof value === 'string' && /^https?:\/\/[^\s]+$/i.test(value)) { const link = el('a', '', value); link.href = value; link.target = '_blank'; link.rel = 'noopener noreferrer'; dd.append(link); }
+    else if (Array.isArray(value)) { const ul = el('ul', 'source-list'); value.forEach(item => ul.append(el('li', '', sourceText(item)))); dd.append(ul); }
+    else dd.textContent = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(sourceText(value));
+    list.append(dd);
+  }
   function fieldKeys() { return [...document.querySelectorAll('#field-options input:checked')].map(input => input.value); }
   function kValue() { return Number($('top-k').value); }
   function selectedQuery() { return state.queries.find(query => query.id === $('example-select').value) || null; }
   function fieldLabel(key) { return fieldNames[key] || (state.fields.find(field => field.key === key) || {}).label || key; }
   function ablationLabel(item, selected) {
-    if (!(item.fields || []).length) return '原始文档';
+    if (item.label === '原始文档' || (!selected.length && !(item.fields || []).length)) return '原始文档';
     const removed = selected.filter(key => !item.fields.includes(key));
-    return removed.length ? `移除${removed.map(fieldLabel).join('、')}` : '当前配置';
+    return removed.length ? `移除${removed.map(fieldLabel).join('、')}${(item.fields || []).length ? '' : '（仅原始文档）'}` : '当前配置';
   }
   function scrollToWorkspace() {
     $('workspace').scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -227,7 +255,7 @@
     const outY = height - 31;
     svg.append(svgEl('text', { x: 306, y: outY + 4, class: 'flow-outside-label', 'text-anchor': 'end' }, `前 ${data.k} 名之外`), svgEl('text', { x: 619, y: outY + 4, class: 'flow-outside-label' }, `前 ${data.k} 名之外`));
     const paths = svgEl('g', { class: 'flow-paths' }); const nodes = svgEl('g', { class: 'flow-nodes' });
-
+    
     union.forEach(id => {
       const left = byRaw.get(id); const right = byExpanded.get(id); const result = right || left;
       const y1 = left ? top + (left.rank - 1) * step : outY; const y2 = right ? top + (right.rank - 1) * step : outY;
@@ -258,28 +286,40 @@
   }
   function renderAblationChart(data) {
     const ablations = data.ablations || []; $('ablation-chart-section').hidden = !ablations.length;
-    $('ablation-chart').replaceChildren(); if (!ablations.length) return;
-    const metric = $('ablation-metric').value; const baseline = Number(data.expanded[metric]);
-    const changes = ablations.map(item => Number(item.metrics[metric]) - baseline); const range = Math.max(0.01, ...changes.map(Math.abs));
-    const height = 47 + ablations.length * 43; const svg = svgEl('svg', { viewBox: `0 0 900 ${height}`, role: 'img', 'aria-label': `${metricNames[metric]}相对当前配置的变化，基准值为 ${fmt(baseline)}` });
-    const zeroX = 568; const maxWidth = 229;
-    svg.append(svgEl('text', { x: 335, y: 16, class: 'ablation-svg-axis' }, '低于基准'), svgEl('text', { x: zeroX, y: 16, 'text-anchor': 'middle', class: 'ablation-svg-axis' }, '0'), svgEl('text', { x: 805, y: 16, 'text-anchor': 'end', class: 'ablation-svg-axis' }, '高于基准'));
+    $('ablation-chart').replaceChildren(); if (!ablations.length) { $('ablation-chart-summary').textContent = ''; return; }
+    const metric = $('ablation-metric').value;
+    const reference = document.querySelector('input[name="ablation-baseline"]:checked').value === 'raw' ? 'raw' : 'expanded';
+    const baselineName = reference === 'raw' ? '原始文档' : '当前配置';
+    const baseline = Number(data[reference][metric]);
+    $('ablation-chart-title').textContent = `消融结果：相对${baselineName}`;
+    // Both references come from this saved evaluation, never the edited controls.
+    const changes = ablations.map(item => Number(item.metrics[metric]) - baseline);
+    const range = Math.max(0.01, ...changes.map(Math.abs));
+    $('ablation-chart-summary').textContent = `${metricNames[metric]}，Top ${data.k}；相对${baselineName}，基准值 ${fmt(baseline)}。`;
+    const height = 43 + ablations.length * 61;
+    const svg = svgEl('svg', { viewBox: `0 0 1000 ${height}`, role: 'group', 'aria-label': `${metricNames[metric]}相对${baselineName}的变化，基准值为 ${fmt(baseline)}`, 'aria-describedby': 'ablation-chart-summary' });
+    const zeroX = 535; const maxWidth = 185;
+    svg.append(svgEl('text', { x: 4, y: 16, class: 'ablation-svg-axis' }, '字段组合 / 保留字段'), svgEl('text', { x: 350, y: 16, class: 'ablation-svg-axis' }, '低于基准'), svgEl('text', { x: zeroX, y: 16, 'text-anchor': 'middle', class: 'ablation-svg-axis' }, '0'), svgEl('text', { x: 720, y: 16, 'text-anchor': 'end', class: 'ablation-svg-axis' }, '高于基准'), svgEl('text', { x: 850, y: 16, 'text-anchor': 'end', class: 'ablation-svg-axis' }, '指标值'), svgEl('text', { x: 988, y: 16, 'text-anchor': 'end', class: 'ablation-svg-axis' }, '变化量'));
     [zeroX - maxWidth, zeroX - maxWidth / 2, zeroX + maxWidth / 2, zeroX + maxWidth].forEach(x => svg.append(svgEl('line', { x1: x, y1: 28, x2: x, y2: height - 8, class: 'ablation-svg-grid' })));
     svg.append(svgEl('line', { x1: zeroX, y1: 27, x2: zeroX, y2: height - 8, class: 'ablation-svg-zero' }));
     ablations.forEach((item, index) => {
-      const value = changes[index]; const y = 48 + index * 43; const end = zeroX + value / range * maxWidth; const cls = deltaClass(value);
-      const group = svgEl('g', { class: 'ablation-svg-row' });
-      const name = ablationLabel(item, data.fields); const cropped = name.length > 34 ? name.slice(0, 33) + '…' : name;
-      group.append(svgEl('text', { x: 4, y: y + 4, class: 'ablation-svg-label' }, cropped));
+      const score = Number(item.metrics[metric]); const value = changes[index]; const y = 49 + index * 61; const end = zeroX + value / range * maxWidth; const cls = deltaClass(value);
+      const name = ablationLabel(item, data.fields); const kept = (item.fields || []).map(fieldLabel).join('、') || '仅原始文档';
+      const allMetrics = metricKeys.map(key => `${metricNames[key]} ${fmt(item.metrics[key])}，相对${baselineName} ${deltaText(item.metrics[key] - data[reference][key])}`).join('；');
+      const description = `${name}。保留字段：${kept}。${allMetrics}。`;
+      const group = svgEl('g', { class: 'ablation-svg-row', tabindex: 0, role: 'img', 'aria-label': description, 'data-value': score, 'data-delta': value, 'data-baseline': baseline, 'data-metric': metric, 'data-reference': reference });
+      group.append(svgEl('text', { x: 4, y: y + 4, class: 'ablation-svg-label' }, name.length > 26 ? name.slice(0, 25) + '…' : name));
+      group.append(svgEl('text', { x: 4, y: y + 23, class: 'ablation-svg-fields' }, kept.length > 26 ? kept.slice(0, 25) + '…' : kept));
       group.append(svgEl('line', { x1: zeroX, y1: y, x2: end, y2: y, class: `ablation-svg-bar ${cls}` }));
       group.append(svgEl('circle', { cx: end, cy: y, r: 5.5, class: `ablation-svg-dot ${cls}` }));
-      group.append(svgEl('text', { x: 888, y: y + 4, 'text-anchor': 'end', class: `ablation-svg-value ${cls}` }, deltaText(value)));
-      group.append(svgEl('title', {}, `${name}：${metricNames[metric]} ${fmt(item.metrics[metric])}，相对当前配置 ${deltaText(value)}。保留字段：${(item.fields || []).map(fieldLabel).join('、') || '原始文档'}`));
-      svg.append(group);
+      group.append(svgEl('text', { x: 850, y: y + 4, 'text-anchor': 'end', class: 'ablation-svg-score' }, fmt(score)));
+      group.append(svgEl('text', { x: 988, y: y + 4, 'text-anchor': 'end', class: `ablation-svg-value ${cls}` }, deltaText(value)));
+      group.append(svgEl('title', {}, description)); svg.append(group);
     });
     $('ablation-chart').append(svg);
   }
   $('ablation-metric').addEventListener('change', () => { if (state.evaluation) renderAblationChart(state.evaluation); });
+  document.querySelectorAll('input[name="ablation-baseline"]').forEach(input => input.addEventListener('change', () => { if (state.evaluation) renderAblationChart(state.evaluation); }));
 
   function renderSearch(data) {
     renderRankFlow(data);
@@ -316,7 +356,7 @@
       if (error.name === 'AbortError' || seq !== state.sequences.search) return;
       status('search-status', `检索失败：${errorMessage(error)}`, 'error');
       if (state.search) renderSearch(state.search);
-      else['raw-results', 'expanded-results'].forEach(id => { $(id).replaceChildren(el('div', 'empty-state', '暂时无法检索，请重试')); $(id).removeAttribute('aria-busy'); });
+      else ['raw-results', 'expanded-results'].forEach(id => { $(id).replaceChildren(el('div', 'empty-state', '暂时无法检索，请重试')); $(id).removeAttribute('aria-busy'); });
     } finally { if (seq === state.sequences.search) busy('search-button', false, '检索', '正在检索…'); }
   }
   $('search-form').addEventListener('submit', runSearch);
@@ -346,16 +386,11 @@
         // Reopen exactly the configuration that produced this table row.
         $('top-k').value = String(data.k);
         document.querySelectorAll('#field-options input').forEach(input => { input.checked = data.fields.includes(input.value); });
-        updateFields(); $('example-select').value = query.id; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      }); last.append(button); row.append(last); $('per-query-body').append(row);
+        updateFields(); $('example-select').value = query.id; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }); last.append(button); row.append(last); $('per-query-body').append(row);
     });
     renderAblationChart(data);
     $('ablation-section').hidden = !Array.isArray(data.ablations) || !data.ablations.length;
-    $('ablation-body').replaceChildren();
-    (data.ablations || []).forEach(ablation => {
-      const row = el('tr'); const first = el('td', '', ablationLabel(ablation, data.fields)); first.append(el('small', '', (ablation.fields || []).map(fieldLabel).join('、') || '原始文档')); row.append(first);
-      metricKeys.forEach(key => { const cell = el('td', 'table-metric', fmt(ablation.metrics[key])); if (ablation.delta) cell.append(el('small', deltaClass(ablation.delta[key]), deltaText(ablation.delta[key]))); row.append(cell); }); $('ablation-body').append(row);
-    });
+
   }
   async function runEvaluation() {
     const seq = nextSequence('evaluation'); const payload = { k: kValue(), fields: fieldKeys(), ablation: $('enable-ablation').checked };
@@ -445,13 +480,15 @@
     delete $('dialog-content').dataset.toolId;
     const dataset = state.meta.dataset || {}; const section = el('section', 'dataset-detail'); const title = el('h2', 'type-title', '数据来源'); title.id = 'dialog-title'; section.append(title);
     const list = el('dl');
-    [['数据集', datasetLabel(dataset)], ['数据标识', dataset.id], ['来源', dataset.source], ['处理方式', dataset.provenance], ['数据规模', `${dataset.tool_count} 个工具，${dataset.query_count} 条已标注查询`]].forEach(([label, value]) => {
-      if (value === undefined || value === null) return;
-      list.append(el('dt', '', label)); const dd = el('dd');
-      if (typeof value === 'string' && /^https?:\/\/[^\s]+$/i.test(value)) { const link = el('a', '', value); link.href = value; link.target = '_blank'; link.rel = 'noopener noreferrer'; dd.append(link); }
-      else dd.textContent = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value);
-      list.append(dd);
-    });
+    const rows = [['数据集', datasetLabel(dataset)], ['数据标识', dataset.id], ['来源', dataset.source], ['处理方式', dataset.provenance], ['数据规模', `${dataset.tool_count} 个工具，${dataset.query_count} 条已标注查询`], ['数据语言', dataset.language ? ({ en: '英语（en）', zh: '中文（zh）' }[dataset.language] || dataset.language) : null], ['查询选取', dataset.query_selection], ['候选工具选取', dataset.candidate_selection], ['原始文档基线', dataset.pairing && dataset.pairing.raw_baseline], ['扩展字段异常处理', dataset.profile_error_policy], ['使用限制', dataset.limitations], ['许可说明', dataset.license], ['官方项目仓库', dataset.official_repository], ['任务标识', dataset.tasks], ['上游提交', dataset.upstream_commit], ['版本', dataset.version], ['数据指纹（SHA-256）', dataset.fingerprint]];
+    rows.forEach(([label, value]) => appendSourceEntry(list, label, value));
+    if (Array.isArray(dataset.sources) && dataset.sources.length) {
+      const sources = el('details', 'source-records'); sources.append(el('summary', 'type-control', `来源文件与校验信息（${dataset.sources.length} 项）`));
+      dataset.sources.forEach((source, index) => {
+        const record = el('section', 'source-record'); record.append(el('h3', 'type-item-title', `${index + 1}. ${{ queries: '查询与标注', original: '原始工具文档', expanded: '扩展工具文档' }[source.kind] || source.kind || '来源文件'}`));
+        const fields = el('dl'); [['数据集标识', source.dataset], ['固定版本', source.revision], ['文件路径', source.file], ['下载地址', source.url], ['文件大小', typeof source.bytes === 'number' ? `${source.bytes} 字节` : undefined], ['校验值（SHA-256）', source.sha256]].forEach(([label, value]) => appendSourceEntry(fields, label, value)); record.append(fields); sources.append(record);
+      }); list.append(el('dt', '', '来源记录')); const sourcesValue = el('dd'); sourcesValue.append(sources); list.append(sourcesValue);
+    }
     section.append(list, el('p', 'dataset-warning', '指标由当前本地数据计算；数据范围与相关性标注以本页记录为准。')); $('dialog-content').replaceChildren(section); showDialog();
   });
   $('methodology-toggle').addEventListener('click', () => { const expanded = $('methodology-toggle').getAttribute('aria-expanded') === 'true'; $('methodology-toggle').setAttribute('aria-expanded', String(!expanded)); $('methodology-content').hidden = expanded; document.querySelector('.disclosure-plus').textContent = expanded ? '+' : '−'; });
@@ -521,6 +558,8 @@
       $('metric-definitions').replaceChildren();
       const fallbackDefinitions = { recall: '衡量前 K 个结果对相关工具的覆盖程度。取值 0～1，1 表示该查询全部已标注相关工具均被检出；批量评估取查询等权平均。', ndcg: 'NDCG（归一化折损累积增益）衡量 Top-K 中相关工具的排序质量。相关程度越高的工具越靠前，得分越高；与理想排序比较后归一化为 0～1，1 表示达到理想排序。界面显示小数，数值不是概率或置信度。DCG / IDCG；线性增益为相关性等级，位置折扣为 log₂(rank + 1)。', completeness: '衡量单条查询是否完整覆盖相关工具。全部已标注相关工具均进入 Top-K 时为 1，否则为 0；批量评估取查询等权平均，表示完整覆盖查询的比例。' };
       metricKeys.forEach(key => { const block = el('div', 'metric-definition'); const definition = (meta.metrics || {})[key]; block.append(el('h3', '', `${key === 'ndcg' ? '排序质量' : metricNames[key]}（${metricTerms[key]}@k）`), el('p', '', typeof definition === 'string' ? definition : definition && definition.description ? definition.description : fallbackDefinitions[key])); $('metric-definitions').append(block); });
+      const retriever = meta.retriever || {};
+      $('bm25-parameter-values').textContent = `本次实现使用 k₁ = ${retriever.k1 ?? 1.5}、b = ${retriever.b ?? 0.75}。k₁ 控制词频贡献的饱和速度，值越大，饱和越慢；b 控制长度归一化程度，0 表示不按文档长度调整，1 表示完整应用该长度归一化项。这里的 k₁ 与返回结果数量 Top-K 是不同参数。`;
       state.initialized = true; status('global-status'); $('search-button').disabled = false; $('evaluate-button').disabled = false;
       updateQueryStatus(); if (state.queries.length) runSearch();
     } catch (error) {
