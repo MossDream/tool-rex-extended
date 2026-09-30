@@ -29,7 +29,7 @@
       if (!entries.some(item => item && (item.source_description_sha256 || item.source_text_sha256))) continue;
       hashes.push(window.crypto.subtle.digest('SHA-256', new window.TextEncoder().encode(text)).then(buffer => {
         state.sourceHashes.set(text, [...new Uint8Array(buffer)].map(byte => byte.toString(16).padStart(2, '0')).join(''));
-      }).catch(() => {}));
+      }).catch(() => { }));
     }
     await Promise.all(hashes);
   }
@@ -227,7 +227,7 @@
     const outY = height - 31;
     svg.append(svgEl('text', { x: 306, y: outY + 4, class: 'flow-outside-label', 'text-anchor': 'end' }, `前 ${data.k} 名之外`), svgEl('text', { x: 619, y: outY + 4, class: 'flow-outside-label' }, `前 ${data.k} 名之外`));
     const paths = svgEl('g', { class: 'flow-paths' }); const nodes = svgEl('g', { class: 'flow-nodes' });
-    
+
     union.forEach(id => {
       const left = byRaw.get(id); const right = byExpanded.get(id); const result = right || left;
       const y1 = left ? top + (left.rank - 1) * step : outY; const y2 = right ? top + (right.rank - 1) * step : outY;
@@ -316,7 +316,7 @@
       if (error.name === 'AbortError' || seq !== state.sequences.search) return;
       status('search-status', `检索失败：${errorMessage(error)}`, 'error');
       if (state.search) renderSearch(state.search);
-      else ['raw-results', 'expanded-results'].forEach(id => { $(id).replaceChildren(el('div', 'empty-state', '暂时无法检索，请重试')); $(id).removeAttribute('aria-busy'); });
+      else['raw-results', 'expanded-results'].forEach(id => { $(id).replaceChildren(el('div', 'empty-state', '暂时无法检索，请重试')); $(id).removeAttribute('aria-busy'); });
     } finally { if (seq === state.sequences.search) busy('search-button', false, '检索', '正在检索…'); }
   }
   $('search-form').addEventListener('submit', runSearch);
@@ -346,7 +346,8 @@
         // Reopen exactly the configuration that produced this table row.
         $('top-k').value = String(data.k);
         document.querySelectorAll('#field-options input').forEach(input => { input.checked = data.fields.includes(input.value); });
-        updateFields(); $('example-select').value = query.id; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }); last.append(button); row.append(last); $('per-query-body').append(row);
+        updateFields(); $('example-select').value = query.id; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      }); last.append(button); row.append(last); $('per-query-body').append(row);
     });
     renderAblationChart(data);
     $('ablation-section').hidden = !Array.isArray(data.ablations) || !data.ablations.length;

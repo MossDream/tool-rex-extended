@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,17 +10,23 @@
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/app.js" defer></script>
 </head>
+
 <body>
   <a class="skip-link" href="#main-content">跳至主要内容</a>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="brand" href="/" aria-label="Tool-REX 首页"><span class="brand-signal" aria-hidden="true"></span>Tool-REX</a>
+      <a class="brand" href="/" aria-label="Tool-REX 首页"><span class="brand-signal"
+          aria-hidden="true"></span>Tool-REX</a>
       <nav class="nav-tabs" role="tablist" aria-label="实验导航" aria-orientation="horizontal">
-        <button class="nav-tab active" id="tab-search" role="tab" aria-selected="true" aria-controls="panel-search" data-tab="search">工具检索</button>
-        <button class="nav-tab" id="tab-evaluate" role="tab" aria-selected="false" aria-controls="panel-evaluate" data-tab="evaluate" tabindex="-1">检索评估</button>
-        <button class="nav-tab" id="tab-profiles" role="tab" aria-selected="false" aria-controls="panel-profiles" data-tab="profiles" tabindex="-1">工具目录</button>
+        <button class="nav-tab active" id="tab-search" role="tab" aria-selected="true" aria-controls="panel-search"
+          data-tab="search">工具检索</button>
+        <button class="nav-tab" id="tab-evaluate" role="tab" aria-selected="false" aria-controls="panel-evaluate"
+          data-tab="evaluate" tabindex="-1">检索评估</button>
+        <button class="nav-tab" id="tab-profiles" role="tab" aria-selected="false" aria-controls="panel-profiles"
+          data-tab="profiles" tabindex="-1">工具目录</button>
       </nav>
-      <label class="translation-control" title="中文对照仅供阅读，检索与评估使用原始文本"><input id="show-translations" type="checkbox" checked> 中文对照</label>
+      <label class="translation-control" title="中文对照仅供阅读，检索与评估使用原始文本"><input id="show-translations" type="checkbox"
+          checked> 中文对照</label>
     </div>
   </header>
 
@@ -31,84 +38,234 @@
       </div>
       <svg class="hero-sketch" viewBox="0 0 320 320" aria-hidden="true" focusable="false">
         <g class="sketch-paper" transform="rotate(-9 150 170)">
-          <path d="M55 50 L212 45 L228 231 L62 241 Z"/>
-          <path d="M72 79 L182 76 M73 86 L152 83 M77 113 L195 109 M80 121 L169 117 M82 148 L137 145 M85 156 L142 153 M87 183 L181 179 M90 191 L161 188"/>
-          <path class="sketch-accent" d="M78 128 L122 125 M87 199 L136 196"/>
-          <path class="sketch-margin" d="M53 62 L47 247 L196 243"/>
+          <path d="M55 50 L212 45 L228 231 L62 241 Z" />
+          <path
+            d="M72 79 L182 76 M73 86 L152 83 M77 113 L195 109 M80 121 L169 117 M82 148 L137 145 M85 156 L142 153 M87 183 L181 179 M90 191 L161 188" />
+          <path class="sketch-accent" d="M78 128 L122 125 M87 199 L136 196" />
+          <path class="sketch-margin" d="M53 62 L47 247 L196 243" />
         </g>
         <g class="sketch-glass" transform="rotate(-14 216 191)">
-          <path d="M194 115 C158 116 137 143 139 173 C142 211 171 230 204 225 C239 220 257 194 252 162 C248 132 225 112 194 115 Z"/>
-          <path d="M196 124 C166 125 148 147 148 172 C150 203 175 219 202 216 C231 212 249 188 243 162 C239 138 220 123 196 124 Z"/>
-          <path class="sketch-handle" d="M226 217 L260 261 Q264 269 272 263 L281 256 Q286 251 279 245 L242 204"/>
-          <path class="sketch-accent" d="M173 169 L188 185 L217 151"/>
+          <path
+            d="M194 115 C158 116 137 143 139 173 C142 211 171 230 204 225 C239 220 257 194 252 162 C248 132 225 112 194 115 Z" />
+          <path
+            d="M196 124 C166 125 148 147 148 172 C150 203 175 219 202 216 C231 212 249 188 243 162 C239 138 220 123 196 124 Z" />
+          <path class="sketch-handle" d="M226 217 L260 261 Q264 269 272 263 L281 256 Q286 251 279 245 L242 204" />
+          <path class="sketch-accent" d="M173 169 L188 185 L217 151" />
         </g>
-        <path class="sketch-spark" d="M254 77 L268 60 M271 96 L291 91 M238 62 L240 44 M101 264 Q150 284 190 267"/>
+        <path class="sketch-spark" d="M254 77 L268 60 M271 96 L291 91 M238 62 L240 44 M101 264 Q150 284 190 267" />
       </svg>
     </section>
 
     <div id="workspace" class="workspace">
-      <div class="workspace-heading"><span class="section-number" aria-hidden="true">01</span><h2 class="type-title" id="current-section">工具检索</h2></div>
+      <div class="workspace-heading"><span class="section-number" aria-hidden="true">01</span>
+        <h2 class="type-title" id="current-section">工具检索</h2>
+      </div>
       <section class="dataset-strip" aria-label="当前数据">
-        <div class="dataset-name"><span class="mini-label type-heading">当前数据</span><strong id="dataset-label">正在加载…</strong></div>
-        <p class="dataset-counts"><span><strong id="tool-count">—</strong> 个工具</span><span><strong id="query-count">—</strong> 条查询</span></p>
+        <div class="dataset-name"><span class="mini-label type-heading">当前数据</span><strong
+            id="dataset-label">正在加载…</strong></div>
+        <p class="dataset-counts"><span><strong id="tool-count">—</strong> 个工具</span><span><strong
+              id="query-count">—</strong> 条查询</span></p>
         <button class="text-button" id="dataset-info" type="button">数据来源 <span aria-hidden="true">↗</span></button>
       </section>
-      <p class="dataset-note">BM25 词项检索基线，不代表论文完整复现。</p>
+      <p class="dataset-note">采用 BM25 词项检索。</p>
       <div id="global-status" class="global-status" role="status" aria-live="polite"></div>
 
       <section id="configuration" class="configuration" aria-labelledby="configuration-title">
-        <div class="config-heading"><h3 id="configuration-title" class="type-heading">扩展字段 <small id="field-count" class="sr-only"></small></h3><label class="k-control" for="top-k">返回数量 <select id="top-k"><option value="1">Top 1</option><option value="3">Top 3</option><option value="5" selected>Top 5</option><option value="10">Top 10</option><option value="20">Top 20</option></select></label></div>
-        <div class="field-row"><div id="field-options" class="field-options" aria-label="选择扩展字段"></div><div class="field-actions"><button id="select-all-fields" class="text-button" type="button">全选</button><button id="clear-fields" class="text-button" type="button">取消全选</button></div></div>
+        <div class="config-heading">
+          <h3 id="configuration-title" class="type-heading">扩展字段 <small id="field-count" class="sr-only"></small></h3>
+          <label class="k-control" for="top-k">返回数量 <select id="top-k">
+              <option value="1">Top 1</option>
+              <option value="3">Top 3</option>
+              <option value="5" selected>Top 5</option>
+              <option value="10">Top 10</option>
+              <option value="20">Top 20</option>
+            </select></label>
+        </div>
+        <div class="field-row">
+          <div id="field-options" class="field-options" aria-label="选择扩展字段"></div>
+          <div class="field-actions"><button id="select-all-fields" class="text-button" type="button">全选</button><button
+              id="clear-fields" class="text-button" type="button">取消全选</button></div>
+        </div>
       </section>
 
       <section id="panel-search" class="tab-panel" role="tabpanel" aria-labelledby="tab-search">
         <form id="search-form" class="query-form">
-          <div class="query-heading"><label for="query-input" class="type-heading">示例查询</label><label class="example-label" for="example-select"><span class="sr-only">选择示例查询</span><select id="example-select" disabled></select></label></div>
+          <div class="query-heading"><label for="query-input" class="type-heading">示例查询</label><label
+              class="example-label" for="example-select"><span class="sr-only">选择示例查询</span><select id="example-select"
+                disabled></select></label></div>
           <textarea id="query-input" rows="2" readonly aria-readonly="true" aria-label="所选示例查询原文"></textarea>
           <p id="query-translation" class="query-translation translation-text" hidden></p>
           <div id="query-presets" class="query-presets" aria-label="切换查询示例"></div>
-          <div class="query-bottom"><span id="query-judgment" class="query-judgment">正在加载示例查询…</span><button id="search-button" class="primary-button" type="submit">检索 <span aria-hidden="true">↗</span></button></div>
+          <div class="query-bottom"><span id="query-judgment" class="query-judgment">正在加载示例查询…</span><button
+              id="search-button" class="primary-button" type="submit">检索 <span aria-hidden="true">↗</span></button>
+          </div>
         </form>
-        <div class="section-title-row"><div><h2 class="type-title">检索结果</h2></div><button id="export-search" class="secondary-button" disabled type="button">导出结果 <span aria-hidden="true">↓</span></button></div>
+        <div class="section-title-row">
+          <div>
+            <h2 class="type-title">检索结果</h2>
+          </div><button id="export-search" class="secondary-button" disabled type="button">导出结果 <span
+              aria-hidden="true">↓</span></button>
+        </div>
         <div id="search-status" class="inline-status" role="status" aria-live="polite"></div>
         <div id="search-summary" class="search-summary" hidden></div>
         <details id="rank-flow-section" class="rank-flow-section analysis-details" hidden>
           <summary id="rank-flow-title" class="type-subheading">排名变化</summary>
-          <div class="visualization-heading"><p>点击工具名称查看文档</p><div class="flow-legend"><span><i class="legend-dot relevant"></i> 标注相关</span><span><i class="legend-dot"></i> 未标注相关</span></div></div>
-          <div id="rank-flow-stats" class="rank-flow-stats"></div><div id="rank-flow" class="rank-flow"></div>
+          <div class="visualization-heading">
+            <p>点击工具名称查看文档</p>
+            <div class="flow-legend"><span><i class="legend-dot relevant"></i> 标注相关</span><span><i
+                  class="legend-dot"></i> 未标注相关</span></div>
+          </div>
+          <div id="rank-flow-stats" class="rank-flow-stats"></div>
+          <div id="rank-flow" class="rank-flow"></div>
           <p class="visualization-footnote">虚线表示工具仅出现在一侧的 Top-K 中，未显示另一侧的具体名次。</p>
         </details>
         <div class="results-grid">
-          <section class="result-column"><header class="result-column-header"><span class="column-index">01</span><div><h3 class="type-heading">原始文档</h3></div></header><div id="raw-results" class="result-list"><div class="empty-state"><h3>暂无检索结果</h3></div></div></section>
-          <section class="result-column expanded-column"><header class="result-column-header"><span class="column-index">02</span><div><h3 class="type-heading">扩展文档</h3></div></header><div id="expanded-results" class="result-list"><div class="empty-state"><h3>暂无检索结果</h3></div></div></section>
+          <section class="result-column">
+            <header class="result-column-header"><span class="column-index">01</span>
+              <div>
+                <h3 class="type-heading">原始文档</h3>
+              </div>
+            </header>
+            <div id="raw-results" class="result-list">
+              <div class="empty-state">
+                <h3>暂无检索结果</h3>
+              </div>
+            </div>
+          </section>
+          <section class="result-column expanded-column">
+            <header class="result-column-header"><span class="column-index">02</span>
+              <div>
+                <h3 class="type-heading">扩展文档</h3>
+              </div>
+            </header>
+            <div id="expanded-results" class="result-list">
+              <div class="empty-state">
+                <h3>暂无检索结果</h3>
+              </div>
+            </div>
+          </section>
         </div>
       </section>
 
       <section id="panel-evaluate" class="tab-panel" role="tabpanel" aria-labelledby="tab-evaluate" hidden>
-        <div class="evaluation-intro"><div><h2 class="type-title">批量评估</h2></div><div class="evaluation-actions"><label class="checkbox-line"><input id="enable-ablation" type="checkbox" checked> 字段消融</label><button id="evaluate-button" class="primary-button" type="button">运行评估 <span aria-hidden="true">↗</span></button></div></div>
+        <div class="evaluation-intro">
+          <div>
+            <h2 class="type-title">批量评估</h2>
+          </div>
+          <div class="evaluation-actions"><label class="checkbox-line"><input id="enable-ablation" type="checkbox"
+                checked> 字段消融</label><button id="evaluate-button" class="primary-button" type="button">运行评估 <span
+                aria-hidden="true">↗</span></button></div>
+        </div>
         <div id="evaluate-status" class="inline-status" role="status" aria-live="polite"></div>
         <div id="evaluation-content" hidden>
-          <div class="section-title-row"><div><h2 class="type-title">评估结果</h2></div><div class="export-group"><button id="export-evaluation-json" class="secondary-button" type="button">导出 JSON</button><button id="export-evaluation-csv" class="secondary-button" type="button">导出 CSV</button></div></div>
-          <p id="evaluation-summary" class="evaluation-summary"></p><div id="evaluation-metrics" class="metric-grid"></div>
-          <details id="per-query-section" class="table-section analysis-details"><summary class="type-subheading">逐查询结果</summary><p class="table-note">原始文档 → 扩展文档</p><div class="table-scroll"><table><caption class="sr-only">各查询原始文档与扩展文档的评估结果</caption><thead><tr><th scope="col">查询</th><th scope="col" title="Recall@k">召回率</th><th scope="col" title="NDCG@k：相关程度越高的工具越靠前，得分越高；取值 0～1，1 表示达到理想排序">排序质量（NDCG）</th><th scope="col" title="Completeness@k">完整覆盖率</th><th scope="col">查看</th></tr></thead><tbody id="per-query-body"></tbody></table></div></details>
-          <details id="ablation-section" class="table-section analysis-details" hidden><summary class="type-subheading">字段消融</summary>
-          <section id="ablation-chart-section" class="ablation-chart-section" aria-labelledby="ablation-chart-title" hidden><div class="visualization-heading"><div><h3 id="ablation-chart-title" class="type-subheading">相对当前配置的变化</h3></div><label for="ablation-metric"><span class="sr-only">选择评估指标</span><select id="ablation-metric"><option value="recall">召回率</option><option value="ndcg" selected>排序质量（NDCG）</option><option value="completeness">完整覆盖率</option></select></label></div><div id="ablation-chart" class="ablation-chart"></div><p class="visualization-footnote">图中以当前配置为基准，下表以原始文档为基准。</p></section>
-          <div class="table-section-heading"><h3 class="type-subheading">消融结果</h3><span>相对原始文档的变化</span></div><div class="table-scroll"><table><caption class="sr-only">不同字段组合的平均评估结果</caption><thead><tr><th scope="col">保留字段</th><th scope="col" title="Recall@k">召回率</th><th scope="col" title="NDCG@k：相关程度越高的工具越靠前，得分越高；取值 0～1，1 表示达到理想排序">排序质量（NDCG）</th><th scope="col" title="Completeness@k">完整覆盖率</th></tr></thead><tbody id="ablation-body"></tbody></table></div></details>
+          <div class="section-title-row">
+            <div>
+              <h2 class="type-title">评估结果</h2>
+            </div>
+            <div class="export-group"><button id="export-evaluation-json" class="secondary-button" type="button">导出
+                JSON</button><button id="export-evaluation-csv" class="secondary-button" type="button">导出 CSV</button>
+            </div>
+          </div>
+          <p id="evaluation-summary" class="evaluation-summary"></p>
+          <div id="evaluation-metrics" class="metric-grid"></div>
+          <details id="per-query-section" class="table-section analysis-details">
+            <summary class="type-subheading">逐查询结果</summary>
+            <p class="table-note">原始文档 → 扩展文档</p>
+            <div class="table-scroll">
+              <table>
+                <caption class="sr-only">各查询原始文档与扩展文档的评估结果</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">查询</th>
+                    <th scope="col" title="Recall@k">召回率</th>
+                    <th scope="col" title="NDCG@k：相关程度越高的工具越靠前，得分越高；取值 0～1，1 表示达到理想排序">排序质量（NDCG）</th>
+                    <th scope="col" title="Completeness@k">完整覆盖率</th>
+                    <th scope="col">查看</th>
+                  </tr>
+                </thead>
+                <tbody id="per-query-body"></tbody>
+              </table>
+            </div>
+          </details>
+          <details id="ablation-section" class="table-section analysis-details" hidden>
+            <summary class="type-subheading">字段消融</summary>
+            <section id="ablation-chart-section" class="ablation-chart-section" aria-labelledby="ablation-chart-title"
+              hidden>
+              <div class="visualization-heading">
+                <div>
+                  <h3 id="ablation-chart-title" class="type-subheading">相对当前配置的变化</h3>
+                </div><label for="ablation-metric"><span class="sr-only">选择评估指标</span><select id="ablation-metric">
+                    <option value="recall">召回率</option>
+                    <option value="ndcg" selected>排序质量（NDCG）</option>
+                    <option value="completeness">完整覆盖率</option>
+                  </select></label>
+              </div>
+              <div id="ablation-chart" class="ablation-chart"></div>
+              <p class="visualization-footnote">图中以当前配置为基准，下表以原始文档为基准。</p>
+            </section>
+            <div class="table-section-heading">
+              <h3 class="type-subheading">消融结果</h3><span>相对原始文档的变化</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <caption class="sr-only">不同字段组合的平均评估结果</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">保留字段</th>
+                    <th scope="col" title="Recall@k">召回率</th>
+                    <th scope="col" title="NDCG@k：相关程度越高的工具越靠前，得分越高；取值 0～1，1 表示达到理想排序">排序质量（NDCG）</th>
+                    <th scope="col" title="Completeness@k">完整覆盖率</th>
+                  </tr>
+                </thead>
+                <tbody id="ablation-body"></tbody>
+              </table>
+            </div>
+          </details>
         </div>
-        <div id="evaluation-empty" class="empty-state evaluation-empty"><h3>暂无评估结果</h3><p>运行评估后显示指标与逐查询结果</p></div>
+        <div id="evaluation-empty" class="empty-state evaluation-empty">
+          <h3>暂无评估结果</h3>
+          <p>运行评估后显示指标与逐查询结果</p>
+        </div>
       </section>
 
       <section id="panel-profiles" class="tab-panel" role="tabpanel" aria-labelledby="tab-profiles" hidden>
-        <div class="section-title-row profile-title"><div><h2 class="type-title">工具文档</h2></div><label class="profile-search-label" for="profile-search"><span class="sr-only">搜索工具目录</span><input id="profile-search" type="search" placeholder="搜索工具名称或说明"></label></div>
-        <p class="profile-intro">扩展文档用于检索，不代表工具能力验证。</p>
+        <div class="section-title-row profile-title">
+          <div>
+            <h2 class="type-title">工具文档</h2>
+          </div><label class="profile-search-label" for="profile-search"><span class="sr-only">搜索工具目录</span><input
+              id="profile-search" type="search" placeholder="搜索工具名称或说明"></label>
+        </div>
         <div id="profiles-status" class="inline-status" role="status" aria-live="polite"></div>
-        <div class="profiles-layout"><div class="profile-browser"><div class="profile-browser-heading type-subheading">工具目录 <span id="profile-result-count">—</span></div><div id="profile-list" class="profile-list"></div></div><div id="profile-detail" class="profile-detail"><div class="empty-state"><h3>请选择工具</h3></div></div></div>
+        <div class="profiles-layout">
+          <div class="profile-browser">
+            <div class="profile-browser-heading type-subheading">工具目录 <span id="profile-result-count">—</span></div>
+            <div id="profile-list" class="profile-list"></div>
+          </div>
+          <div id="profile-detail" class="profile-detail">
+            <div class="empty-state">
+              <h3>请选择工具</h3>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section class="methodology" aria-labelledby="methodology-title"><button id="methodology-toggle" class="methodology-toggle" type="button" aria-expanded="false" aria-controls="methodology-content"><strong id="methodology-title" class="type-subheading">方法与指标说明</strong><span class="disclosure-plus" aria-hidden="true">+</span></button><div id="methodology-content" class="methodology-content" hidden><div id="metric-definitions" class="metric-definitions"></div><p>扩展文档由原始文档与所选字段组成；未选择字段时，两侧结果相同。BM25 不执行工具，也不验证工具能力。扩展内容可能引入噪声，不能保证指标提升。</p><p>只有查询与已标注示例完全一致时才计算指标；未标注查询的指标记为不可用，不计为零。批量评估对各查询取等权宏平均。两侧 BM25 分数仅用于各自排序，不可直接比较。</p><p>中文对照仅用于辅助阅读，部分工具说明采用中文摘要；检索、标注与指标始终基于原始文本。无匹配译文时仅显示原文。</p></div></section>
+      <section class="methodology" aria-labelledby="methodology-title"><button id="methodology-toggle"
+          class="methodology-toggle" type="button" aria-expanded="false" aria-controls="methodology-content"><strong
+            id="methodology-title" class="type-subheading">方法与指标说明</strong><span class="disclosure-plus"
+            aria-hidden="true">+</span></button>
+        <div id="methodology-content" class="methodology-content" hidden>
+          <div id="metric-definitions" class="metric-definitions"></div>
+          <p>扩展文档由原始文档与所选字段组成；未选择字段时，两侧结果相同。</p>
+        </div>
+      </section>
     </div>
     <footer class="page-footer"><span>Tool-REX</span><a href="#main-content">回到顶部 ↑</a></footer>
   </main>
-  <dialog id="detail-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><span>详细信息</span><button id="close-dialog" class="icon-button" type="button" aria-label="关闭详情">×</button></div><div id="dialog-content"></div></dialog>
+  <dialog id="detail-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header"><span>详细信息</span><button id="close-dialog" class="icon-button" type="button"
+        aria-label="关闭详情">×</button></div>
+    <div id="dialog-content"></div>
+  </dialog>
 </body>
+
 </html>
