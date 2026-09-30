@@ -16,6 +16,11 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent
+# Keep the documented direct invocation (python data/import_official.py) working.
+if str(ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(ROOT.parent))
+from toolrex.terminal import print_rows, print_summary
+
 UPSTREAM_COMMIT = "7ac8eac8215efc4d743e0b0247a3b94577d02d28"
 SOURCES = {
     "expanded": ("Lux1997/Tool-REX-Tools", "89a6d1eb463976a12febbbda0c4df6377d1bc067"),
@@ -49,7 +54,7 @@ def fetch_parquet(kind, relative, cache, ledger):
     destination = cache / kind / revision / relative
     destination.parent.mkdir(parents=True, exist_ok=True)
     if not destination.exists():
-        print(f"Downloading {repo}/{relative}", flush=True)
+        print_rows([("下载文件", f"{repo}/{relative}")])
         request = urllib.request.Request(url, headers={"User-Agent": "Tool-REX-Extended-classroom/1.0"})
         with urllib.request.urlopen(request, timeout=90) as response:
             payload = response.read(64 * 1024 * 1024 + 1)
@@ -166,25 +171,37 @@ def build(output, cache, query_limit, selected_tasks, full_corpus=False):
     write_json(output / "queries.json", queries)
     write_json(output / "manifest.json", manifest)
     write_json(output / "source_records.json", raw_records)
-    print(f"Imported {len(tools)} paired tools and {len(queries)} official queries to {output}")
-    print(f"All positive qrels retained. Non-profile source differences: {len(mismatches)}. Malformed profiles left empty: {len(profile_errors)}")
+    print_summary("Tool-REX 官方数据导入完成", [
+        ("工具数量", len(tools)),
+        ("查询数量", len(queries)),
+        ("候选范围", candidate_label),
+        ("输出目录", output),
+        ("正相关标注", "全部保留"),
+        ("源文档差异", f"{len(mismatches)} 个工具（不含扩展字段）"),
+        ("扩展字段解析异常", f"{len(profile_errors)} 个工具（保留原始文档，扩展字段留空）"),
+    ])
     return manifest
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "official")
-    parser.add_argument("--cache", type=Path, default=ROOT / ".source_cache")
-    parser.add_argument("--queries-per-task", type=int, default=12, help="0 imports all selected-task queries")
-    parser.add_argument("--tasks", nargs="+", choices=TASKS, default=list(TASKS))
-    parser.add_argument("--full-corpus", action="store_true", help="Keep all paired tools; query task selection stays unchanged")
+    parser = argparse.ArgumentParser(
+        description="导入固定版本的官方 Tool-REX / ToolRet 数据，需要可选依赖 pyarrow。仅下载数据，不执行工具或下载模型。",
+        add_help=False,
+    )
+    options = parser.add_argument_group("选项")
+    options.add_argument("-h", "--help", action="help", help="显示帮助信息并退出")
+    options.add_argument("--output", type=Path, default=ROOT / "official", help="导入结果目录，默认为 data/official")
+    options.add_argument("--cache", type=Path, default=ROOT / ".source_cache", help="源数据缓存目录，默认为 data/.source_cache")
+    options.add_argument("--queries-per-task", type=int, default=12, help="每个任务导入的查询数，默认为 12；0 表示全部查询")
+    options.add_argument("--tasks", nargs="+", choices=TASKS, default=list(TASKS), help="选择查询任务，默认使用所列全部任务")
+    options.add_argument("--full-corpus", action="store_true", help="保留全量配对工具，查询任务范围保持不变")
     args = parser.parse_args()
     if args.queries_per_task < 0:
-        parser.error("--queries-per-task must be non-negative")
+        parser.error("--queries-per-task 不能小于 0")
     try:
         build(args.output, args.cache, args.queries_per_task, args.tasks, args.full_corpus)
     except (OSError, ValueError, RuntimeError) as exc:
-        print(f"Official import failed: {exc}", file=sys.stderr)
+        print(f"官方数据导入失败：{exc}", file=sys.stderr)
         return 1
     return 0
 
