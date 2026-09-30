@@ -77,12 +77,12 @@ class TerminalFormattingTests(unittest.TestCase):
                          "  recall  0.500000  +0.125000\n")
 
     def test_dataset_label_is_unstacked_without_mutating_metadata(self):
-        summary = {"label": "官方 Tool-REX · 3 任务查询子集 · 全量候选库", "tool_count": 44453,
+        summary = {"label": "官方 Tool-REX · 3 任务查询子集 · 固定 262 工具候选库", "tool_count": 262,
                    "query_count": 36, "fingerprint": "retained-in-data"}
         original = summary.copy()
         self.assertEqual(dataset_rows(summary), [
             ("数据集", "官方 Tool-REX"), ("数据范围", "3 任务查询子集"),
-            ("数据范围", "全量候选库"), ("工具数量", 44453), ("查询数量", 36),
+            ("数据范围", "固定 262 工具候选库"), ("工具数量", 262), ("查询数量", 36),
         ])
         self.assertEqual(summary, original)
 
@@ -181,9 +181,12 @@ class CommandOutputTests(unittest.TestCase):
             output_path = Path(temporary) / "output"
             stream = TerminalStream(tty=True)
             with patch.dict(os.environ, {"TERM": "xterm-256color"}, clear=True), \
+                    patch.object(import_official, "TASKS", {"appbench": ("customized", "appbench_tool_")}), \
+                    patch.object(import_official, "EXPECTED_TOOL_COUNT", 1), \
+                    patch.object(import_official, "EXPECTED_QUERY_COUNT", 1), \
                     patch.object(import_official, "fetch_parquet", side_effect=source_records), \
                     contextlib.redirect_stdout(stream):
-                manifest = import_official.build(output_path, Path(temporary) / "cache", 1, ["appbench"])
+                manifest = import_official.build(output_path, Path(temporary) / "cache")
             output = stream.getvalue()
             self.assertTrue(output.startswith(f"{TITLE_ACCENT}Tool-REX 官方数据导入完成{RESET}\n"))
             self.assertIn("  工具数量          1\n", output)
@@ -201,14 +204,27 @@ class CommandOutputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             result = subprocess.run([sys.executable, str(ROOT / "data/import_official.py"), "--help"],
                                     cwd=temporary, capture_output=True, text=True, check=True, timeout=20)
-        self.assertIn("--queries-per-task", result.stdout)
-        self.assertIn("--full-corpus", result.stdout)
+        self.assertIn("--output", result.stdout)
+        self.assertIn("--cache", result.stdout)
+        self.assertIn("262", result.stdout)
+        for flag in ("--full-corpus", "--tasks", "--queries-per-task"):
+            self.assertNotIn(flag, result.stdout)
+
+    def test_importer_rejects_removed_scope_flags_before_io(self):
+        for flag, value in (("--full-corpus", None), ("--tasks", "appbench"), ("--queries-per-task", "0")):
+            with self.subTest(flag=flag), tempfile.TemporaryDirectory() as temporary:
+                command = [sys.executable, str(ROOT / "data/import_official.py"), "--output", str(Path(temporary) / "output"), flag]
+                if value is not None:
+                    command.append(value)
+                result = subprocess.run(command, cwd=temporary, capture_output=True, text=True, timeout=20)
+                self.assertEqual(result.returncode, 2)
+                self.assertFalse((Path(temporary) / "output").exists())
 
     def test_cli_descriptions_and_help_are_chinese(self):
         cases = (
             ("app.py", "启动 Tool-REX 中文离线工具检索实验平台。", "监听端口，默认为 8765"),
             ("evaluate.py", "基于本地数据批量评估检索结果", "跳过逐字段移除评估"),
-            ("data/import_official.py", "导入固定版本的官方 Tool-REX / ToolRet 数据", "保留全量配对工具"),
+            ("data/import_official.py", "导入固定版本的官方 Tool-REX / ToolRet 数据", "262 个工具、36 条查询"),
         )
         for script, description, option in cases:
             with self.subTest(script=script):

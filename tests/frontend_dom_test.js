@@ -123,12 +123,37 @@ function exportSvg(window, selector, filename) {
   assert($('example-select').selectedOptions[0].textContent.includes(translatedQuery));
   const toolTranslationsExpected = meta.dataset.kind === 'educational' || fs.existsSync(path.join(root, 'static/translations-official.json'));
   if (toolTranslationsExpected) assert(document.querySelector('#raw-results .result-name-translation'), 'tool name has a Chinese second line');
+  assert(document.querySelector('#rank-flow .flow-tool-translation'), 'rank graph includes Chinese name lines');
+  const bilingualGraphHeight = Number(document.querySelector('#rank-flow svg').getAttribute('viewBox').split(' ')[3]);
+  for (const group of document.querySelectorAll('#rank-flow .flow-tool')) {
+    assert(/[\u3400-\u9fff]/.test(group.getAttribute('aria-label')), 'rank graph action is bilingual');
+    const chinese = group.querySelector('.flow-tool-translation'); if (!chinese) continue;
+    assert.equal(chinese.lang || chinese.getAttribute('lang'), 'zh-CN');
+    assert.equal(Number(chinese.getAttribute('y')) - Number(group.querySelector('.flow-tool-label').getAttribute('y')), 16, 'Chinese line is below source name');
+  }
   $('show-translations').checked = false; fire('show-translations', 'change');
   assert($('query-translation').hidden); assert.equal($('query-input').value, originalQuery);
   assert.equal(document.querySelectorAll('#raw-results .translation-text').length, 0);
+  assert.equal(document.querySelectorAll('#rank-flow .flow-tool-translation').length, 0);
+  assert(Number(document.querySelector('#rank-flow svg').getAttribute('viewBox').split(' ')[3]) < bilingualGraphHeight, 'single-language graph returns to compact rows');
   assert.equal($('example-select').selectedOptions[0].textContent, originalQuery);
   $('show-translations').checked = true; fire('show-translations', 'change');
   assert.equal($('query-input').value, originalQuery); assert.equal($('query-translation').textContent, translatedQuery);
+  assert(document.querySelector('#rank-flow .flow-tool-translation'), 'toggle restores graph translations');
+  // Even a matching ID must not attach a translated graph label to changed source text.
+  const graphFetch = window.fetch; let changedGraphId;
+  window.fetch = async (url, options) => {
+    const response = await graphFetch(url, options);
+    if (/^\/api\/search(?:\?|$)/.test(url)) {
+      const data = await response.json(); changedGraphId = data.raw.results[0].id;
+      for (const variant of [data.raw, data.expanded]) for (const tool of variant.results) if (tool.id === changedGraphId) tool.description += ' changed source';
+      return { ok: response.ok, status: response.status, headers: response.headers, json: async () => data };
+    }
+    return response;
+  };
+  await search();
+  assert.equal(document.querySelector(`#rank-flow [data-tool-id="${changedGraphId}"] .flow-tool-translation`), null, 'graph rejects mismatched source translation');
+  window.fetch = graphFetch; await search();
   fire('export-search'); let bilingualExport = JSON.parse(await downloads.at(-1).blob.text());
   assert.equal(bilingualExport.result.query, originalQuery, 'Chinese reading lines never replace the original query');
   assert.equal(bilingualExport.dataset.fingerprint, meta.dataset.fingerprint, 'display translations never change the dataset identity');
@@ -166,13 +191,32 @@ function exportSvg(window, selector, filename) {
   fire('tab-evaluate'); fire('evaluate-button');
   await until(() => !$('evaluate-button').disabled && !$('evaluation-content').hidden, 'batch evaluation');
   assert.equal(document.querySelectorAll('#per-query-body tr').length, queries.queries.length);
+  assert.equal(document.querySelectorAll('#per-query-body .evaluation-query-translation').length, queries.queries.length, 'every evaluation query has its guarded Chinese counterpart');
+  const evaluatedChinese = document.querySelector('#per-query-body .evaluation-query-translation').textContent;
+  assert(document.querySelector('#per-query-body .table-view').getAttribute('aria-label').includes(evaluatedChinese));
+  $('show-translations').checked = false; fire('show-translations', 'change');
+  assert.equal(document.querySelectorAll('#per-query-body .evaluation-query-translation').length, 0);
+  $('show-translations').checked = true; fire('show-translations', 'change');
+  assert.equal(document.querySelectorAll('#per-query-body .evaluation-query-translation').length, queries.queries.length);
+  const queryGuardFetch = window.fetch; let changedEvaluatedId;
+  window.fetch = async (url, options) => {
+    const response = await queryGuardFetch(url, options);
+    if (/^\/api\/evaluate(?:\?|$)/.test(url)) {
+      const data = await response.json(); changedEvaluatedId = data.per_query[0].id; data.per_query[0].text += ' changed source';
+      return { ok: response.ok, status: response.status, headers: response.headers, json: async () => data };
+    }
+    return response;
+  };
+  fire('evaluate-button'); await until(() => !$('evaluate-button').disabled, 'changed evaluation query');
+  assert.equal(document.querySelector(`[data-query-id="${changedEvaluatedId}"] .evaluation-query-translation`), null, 'evaluation rejects mismatched query source');
+  window.fetch = queryGuardFetch; fire('evaluate-button'); await until(() => !$('evaluate-button').disabled, 'evaluation source restored');
   assert(document.querySelectorAll('#ablation-chart .ablation-svg-row').length > 0);
   if (chartDir) exportSvg(window, '#ablation-chart svg', path.join(chartDir, 'toolrex-ablation.svg'));
   const ndcgLabel = document.querySelector('#ablation-chart svg').getAttribute('aria-label');
   $('ablation-metric').value = 'recall'; fire('ablation-metric', 'change');
   assert.notEqual(document.querySelector('#ablation-chart svg').getAttribute('aria-label'), ndcgLabel);
   fire('export-evaluation-json'); fire('export-evaluation-csv');
-  const csv = await downloads.at(-1).blob.text(); assert(csv.includes('record_type')); assert(csv.includes('ablation'));
+  const csv = await downloads.at(-1).blob.text(); assert(csv.includes('record_type')); assert(csv.includes('ablation')); assert(csv.includes('dataset_id')); assert(csv.includes('dataset_fingerprint')); assert(csv.includes(meta.dataset.id)); assert(csv.includes(meta.dataset.fingerprint));
   const evaluation = JSON.parse(await downloads.at(-2).blob.text()); assert.equal(evaluation.query_count, queries.queries.length);
   function assertAblation(reference, metric, snapshot) {
     const isRaw = reference === 'raw'; const baselineName = isRaw ? '原始文档' : '当前配置';
@@ -227,17 +271,50 @@ function exportSvg(window, selector, filename) {
     }
   }
   assertProfileFields('profile-detail', fieldTool);
+  const expectedCategory = { code: '代码工具', web: '网络工具', customized: '定制工具' }[fieldTool.category] || fieldTool.category;
+  assert.equal(document.querySelector('#profile-detail .category-tag').textContent, expectedCategory);
+  assert.equal(document.querySelector('#profile-detail .category-tag').title, fieldTool.category);
   $('show-translations').checked = false; fire('show-translations', 'change');
   assert.equal(document.querySelectorAll('#profile-detail .profile-field-translation').length, 0);
+  assert.equal(document.querySelector('#profile-detail .category-tag').textContent, fieldTool.category, 'toggle restores source category');
   $('show-translations').checked = true; fire('show-translations', 'change');
   await until(() => document.querySelectorAll('#profile-detail .profile-field-translation').length === 4, 'catalog toggle restores fields'); assertProfileFields('profile-detail', fieldTool);
   fire('clear-fields'); assertProfileFields('profile-detail', fieldTool); fire('select-all-fields'); assertProfileFields('profile-detail', fieldTool);
+  async function filterCatalog(text) {
+    $('profile-search').value = text; fire('profile-search', 'input');
+    await new Promise(resolve => setTimeout(resolve, 240));
+    await until(() => !$('profiles-status').classList.contains('busy') && !$('profile-detail').hasAttribute('aria-busy'), 'Chinese catalog filter');
+    assert(!$('profiles-status').classList.contains('error'), $('profiles-status').textContent);
+  }
+  await filterCatalog(fieldEntry.name);
+  assert(document.querySelector(`.profile-item[data-tool-id="${fieldTool.id}"]`), 'catalog accepts validated Chinese tool names');
+  $('show-translations').checked = false; fire('show-translations', 'change');
+  await until(() => !$('profiles-status').classList.contains('busy'), 'catalog display toggle');
+  assert(document.querySelector(`.profile-item[data-tool-id="${fieldTool.id}"]`), 'display toggle preserves Chinese catalog filtering');
+  $('show-translations').checked = true; fire('show-translations', 'change');
+  await until(() => !$('profiles-status').classList.contains('busy'), 'catalog Chinese restored');
+  await filterCatalog(fieldEntry.description);
+  assert(document.querySelector(`.profile-item[data-tool-id="${fieldTool.id}"]`), 'catalog accepts validated Chinese descriptions');
+  const catalogGuardFetch = window.fetch;
+  window.fetch = async (url, options) => {
+    const response = await catalogGuardFetch(url, options);
+    if (/^\/api\/tools(?:\?|$)/.test(url)) {
+      const data = await response.json(); data.tools.find(tool => tool.id === fieldTool.id).description += ' changed source';
+      return { ok: response.ok, status: response.status, headers: response.headers, json: async () => data };
+    }
+    return response;
+  };
+  await filterCatalog(fieldEntry.name);
+  assert.equal(document.querySelector(`.profile-item[data-tool-id="${fieldTool.id}"]`), null, 'Chinese catalog search rejects obsolete translated source');
+  window.fetch = catalogGuardFetch; await filterCatalog(fieldTool.id);
+  assert(document.querySelector(`.profile-item[data-tool-id="${fieldTool.id}"]`), 'original tool ID remains searchable');
+  await filterCatalog('');
 
   // Exercise profile source guards through the real tool-detail request path.
   const profileFetch = window.fetch;
   let detailTool = structuredClone(fieldTool);
   window.fetch = async (url, options) => {
-    if (String(url).startsWith('/api/tool?')) return { ok: true, status: 200, json: async () => structuredClone(detailTool) };
+    if (String(url).startsWith('/api/tool?')) return { ok: true, status: 200, headers: new Headers(), json: async () => structuredClone(detailTool) };
     return profileFetch(url, options);
   };
   async function openFieldDialog(tool) {
@@ -255,8 +332,8 @@ function exportSvg(window, selector, filename) {
   }
   const missing = structuredClone(fieldTool); delete missing.profile.when_to_use;
   await openFieldDialog(missing); assertProfileFields('dialog-content', missing); assert(!$('dialog-content').querySelector('[data-field-key="when_to_use"]')); fire('close-dialog');
-  const unknown = structuredClone(fieldTool); unknown.id = 'unknown-full-corpus-tool';
-  await openFieldDialog(unknown); assert.equal(document.querySelectorAll('#dialog-content .translation-text').length, 0, 'unknown full corpus entry keeps originals'); fire('close-dialog');
+  const unknown = structuredClone(fieldTool); unknown.id = 'unknown-source-tool';
+  await openFieldDialog(unknown); assert.equal(document.querySelectorAll('#dialog-content .translation-text').length, 0, 'unknown source entry keeps originals'); fire('close-dialog');
   const renamed = structuredClone(fieldTool); renamed.name += ' source changed';
   await openFieldDialog(renamed); assert.equal(document.querySelectorAll('#dialog-content .translation-text').length, 0, 'renamed source does not reuse translations'); fire('close-dialog');
   window.fetch = profileFetch;
@@ -271,11 +348,30 @@ function exportSvg(window, selector, filename) {
   fire('close-dialog'); assert(!$('detail-dialog').open);
   // A changed source document must not receive an old display translation.
   const sourceFetch = window.fetch;
-  window.fetch = async (url, options) => { const response = await sourceFetch(url, options); if (String(url).startsWith('/api/tool?')) { const data = await response.json(); data.description = 'Source content changed for guard validation'; return { ok: true, status: 200, json: async () => data }; } return response; };
+  window.fetch = async (url, options) => { const response = await sourceFetch(url, options); if (String(url).startsWith('/api/tool?')) { const data = await response.json(); data.description = 'Source content changed for guard validation'; return { ok: true, status: 200, headers: new Headers(), json: async () => data }; } return response; };
   document.querySelector('.result-name').click(); await until(() => document.querySelector('#dialog-content .detail-section'), 'source guard dialog');
   assert.equal(document.querySelectorAll('#dialog-content .translation-text').length, 0, 'mismatched original text never reuses a translation');
   fire('close-dialog'); window.fetch = sourceFetch;
   fire('dataset-info'); assert.equal($('dialog-title').textContent, '数据来源'); assert(!/官方 Tool-REX ·/.test($('dialog-title').textContent));
+  const sourceSections = [...document.querySelectorAll('.dataset-detail > .source-section > h3')].map(node => node.textContent);
+  assert.deepEqual(sourceSections, ['数据概况', '导入与使用', '常见问题'], 'source guidance has three clear sections');
+  const sourceHelp = document.querySelector('.source-import-guide');
+  assert(sourceHelp.textContent.includes('262 个工具和 36 条查询'));
+  assert(sourceHelp.textContent.includes('首次导入需要联网'));
+  assert(sourceHelp.textContent.includes('完整且兼容'));
+  assert(sourceHelp.textContent.includes('否则使用教学样例'));
+  assert.deepEqual([...sourceHelp.querySelectorAll('.source-command')].map(node => node.textContent), ['python3 -m pip install pyarrow==25.0.1', 'python3 data/import_official.py', 'python3 app.py']);
+  assert.equal(sourceHelp.querySelectorAll('.source-command a, .source-command script').length, 0, 'commands are plain copyable text');
+  assert.equal(window.getComputedStyle(sourceHelp.querySelector('.source-command')).whiteSpace, 'pre-wrap', 'commands can wrap within narrow dialogs');
+  for (const selector of ['.source-provenance', '.source-refresh-help', '.source-certificate-help']) assert(!document.querySelector(selector).open, `${selector} is collapsed by default`);
+  const certificateHelp = document.querySelector('.source-certificate-help');
+  for (const text of ['CERTIFICATE_VERIFY_FAILED', 'python.org 安装包', '实际主次版本号', 'Install Certificates.command', '保留 HTTPS 证书校验']) assert(certificateHelp.textContent.includes(text), text);
+  assert(document.querySelector('.source-refresh-help').textContent.includes('刷新页面'));
+  assert(document.querySelector('.source-refresh-help').textContent.includes('先切换到“原创教学样例”'));
+  const certificateLink = certificateHelp.querySelector('a');
+  assert.equal(certificateLink.href, 'https://docs.python.org/3/using/mac.html#installation-steps');
+  assert.equal(certificateLink.target, '_blank'); assert(certificateLink.rel.includes('noopener')); assert(certificateLink.rel.includes('noreferrer'));
+  assert(!sourceHelp.textContent.includes('--full-corpus'));
   const sourceText = $('dialog-content').textContent;
   assert(sourceText.includes(meta.dataset.id)); assert(sourceText.includes(meta.dataset.fingerprint));
   if (meta.dataset.kind === 'educational') {
@@ -290,7 +386,20 @@ function exportSvg(window, selector, filename) {
     }
   }
   fire('close-dialog');
+  fire('tab-search');
+  const methodology = document.querySelector('.methodology');
+  assert(!methodology.hidden);
   fire('methodology-toggle'); assert(!$('methodology-content').hidden);
+  for (const tab of ['profiles', 'evaluate', 'profiles', 'search']) {
+    fire(`tab-${tab}`);
+    assert.equal(methodology.hidden, tab === 'profiles');
+    assert(!$('methodology-content').hidden, 'tab changes preserve disclosure state');
+  }
+  $('tab-search').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+  assert(methodology.hidden);
+  $('tab-profiles').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+  assert(!methodology.hidden);
+
   document.querySelector('#tab-search').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
   assert.equal($('tab-evaluate').getAttribute('aria-selected'), 'true');
   // Network errors remain recoverable without exposing custom-query editing.
@@ -330,6 +439,119 @@ function exportSvg(window, selector, filename) {
   assert($('ablation-section').hidden); assert($('ablation-chart-section').hidden); assert.equal(document.querySelectorAll('#ablation-chart svg').length, 0);
   $('enable-ablation').checked = true; fire('enable-ablation', 'change'); const restored = await evaluateSnapshot();
   assert(!$('ablation-section').hidden); assertAblation('expanded', 'recall', restored); assertAblation('raw', 'recall', restored);
+  // Every selection owns its requests, examples, tools, metrics and exports.
+  const catalog = await (await fetch(base + '/api/datasets')).json();
+  assert($('dataset-select').querySelector('option[value="demo"]'));
+  const datasetMeta = {};
+  for (const item of catalog.datasets.filter(item => item.available)) datasetMeta[item.key] = await (await fetch(base + '/api/meta?dataset=' + item.key)).json();
+  async function switchDataset(key) {
+    $('dataset-select').value = key; fire('dataset-select', 'change');
+    assert($('export-search').disabled); assert($('export-evaluation-json').disabled);
+    assert($('evaluation-content').hidden); assert.equal($('profile-list').children.length, 0);
+    await until(() => !$('search-button').disabled && $('search-summary').textContent.length > 0, 'dataset ' + key);
+    assert.equal(Number($('tool-count').textContent), datasetMeta[key].dataset.tool_count);
+    assert.equal($('example-select').options.length, datasetMeta[key].dataset.query_count);
+    assert(!$('global-status').classList.contains('error'), $('global-status').textContent);
+    fire('export-search'); const exported = JSON.parse(await downloads.at(-1).blob.text());
+    assert.equal(exported.dataset.fingerprint, datasetMeta[key].dataset.fingerprint);
+    assert.equal(exported.result.dataset.fingerprint, exported.dataset.fingerprint);
+  }
+  await switchDataset('demo');
+  if (datasetMeta.official) {
+    await switchDataset('official');
+    await evaluateSnapshot(); fire('export-evaluation-csv');
+    const switchedCsv = await downloads.at(-1).blob.text();
+    assert(switchedCsv.includes(datasetMeta.official.dataset.id)); assert(switchedCsv.includes(datasetMeta.official.dataset.fingerprint));
+    await switchDataset('demo');
+    // Deliberately ignore cancellation and hold responses AFTER server completion.
+    // A late old retrieval, evaluation or catalog response must remain invisible.
+    const release = []; let held = 0;
+    window.fetch = async (url, options) => {
+      if (/\/api\/(search|evaluate|tools)(?:\?|$)/.test(url) && url.includes('dataset=demo')) {
+        const response = await originalFetch(url, { ...options, signal: undefined });
+        held++; await new Promise(resolve => release.push(resolve)); return response;
+      }
+      return originalFetch(url, options);
+    };
+    fire('search-form', 'submit'); fire('evaluate-button'); fire('tab-profiles');
+    await until(() => held === 3, 'old dataset requests held');
+    await switchDataset('official');
+    await until(() => $('profile-list').children.length > 0 && !$('profile-detail').hasAttribute('aria-busy'), 'new catalog');
+    const newCatalog = $('profile-list').textContent;
+    release.forEach(resolve => resolve()); await new Promise(resolve => setTimeout(resolve, 150));
+    assert.equal($('profile-list').textContent, newCatalog); assert($('evaluation-content').hidden);
+    fire('export-search'); assert.equal(JSON.parse(await downloads.at(-1).blob.text()).dataset.fingerprint, datasetMeta.official.dataset.fingerprint);
+    window.fetch = originalFetch;
+    const releaseDetails = []; let detailsHeld = 0;
+    window.fetch = async (url, options) => {
+      if (url.startsWith('/api/tool?') && url.includes('dataset=official')) {
+        const response = await originalFetch(url, { ...options, signal: undefined });
+        detailsHeld++; await new Promise(resolve => releaseDetails.push(resolve)); return response;
+      }
+      return originalFetch(url, options);
+    };
+    document.querySelector('.profile-item').click(); document.querySelector('.result-name').click();
+    await until(() => detailsHeld === 2, 'old tool detail and dialog held');
+    assert($('detail-dialog').open); await switchDataset('demo'); assert(!$('detail-dialog').open);
+    await until(() => $('profile-list').children.length > 0 && !$('profiles-status').classList.contains('busy') && !$('profile-detail').hasAttribute('aria-busy'), 'replacement detail');
+    const replacementDetail = $('profile-detail').textContent;
+    releaseDetails.forEach(resolve => resolve()); await new Promise(resolve => setTimeout(resolve, 150));
+    assert.equal($('profile-detail').textContent, replacementDetail); assert(!$('detail-dialog').open);
+    assert.equal($('dialog-content').textContent, ''); window.fetch = originalFetch;
+    // Hold initialization itself, then make several newer selections.
+    let releaseMeta; let metaHeld = false;
+    window.fetch = async (url, options) => {
+      if (url === '/api/meta?dataset=demo' && !metaHeld) {
+        metaHeld = true; const response = await originalFetch(url, { ...options, signal: undefined });
+        await new Promise(resolve => { releaseMeta = resolve; }); return response;
+      }
+      return originalFetch(url, options);
+    };
+    $('dataset-select').value = 'demo'; fire('dataset-select', 'change');
+    await until(() => releaseMeta, 'held initialization');
+    await switchDataset('official'); await switchDataset('demo'); await switchDataset('official');
+    releaseMeta(); await new Promise(resolve => setTimeout(resolve, 150));
+    assert.equal(Number($('tool-count').textContent), datasetMeta.official.dataset.tool_count);
+    assert.equal($('dataset-select').value, 'official'); window.fetch = originalFetch;
+    // A dataset becoming unavailable is an explicit failure, never demo results
+    // under an official label. The other dataset is still selectable.
+    window.fetch = async (url, options) => url.startsWith('/api/meta?dataset=official')
+      ? new Response(JSON.stringify({ error: '官方数据集未导入' }), { status: 503 }) : originalFetch(url, options);
+    $('dataset-select').value = 'official'; fire('dataset-select', 'change');
+    await until(() => $('global-status').classList.contains('error'), 'unavailable official');
+    assert($('global-status').textContent.includes('官方数据集未导入'));
+    assert($('export-search').disabled); assert.equal($('tool-count').textContent, '—');
+    window.fetch = originalFetch; await switchDataset('demo');
+  }
+  // File replacement between metadata and query loading is rejected honestly.
+  window.fetch = async (url, options) => {
+    const response = await originalFetch(url, options);
+    if (url.startsWith('/api/queries?dataset=demo')) return new Response(await response.text(), { status: 200, headers: { 'X-Dataset-Fingerprint': 'changed-during-load' } });
+    return response;
+  };
+  $('dataset-select').value = 'demo'; fire('dataset-select', 'change');
+  await until(() => $('global-status').classList.contains('error'), 'mismatched query snapshot rejected');
+  assert($('global-status').textContent.includes('数据文件已更新')); assert($('export-search').disabled);
+  window.fetch = originalFetch; await switchDataset('demo');
+  await until(() => $('profile-list').children.length && !$('profile-detail').hasAttribute('aria-busy') && !$('profiles-status').classList.contains('busy'), 'fingerprint test catalog');
+  const beforeMismatchedDetail = $('profile-detail').textContent;
+  window.fetch = async (url, options) => {
+    const response = await originalFetch(url, options);
+    if (url.startsWith('/api/tool?')) return new Response(await response.text(), { status: 200, headers: { 'X-Dataset-Fingerprint': 'changed-during-detail' } });
+    return response;
+  };
+  document.querySelector('.profile-item').click();
+  await until(() => $('profiles-status').classList.contains('error'), 'mismatched detail rejected');
+  assert($('profiles-status').textContent.includes('数据文件已更新')); assert.equal($('profile-detail').textContent, beforeMismatchedDetail);
+  window.fetch = originalFetch;
+  window.fetch = async (url, options) => url === '/api/datasets'
+    ? new Response(JSON.stringify({ ...catalog, datasets: catalog.datasets.map(item => item.key === 'official' ? { ...item, available: false, error: '官方数据集未导入' } : item) }), { status: 200 }) : originalFetch(url, options);
+  await switchDataset('demo');
+  assert($('dataset-select').querySelector('option[value="official"]').disabled);
+  assert.equal($('dataset-availability').textContent, '官方数据集未导入');
+  assert(!$('dataset-availability').textContent.includes('导入命令'));
+  window.fetch = originalFetch;
+  await until(() => !$('profile-detail').hasAttribute('aria-busy') && !$('profiles-status').classList.contains('busy'), 'final catalog settled');
   assert.equal(pageErrors.length, 0, pageErrors.map(String).join('\n'));
-  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'all expanded-field counterparts', 'catalog and modal toggle/rerender', 'per-field hash and missing-source guards', 'unknown corpus fallback', 'preserved remote copy and scoped note removal', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector and baseline roundtrips', 'saved-snapshot deltas and visible scores', 'single/no-field and disabled ablation', 'Chinese source provenance', 'implementation-matched BM25 explanation', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
+  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'all expanded-field counterparts', 'catalog and modal toggle/rerender', 'per-field hash and missing-source guards', 'unknown translation fallback', 'preserved remote copy and scoped note removal', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector and baseline roundtrips', 'saved-snapshot deltas and visible scores', 'single/no-field and disabled ablation', 'Chinese source provenance', 'implementation-matched BM25 explanation', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'catalog hides methodology and preserves disclosure state', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs', 'live dataset roundtrips and fingerprint-correct exports', 'pending retrieval evaluation tools details and dialog invalidation', 'rapid initialization races', 'unavailable dataset and teaching fallback', 'reimport metadata query and detail fingerprint guards', 'bilingual rank graph labels and geometry', 'rank graph translation source guards', 'bilingual evaluation queries and source guards', 'translated category toggle', 'Chinese catalog name description and source-guard filtering', 'structured source import guidance and safe macOS certificate help'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
 })().catch(error => { process.stderr.write(error.stack + '\n'); process.exitCode = 1; }).finally(() => { if (dom) dom.window.close(); server.kill('SIGTERM'); });
