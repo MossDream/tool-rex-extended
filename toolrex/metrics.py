@@ -11,9 +11,9 @@ from collections.abc import Iterable, Mapping
 
 METRIC_KEYS = ("recall", "ndcg", "completeness")
 METRIC_DEFINITIONS = {
-    "recall": "Recall@K = Top-K 中命中的相关工具数 / 全部相关工具数；逐查询计算后取宏平均。",
-    "ndcg": "NDCG@K = DCG@K / IDCG@K；gain = relevance（与上游 trec_eval 一致），discount = log₂(rank + 1)。",
-    "completeness": "Completeness@K = 1 当且仅当全部相关工具都出现在 Top-K，否则为 0；宏平均表示完全覆盖的查询比例。对应上游 Comprehensiveness。",
+    "recall": "召回率（Recall@K）衡量前 K 个结果对相关工具的覆盖程度。数值为检出的相关工具数占该查询全部已标注相关工具数的比例，取值 0～1；1 表示全部检出，0 表示均未检出。批量评估取查询等权平均。",
+    "ndcg": "NDCG（归一化折损累积增益）衡量前 K 个结果中相关工具的排序质量。相关程度越高的工具越靠前，得分越高；与理想排序比较后归一化为 0～1，1 表示达到理想排序。界面显示小数，不是概率或置信度。NDCG@K = DCG@K / IDCG@K；线性增益为相关性等级，位置折扣为 log₂(rank + 1)，与上游 trec_eval 一致。DCG 为折损累积增益，IDCG 为理想排序下的 DCG。",
+    "completeness": "完整覆盖率（Completeness@K）衡量单条查询的相关工具是否被完整覆盖。该查询全部已标注相关工具均进入前 K 个结果时为 1，否则为 0。批量评估取查询等权平均，表示完整覆盖查询的比例；例如 0.6 表示 60% 的查询被完整覆盖。对应上游 Comprehensiveness。",
 }
 
 

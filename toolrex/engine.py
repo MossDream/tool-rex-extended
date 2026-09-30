@@ -15,7 +15,7 @@ class Engine:
 
     def meta(self):
         return {
-            "name": "Tool-REX Lab", "description": "工具画像扩展检索 · 离线课堂实验台",
+            "name": "Tool-REX Lab", "description": "工具文档扩展检索实验平台",
             "dataset": self.dataset.summary(),
             "fields": self.dataset.manifest["fields"],
             "default_fields": self.dataset.manifest.get("default_fields", list(self.dataset.field_by_key)),
@@ -30,7 +30,7 @@ class Engine:
             raise ValueError("fields 必须是字段名称数组")
         unknown = set(fields) - set(self.dataset.field_by_key)
         if unknown:
-            raise ValueError("未知画像字段：" + ", ".join(sorted(unknown)))
+            raise ValueError("未知扩展字段：" + ", ".join(sorted(unknown)))
         return tuple(field for field in self.dataset.field_by_key if field in fields)
 
     @staticmethod
@@ -63,12 +63,12 @@ class Engine:
     def search(self, *, query, query_id=None, k=5, fields=None):
         started = perf_counter()
         if not isinstance(query, str) or not query.strip():
-            raise ValueError("请输入检索问题")
+            raise ValueError("请输入查询内容")
         query = query.strip()
         if len(query) > 20_000:
-            raise ValueError("检索问题不能超过 20,000 个字符")
+            raise ValueError("查询不能超过 20,000 个字符")
         if not tokenize(query):
-            raise ValueError("问题中需要包含可检索的文字或数字")
+            raise ValueError("查询须包含可检索的文字或数字")
         k, fields = self.validate_k(k), self.validate_fields(fields)
         if query_id is not None and not isinstance(query_id, str):
             raise ValueError("query_id 必须是字符串")
@@ -88,11 +88,11 @@ class Engine:
         rank_positions = {tool_id: {"raw": raw_all[tool_id], "expanded": expanded_all[tool_id]} for tool_id in sorted(visible_ids)}
         warnings = []
         if not judged:
-            warnings.append("自定义问题没有相关性标注，因此不计算 Recall、NDCG 和 Completeness。")
+            warnings.append("未标注查询不计算评估指标。")
         if len(self.dataset.tools) < k:
-            warnings.append(f"候选工具只有 {len(self.dataset.tools)} 个，返回全部工具；指标仍按请求的 K 计算。")
+            warnings.append(f"候选工具共 {len(self.dataset.tools)} 个，返回全部工具；指标仍按请求的 K 计算。")
         if not any(row["score"] > 0 for row in expanded["results"]):
-            warnings.append("没有词项匹配；零分结果按工具 ID 排列，不表示语义相关。")
+            warnings.append("无词项匹配；零分结果按工具 ID 排列，不表示语义相关。")
         if not fields:
             warnings.append("未选择扩展字段：两侧使用相同原始文档，结果应完全一致。")
         return {
@@ -134,7 +134,7 @@ class Engine:
         if ablation:
             variants = [("原始文档", ())]
             if fields:
-                variants.append(("当前全部选中字段", fields))
+                variants.append(("当前配置", fields))
                 for excluded in fields:
                     subset = tuple(field for field in fields if field != excluded)
                     variants.append(("移除 " + self.dataset.field_by_key[excluded].get("label", excluded), subset))
