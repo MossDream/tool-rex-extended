@@ -1,30 +1,139 @@
 """Small local-only HTTP application. No runtime dependencies or outbound calls."""
 from __future__ import annotations
 
+import errno
 import json
 import mimetypes
+import stat
+import threading
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from .dataset import Dataset
 from .engine import Engine
 
 MAX_BODY = 1_048_576
+DATASET_FILES = ("manifest.json", "tools.json", "queries.json")
+DATASET_LABELS = {"demo": "原创教学样例", "official": "官方 Tool-REX", "custom": "启动时指定的数据"}
 
 
-def create_server(engine: Engine, static_dir: Path, host="127.0.0.1", port=8765):
+class DatasetSelectionError(ValueError):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+class DatasetRegistry:
+    """Resolve allowlisted keys to independent, immutable dataset snapshots.
+
+    A request without a selector always gets the original engine. Explicit
+    selectors follow file changes, replacing cached engines rather than
+    modifying an engine which another request may still be using.
+    """
+
+    def __init__(self, engine, dataset_dirs=None):
+        if dataset_dirs is None:
+            data_root = Path(__file__).resolve().parents[1] / "data"
+            dataset_dirs = {"demo": data_root, "official": data_root / "official"}
+        if set(dataset_dirs) - {"demo", "official"}:
+            raise ValueError("数据集目录只能配置 demo 和 official")
+        self._directories = {key: Path(path).resolve() for key, path in dataset_dirs.items()}
+        self._startup_engine = engine
+        self.default_key = next((key for key, path in self._directories.items()
+                                 if path == engine.dataset.directory.resolve()), "custom")
+        if self.default_key == "custom":
+            self._directories["custom"] = engine.dataset.directory.resolve()
+        self._cache = {}
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def _signature(directory):
+        # Three inexpensive stats per request; content hashing only happens
+        # when Dataset is loaded after a change. Inodes catch atomic replaces,
+        # and ctime catches same-size rewrites with preserved mtimes.
+        signature = []
+        for name in DATASET_FILES:
+            try:
+                info = (directory / name).stat()
+                signature.append((info.st_dev, info.st_ino, info.st_mode,
+                                  info.st_size, info.st_mtime_ns, info.st_ctime_ns))
+            except OSError as exc:
+                signature.append(("error", exc.errno))
+        return tuple(signature)
+
+    def _unavailable(self, key, signature):
+        label = "官方数据集" if key == "official" else DATASET_LABELS[key]
+        # A directory with no dataset files is not an imported dataset. A
+        # partial import or malformed file gets a distinct, honest message.
+        if key == "official" and all(row == ("error", errno.ENOENT) for row in signature):
+            return "官方数据集未导入"
+        return f"{label}无法读取，数据文件缺失或格式无效"
+
+    def select(self, params):
+        selectors = params.get("dataset")
+        if selectors is None:
+            return self.default_key, self._startup_engine
+        if len(selectors) != 1 or selectors[0] not in self._directories:
+            raise DatasetSelectionError(400, "未知数据集，请选择可用的数据集")
+        key = selectors[0]
+        directory = self._directories[key]
+        # Only dataset discovery/loading is serialized. Searches and batch
+        # evaluations retain their own engine and run outside this lock.
+        with self._lock:
+            signature = self._signature(directory)
+            cached = self._cache.get(key)
+            if cached is not None and cached[0] == signature:
+                if cached[2] is not None:
+                    raise DatasetSelectionError(503, cached[2])
+                return key, cached[1]
+            for _ in range(3):
+                selected, error = None, None
+                try:
+                    if any(row[0] == "error" or not stat.S_ISREG(row[2]) for row in signature):
+                        raise ValueError("missing dataset file")
+                    selected = Engine(Dataset(directory))
+                except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+                    error = self._unavailable(key, signature)
+                after = self._signature(directory)
+                if signature == after:
+                    self._cache[key] = (signature, selected, error)
+                    if error is not None:
+                        raise DatasetSelectionError(503, error)
+                    return key, selected
+                signature = after
+            # Never publish a mixed snapshot observed while files were being
+            # replaced. The next request can retry after the import settles.
+            raise DatasetSelectionError(503, self._unavailable(key, signature))
+
+    def describe(self):
+        datasets = []
+        for key in self._directories:
+            entry = {"key": key, "label": DATASET_LABELS[key], "available": True}
+            try:
+                self.select({"dataset": [key]})
+            except DatasetSelectionError as exc:
+                entry.update(available=False, error=str(exc))
+            datasets.append(entry)
+        return {"default_dataset": self.default_key, "datasets": datasets}
+
+
+def create_server(engine: Engine, static_dir: Path, host="127.0.0.1", port=8765, *, dataset_dirs=None):
     static_root = static_dir.resolve()
+    registry = DatasetRegistry(engine, dataset_dirs)
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "ToolRexLab/1.0"
 
-        def _send(self, code, data, content_type="application/json; charset=utf-8"):
+        def _send(self, code, data, content_type="application/json; charset=utf-8", *, dataset_fingerprint=None):
             if not isinstance(data, bytes):
                 data = json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
+            if dataset_fingerprint is not None:
+                self.send_header("X-Dataset-Fingerprint", dataset_fingerprint)
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
@@ -39,19 +148,27 @@ def create_server(engine: Engine, static_dir: Path, host="127.0.0.1", port=8765)
 
         def do_GET(self):
             route = urlsplit(self.path)
-            params = parse_qs(route.query)
+            params = parse_qs(route.query, keep_blank_values=True)
             path = unquote(route.path)
+            if path == "/api/datasets":
+                return self._send(200, registry.describe())
+            if path in {"/api/health", "/api/meta", "/api/queries", "/api/tools", "/api/tool"}:
+                try:
+                    dataset_key, selected_engine = registry.select(params)
+                except DatasetSelectionError as exc:
+                    return self._send(exc.status, {"error": str(exc)})
+                fingerprint = selected_engine.dataset.fingerprint
             if path == "/api/health":
-                return self._send(200, {"status": "ok", "dataset": engine.dataset.summary()})
+                return self._send(200, {"status": "ok", "dataset": selected_engine.dataset.summary()}, dataset_fingerprint=fingerprint)
             if path == "/api/meta":
-                return self._send(200, engine.meta())
+                return self._send(200, {**selected_engine.meta(), "dataset_key": dataset_key}, dataset_fingerprint=fingerprint)
             if path == "/api/queries":
-                return self._send(200, {"queries": engine.queries()})
+                return self._send(200, {"queries": selected_engine.queries()}, dataset_fingerprint=fingerprint)
             if path == "/api/tools":
-                return self._send(200, {"tools": engine.tools(params.get("q", [""])[0])})
+                return self._send(200, {"tools": selected_engine.tools(params.get("q", [""])[0])}, dataset_fingerprint=fingerprint)
             if path == "/api/tool":
-                tool = engine.dataset.tool_by_id.get(params.get("id", [""])[0])
-                return self._send(200, tool) if tool else self._send(404, {"error": "未找到工具"})
+                tool = selected_engine.dataset.tool_by_id.get(params.get("id", [""])[0])
+                return self._send(200 if tool else 404, tool or {"error": "未找到工具"}, dataset_fingerprint=fingerprint)
             if path.startswith("/api/"):
                 return self._send(404, {"error": "接口不存在"})
             static_path = path[len("/static/"):] if path.startswith("/static/") else path.lstrip("/")
@@ -64,13 +181,15 @@ def create_server(engine: Engine, static_dir: Path, host="127.0.0.1", port=8765)
             self._send(200, file_path.read_bytes(), content_type)
 
         def do_POST(self):
-            path = urlsplit(self.path).path
+            route = urlsplit(self.path)
+            path = route.path
             if path not in {"/api/search", "/api/evaluate"}:
                 return self._send(404, {"error": "接口不存在"})
             # Browser cross-origin form submissions cannot trigger expensive jobs.
             if self.headers.get("Content-Type", "").split(";")[0].lower() != "application/json":
                 return self._send(415, {"error": "请使用 application/json 请求"})
             try:
+                _, selected_engine = registry.select(parse_qs(route.query, keep_blank_values=True))
                 length = int(self.headers.get("Content-Length", "0"))
                 if length <= 0 or length > MAX_BODY:
                     return self._send(413, {"error": "请求体为空或超过 1 MiB"})
@@ -82,8 +201,10 @@ def create_server(engine: Engine, static_dir: Path, host="127.0.0.1", port=8765)
                     raise ValueError("存在不支持的请求参数")
                 if path == "/api/search" and "query" not in payload:
                     raise ValueError("缺少 query")
-                result = engine.search(**payload) if path == "/api/search" else engine.evaluate(**payload)
-                self._send(200, result)
+                result = selected_engine.search(**payload) if path == "/api/search" else selected_engine.evaluate(**payload)
+                self._send(200, result, dataset_fingerprint=selected_engine.dataset.fingerprint)
+            except DatasetSelectionError as exc:
+                self._send(exc.status, {"error": str(exc)})
             except (ValueError, UnicodeDecodeError, TypeError) as exc:
                 self._send(400, {"error": str(exc)})
             except Exception:

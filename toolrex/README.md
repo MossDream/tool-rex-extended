@@ -1,5 +1,11 @@
-# Runtime modules
+# 运行时模块
 
-Standard-library data validation, deterministic BM25, metric calculations,
-comparison/ablation services, and the local HTTP server. Start with `../app.py`.
-No upstream tools are executed and no remote API is contacted at runtime.
+本目录使用 Python 标准库实现数据校验、确定性 BM25、指标计算、
+对照与字段消融服务，以及本地 HTTP 服务。通过 `../app.py` 启动应用。
+
+HTTP 服务按每次请求选择独立的数据集与索引，通过服务器预先登记的键在教学数据、官方数据
+和可选的启动自定义数据之间切换；请求不能指定任意文件路径。
+显式选择数据集时会检测数据文件变化并重新加载，未指定选择参数的旧接口保持使用启动时的数据快照。
+接口约定见 `../docs/ARCHITECTURE.md`。
+
+运行时不会执行任何上游工具，也不会调用远程 API。
