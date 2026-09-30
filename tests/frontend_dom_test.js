@@ -94,6 +94,17 @@ function exportSvg(window, selector, filename) {
   assert(document.querySelector('#raw-results .evidence-details .result-id'));
   assert(document.querySelector('#raw-results .evidence-details .result-footer'));
   assert.equal($('tab-evaluate').textContent, '检索评估');
+  assert.equal(document.querySelectorAll('#panel-profiles .profile-title h2').length, 0, 'redundant tool-document heading removed');
+  assert.equal(document.querySelector('.dataset-note').textContent, '采用 BM25 词项检索。', 'preserve latest user copy');
+  assert.equal(document.querySelectorAll('.profile-intro').length, 0, 'preserve user removal of catalog caveat');
+  assert.deepEqual([...$('methodology-content').children].filter(node => node.tagName === 'P').map(node => node.textContent), ['扩展文档由原始文档与所选字段组成；未选择字段时，两侧结果相同。'], 'preserve concise user methods copy alongside the newly requested BM25 section');
+  assert(document.querySelector('.profile-browser-heading').textContent.startsWith('工具目录'));
+  const bm25Text = $('bm25-explanation').textContent;
+  for (const phrase of ['U(q)', 'ln[1 + (N − df(t) + 0.5) / (df(t) + 0.5)]', '去重', '包含重复词项', '同分时按工具 ID', '不能直接比较', '概率或置信度']) assert(bm25Text.includes(phrase), phrase);
+  assert($('bm25-parameter-values').textContent.includes(`k₁ = ${meta.retriever.k1}`));
+  assert($('bm25-parameter-values').textContent.includes(`b = ${meta.retriever.b}`));
+  assert.equal(document.querySelectorAll('#ablation-section table').length, 0, 'ablation table replaced by unified chart');
+  assert(!$('ablation-section').textContent.includes('图中以当前配置为基准，下表以原始文档为基准'));
   assert.equal($('tab-profiles').textContent, '工具目录');
   assert.deepEqual([...document.querySelectorAll('.result-column-header h3')].map(node => node.textContent), ['原始文档', '扩展文档']);
   assert(!/看看|试试|好不好|只读原文|补充说明后/.test(fs.readFileSync(path.join(root, 'static/index.html'), 'utf8') + fs.readFileSync(path.join(root, 'static/app.js'), 'utf8')), 'UI uses conventional platform terminology');
@@ -161,8 +172,31 @@ function exportSvg(window, selector, filename) {
   fire('export-evaluation-json'); fire('export-evaluation-csv');
   const csv = await downloads.at(-1).blob.text(); assert(csv.includes('record_type')); assert(csv.includes('ablation'));
   const evaluation = JSON.parse(await downloads.at(-2).blob.text()); assert.equal(evaluation.query_count, queries.queries.length);
+  function assertAblation(reference, metric, snapshot) {
+    const isRaw = reference === 'raw'; const baselineName = isRaw ? '原始文档' : '当前配置';
+    $('ablation-metric').value = metric; fire('ablation-metric', 'change');
+    const radio = isRaw ? 'ablation-baseline-raw' : 'ablation-baseline-current'; $(radio).checked = true; fire(radio, 'change');
+    assert.equal(document.querySelectorAll('input[name="ablation-baseline"]:checked').length, 1);
+    assert.equal(document.querySelectorAll('#ablation-chart svg').length, 1, 'switching does not duplicate charts');
+    assert($('ablation-chart-title').textContent.includes(`相对${baselineName}`));
+    assert($('ablation-chart-summary').textContent.includes(`Top ${snapshot.k}`));
+    assert(document.querySelector('#ablation-chart svg').getAttribute('aria-label').includes(`相对${baselineName}`));
+    const rows = [...document.querySelectorAll('#ablation-chart .ablation-svg-row')]; assert.equal(rows.length, snapshot.ablations.length);
+    rows.forEach((row, index) => {
+      const variant = snapshot.ablations[index]; const score = variant.metrics[metric]; const baseline = snapshot[reference][metric]; const delta = score - baseline;
+      assert.equal(row.dataset.reference, reference); assert.equal(Number(row.dataset.value), score); assert.equal(Number(row.dataset.baseline), baseline);
+      assert(Math.abs(Number(row.dataset.delta) - delta) < 1e-12, 'delta equals variant minus chosen saved baseline');
+      assert.equal(row.querySelector('.ablation-svg-score').textContent, score.toFixed(3));
+      const rounded = Number(delta.toFixed(3)); assert.equal(row.querySelector('.ablation-svg-value').textContent, `${rounded > 0 ? '+' : ''}${rounded.toFixed(3)}`);
+      assert(!row.textContent.includes('-0.000')); assert(row.getAttribute('aria-label').includes(`相对${baselineName}`));
+      assert(row.querySelector('title').textContent.includes('保留字段')); assert.equal(row.getAttribute('tabindex'), '0');
+      for (const metricName of ['召回率', '排序质量（NDCG）', '完整覆盖率']) assert(row.getAttribute('aria-label').includes(metricName), 'all metrics retained for assistive reading');
+    });
+  }
+  for (const [reference, metric] of [['raw', 'recall'], ['expanded', 'ndcg'], ['raw', 'ndcg'], ['expanded', 'completeness'], ['raw', 'completeness'], ['expanded', 'ndcg']]) assertAblation(reference, metric, evaluation);
   // Opening a result row must preserve the settings that produced that row.
   $('top-k').value = '1'; fire('top-k', 'change'); fire('clear-fields');
+  assertAblation('raw', 'ndcg', evaluation); assertAblation('expanded', 'ndcg', evaluation); // Edited live controls must not change the evaluated reference.
   document.querySelector('#per-query-body .table-view').click();
   await until(() => !$('search-button').disabled, 'reopen evaluated question');
   assert.equal($('top-k').value, String(evaluation.k));
@@ -184,7 +218,21 @@ function exportSvg(window, selector, filename) {
   document.querySelector('.result-name').click(); await until(() => document.querySelector('#dialog-content .detail-section'), 'source guard dialog');
   assert.equal(document.querySelectorAll('#dialog-content .translation-text').length, 0, 'mismatched original text never reuses a translation');
   fire('close-dialog'); window.fetch = sourceFetch;
-  fire('dataset-info'); assert.equal($('dialog-title').textContent, '数据来源'); assert(!/官方 Tool-REX ·/.test($('dialog-title').textContent)); fire('close-dialog');
+  fire('dataset-info'); assert.equal($('dialog-title').textContent, '数据来源'); assert(!/官方 Tool-REX ·/.test($('dialog-title').textContent));
+  const sourceText = $('dialog-content').textContent;
+  assert(sourceText.includes(meta.dataset.id)); assert(sourceText.includes(meta.dataset.fingerprint));
+  if (meta.dataset.kind === 'educational') {
+    assert(sourceText.includes('原创教学样例')); assert(sourceText.includes('独立编写')); assert(sourceText.includes('不属于独立留出的科学评测'));
+    assert(!sourceText.includes('Original educational fixture')); assert(!sourceText.includes('Concepts and field names')); assert(!sourceText.includes('Small, designed corpus'));
+  } else {
+    assert(sourceText.includes('未找到明确的数据许可')); assert(sourceText.includes(meta.dataset.upstream_commit));
+    assert(!sourceText.includes('No explicit dataset license')); assert(!sourceText.includes('Retain original tool'));
+    for (const source of meta.dataset.sources || []) {
+      assert(sourceText.includes(source.revision)); assert(sourceText.includes(source.sha256)); assert(sourceText.includes(source.file));
+      assert([...$('dialog-content').querySelectorAll('a')].some(link => link.getAttribute('href') === source.url));
+    }
+  }
+  fire('close-dialog');
   fire('methodology-toggle'); assert(!$('methodology-content').hidden);
   document.querySelector('#tab-search').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
   assert.equal($('tab-evaluate').getAttribute('aria-selected'), 'true');
@@ -206,6 +254,25 @@ function exportSvg(window, selector, filename) {
   assert($('search-summary').textContent.includes(newQuery.text));
   assert(!$('search-summary').textContent.includes(oldQuery.text));
   window.fetch = originalFetch;
+  // Re-evaluation edge cases: removing the only selected field, no fields,
+  // disabling/re-enabling ablation, and repeated baseline changes.
+  fire('tab-evaluate'); $('top-k').value = '5'; fire('top-k', 'change'); fire('clear-fields');
+  const firstField = document.querySelector('#field-options input'); firstField.checked = true; firstField.dispatchEvent(new window.Event('change', { bubbles: true }));
+  async function evaluateSnapshot() {
+    fire('evaluate-button'); await until(() => !$('evaluate-button').disabled, 'edge-case evaluation');
+    assert(!$('evaluate-status').classList.contains('error')); fire('export-evaluation-json'); return JSON.parse(await downloads.at(-1).blob.text());
+  }
+  const singleField = await evaluateSnapshot(); assert.equal(singleField.fields.length, 1);
+  assertAblation('expanded', 'ndcg', singleField); assertAblation('raw', 'ndcg', singleField);
+  const rowNames = [...document.querySelectorAll('.ablation-svg-label')].map(node => node.textContent);
+  assert(rowNames.includes('原始文档')); assert(rowNames.some(name => name.startsWith('移除') && name.includes('仅原始文档')));
+  fire('clear-fields'); const noFields = await evaluateSnapshot(); assert.equal(noFields.fields.length, 0);
+  assertAblation('expanded', 'ndcg', noFields); assertAblation('raw', 'ndcg', noFields);
+  assert([...document.querySelectorAll('.ablation-svg-value')].every(node => node.textContent === '0.000'));
+  $('enable-ablation').checked = false; fire('enable-ablation', 'change'); await evaluateSnapshot();
+  assert($('ablation-section').hidden); assert($('ablation-chart-section').hidden); assert.equal(document.querySelectorAll('#ablation-chart svg').length, 0);
+  $('enable-ablation').checked = true; fire('enable-ablation', 'change'); const restored = await evaluateSnapshot();
+  assert(!$('ablation-section').hidden); assertAblation('expanded', 'recall', restored); assertAblation('raw', 'recall', restored);
   assert.equal(pageErrors.length, 0, pageErrors.map(String).join('\n'));
-  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
+  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector and baseline roundtrips', 'saved-snapshot deltas and visible scores', 'single/no-field and disabled ablation', 'Chinese source provenance', 'implementation-matched BM25 explanation', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
 })().catch(error => { process.stderr.write(error.stack + '\n'); process.exitCode = 1; }).finally(() => { if (dom) dom.window.close(); server.kill('SIGTERM'); });
