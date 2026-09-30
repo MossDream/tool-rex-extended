@@ -100,7 +100,7 @@ def main():
         "provenance": "Concepts and field names follow Tool-REX. All tools, descriptions, profiles and questions in this fixture are independently authored teaching examples. Profiles and judgments are intentionally related educational material, not held-out scientific evaluation.",
         "license": "Apache-2.0", "language": "en", "version": "1.0.0",
         "official_repository": "https://github.com/EIT-NLP/Tool-REX",
-        "limitations": ["Small, designed corpus; not representative of the 44,453-tool official candidate pool.", "Hand-authored profile expansions and questions are not an independent test of LLM-generated profiles.", "BM25 lexical baseline; no neural encoder, LLM generation, task execution, or automatic translation."],
+        "limitations": ["Small, designed teaching corpus; not an independent benchmark of official data.", "Hand-authored profile expansions and questions are not an independent test of LLM-generated profiles.", "BM25 lexical baseline; no neural encoder, LLM generation, task execution, or automatic translation."],
         "fields": [
             {"key": "function", "label": "功能描述", "description": "更直观地解释工具能力与输入输出"},
             {"key": "tags", "label": "关键词标签", "description": "补充与功能相关的主题和同义词"},
