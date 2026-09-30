@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const assert = require('node:assert/strict');
+const { webcrypto } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const serverArgs = ['-u', 'app.py', '--port', '0'];
 if (process.env.TOOLREX_DATASET) serverArgs.push('--dataset', process.env.TOOLREX_DATASET);
@@ -55,6 +56,7 @@ function exportSvg(window, selector, filename) {
     beforeParse(window) {
       window.fetch = (url, options) => fetch(new URL(url, base), options);
       window.AbortController = AbortController; window.Blob = Blob;
+      window.TextEncoder = TextEncoder; Object.defineProperty(window.crypto, 'subtle', { value: webcrypto.subtle });
       window.URL.createObjectURL = blob => { const url = `blob:test-${blobs.size}`; blobs.set(url, blob); return url; };
       window.URL.revokeObjectURL = () => {};
       window.HTMLAnchorElement.prototype.click = function () { downloads.push({ name: this.download, blob: blobs.get(this.href) }); };
@@ -74,16 +76,64 @@ function exportSvg(window, selector, filename) {
   assert.equal(window.getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(), '#f2efe7');
   assert.equal(window.getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), '#ad3423');
   assert.equal(window.getComputedStyle($('search-button')).borderRadius, '0');
-  assert.equal($('tab-search').textContent, '查找工具');
-  assert.equal($('search-button').textContent, '看看结果↗');
+  assert.equal($('tab-search').textContent, '工具检索');
+  assert.equal($('search-button').textContent, '检索↗');
   assert(!/·/.test($('dataset-label').textContent), 'data summary uses prose, not label chains');
-  assert(document.querySelector('#raw-results .result-metrics').textContent.includes('找回多少'));
+  assert(document.querySelector('#raw-results .result-metrics').textContent.includes('召回率'));
   assert($('metric-definitions').textContent.includes('NDCG@k'), 'precise definitions stay in the optional explanation');
   assert.equal(document.querySelectorAll('#raw-results .result-card').length, 5);
   assert(document.querySelector('#rank-flow svg'));
   assert(document.querySelectorAll('.flow-path').length >= 5);
   assert(document.querySelectorAll('.query-preset').length >= 2);
   assert(document.querySelector('.evidence-details'), 'lexical evidence disclosure exists');
+  for (const selector of ['#rank-flow-section', '#per-query-section', '#ablation-section', '.run-record', '.evidence-details']) {
+    const details = document.querySelector(selector); assert.equal(details.tagName, 'DETAILS'); assert(!details.open, `${selector} is optional and collapsed`);
+  }
+  assert.equal(document.querySelectorAll('.eyebrow').length, 0, 'no repeated label overlines');
+  assert.equal(document.querySelector('#raw-results .result-name-wrap .result-id'), null, 'technical IDs stay in optional details');
+  assert(document.querySelector('#raw-results .evidence-details .result-id'));
+  assert(document.querySelector('#raw-results .evidence-details .result-footer'));
+  assert.equal($('tab-evaluate').textContent, '检索评估');
+  assert.equal($('tab-profiles').textContent, '工具目录');
+  assert.deepEqual([...document.querySelectorAll('.result-column-header h3')].map(node => node.textContent), ['原始文档', '扩展文档']);
+  assert(!/看看|试试|好不好|只读原文|补充说明后/.test(fs.readFileSync(path.join(root, 'static/index.html'), 'utf8') + fs.readFileSync(path.join(root, 'static/app.js'), 'utf8')), 'UI uses conventional platform terminology');
+  $('rank-flow-section').open = true; assert(document.querySelector('#rank-flow svg')); $('rank-flow-section').open = false;
+
+  assert($('query-input').readOnly, 'query original is read-only and copyable');
+  assert.equal($('example-select').options.length, queries.queries.length, 'every option is an actual query');
+  assert([...$('example-select').options].every(option => option.value), 'no placeholder option');
+  assert.equal($('example-select').value, queries.queries[0].id, 'first actual example is initially selected');
+  assert.equal($('query-input').value, queries.queries[0].text);
+  assert($('show-translations').checked); assert(!$('query-translation').hidden, 'selected English example has a Chinese reading line');
+  const originalQuery = $('query-input').value, translatedQuery = $('query-translation').textContent;
+  assert.notEqual(originalQuery, translatedQuery);
+  assert($('example-select').selectedOptions[0].textContent.includes(translatedQuery));
+  const toolTranslationsExpected = meta.dataset.kind === 'educational' || fs.existsSync(path.join(root, 'static/translations-official.json'));
+  if (toolTranslationsExpected) assert(document.querySelector('#raw-results .result-name-translation'), 'tool name has a Chinese second line');
+  $('show-translations').checked = false; fire('show-translations', 'change');
+  assert($('query-translation').hidden); assert.equal($('query-input').value, originalQuery);
+  assert.equal(document.querySelectorAll('#raw-results .translation-text').length, 0);
+  assert.equal($('example-select').selectedOptions[0].textContent, originalQuery);
+  $('show-translations').checked = true; fire('show-translations', 'change');
+  assert.equal($('query-input').value, originalQuery); assert.equal($('query-translation').textContent, translatedQuery);
+  fire('export-search'); let bilingualExport = JSON.parse(await downloads.at(-1).blob.text());
+  assert.equal(bilingualExport.result.query, originalQuery, 'Chinese reading lines never replace the original query');
+  assert.equal(bilingualExport.dataset.fingerprint, meta.dataset.fingerprint, 'display translations never change the dataset identity');
+  const sortedQueries = [...queries.queries].sort((a, b) => a.text.length - b.text.length || a.id.localeCompare(b.id));
+  const poolSize = Math.min(sortedQueries.length, Math.max(2, Math.ceil(sortedQueries.length / 3)));
+  for (const [key, pool] of [['short', sortedQueries.slice(0, poolSize)], ['long', sortedQueries.slice(-poolSize)]]) {
+    const seen = new Set(); const button = document.querySelector(`[data-preset="${key}"]`); assert(button && !button.closest('details'));
+    for (let index = 0; index < Math.min(4, pool.length + 1); index++) {
+      const previous = $('example-select').value; button.click(); await until(() => !$('search-button').disabled, `${key} preset search`);
+      assert(pool.some(query => query.id === $('example-select').value));
+      if (pool.length > 1) assert.notEqual($('example-select').value, previous, 'repeated clicks select another example');
+      seen.add($('example-select').value);
+    }
+    if (pool.length > 1) assert(seen.size > 1);
+  }
+  const multi = document.querySelector('[data-preset="multi"]'); assert(multi && !multi.closest('details'), 'multi-tool option remains directly available');
+  multi.click(); await until(() => !$('search-button').disabled, 'multi-tool preset');
+  assert(queries.queries.find(query => query.id === $('example-select').value).relevant_ids.length > 1);
   const chartDir = process.env.TOOLREX_CHART_EXPORT_DIR;
   if (chartDir) exportSvg(window, '#rank-flow svg', path.join(chartDir, 'toolrex-rank-flow.svg'));
   fire('clear-fields'); await search();
@@ -91,11 +141,12 @@ function exportSvg(window, selector, filename) {
   assert.deepEqual(result.fields, []);
   assert.deepEqual(result.raw, result.expanded, 'zero fields must match raw exactly');
   assert.equal(document.querySelectorAll('#field-options input:checked').length, 0);
-  $('query-input').value = '<img src=x onerror=alert(1)> totally custom & unjudged'; fire('query-input', 'input'); await search();
-  assert.equal(document.querySelectorAll('#search-summary img').length, 0, 'query rendered as text');
-  assert(document.querySelector('#raw-results .unjudged'));
+  const selectedOriginal = queries.queries.find(query => query.id === $('example-select').value).text;
+  $('query-input').value = '<img src=x onerror=alert(1)> programmatic mutation'; await search();
+  assert.equal($('query-input').value, selectedOriginal, 'search uses only the selected example, even after programmatic text mutation');
   fire('export-search'); result = JSON.parse(await downloads.at(-1).blob.text()).result;
-  assert.equal(result.raw.metrics, null); assert.equal(result.expanded.metrics, null);
+  assert.equal(result.query, selectedOriginal);
+  assert.equal(document.querySelectorAll('#search-summary img').length, 0, 'query rendering remains text-only');
   $('top-k').value = '20'; fire('top-k', 'change'); await search();
   assert.equal(document.querySelectorAll('#raw-results .result-card').length, Math.min(20, meta.dataset.tool_count));
   $('top-k').value = '5'; fire('top-k', 'change'); fire('select-all-fields');
@@ -127,25 +178,34 @@ function exportSvg(window, selector, filename) {
   fire('tab-search'); document.querySelector('.result-name').click();
   await until(() => document.querySelector('#dialog-content .detail-section'), 'tool detail dialog'); assert($('detail-dialog').open);
   fire('close-dialog'); assert(!$('detail-dialog').open);
-  fire('dataset-info'); assert($('dialog-title').textContent); fire('close-dialog');
+  // A changed source document must not receive an old display translation.
+  const sourceFetch = window.fetch;
+  window.fetch = async (url, options) => { const response = await sourceFetch(url, options); if (String(url).startsWith('/api/tool?')) { const data = await response.json(); data.description = 'Source content changed for guard validation'; return { ok: true, status: 200, json: async () => data }; } return response; };
+  document.querySelector('.result-name').click(); await until(() => document.querySelector('#dialog-content .detail-section'), 'source guard dialog');
+  assert.equal(document.querySelectorAll('#dialog-content .translation-text').length, 0, 'mismatched original text never reuses a translation');
+  fire('close-dialog'); window.fetch = sourceFetch;
+  fire('dataset-info'); assert.equal($('dialog-title').textContent, '数据来源'); assert(!/官方 Tool-REX ·/.test($('dialog-title').textContent)); fire('close-dialog');
   fire('methodology-toggle'); assert(!$('methodology-content').hidden);
   document.querySelector('#tab-search').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
   assert.equal($('tab-evaluate').getAttribute('aria-selected'), 'true');
-  // Deliberately issue an invalid query to check user-facing error recovery.
-  fire('tab-search'); $('query-input').value = '!!!'; fire('query-input', 'input'); fire('search-form', 'submit');
-  await until(() => !$('search-button').disabled, 'error response');
-  assert($('search-status').classList.contains('error')); assert($('search-status').textContent.includes('检索失败'));
-  // Even a response that resolves after cancellation must not overwrite a newer query.
-  const originalFetch = window.fetch; let delayed = false;
+  // Network errors remain recoverable without exposing custom-query editing.
+  fire('tab-search'); const originalFetch = window.fetch;
+  window.fetch = async (url, options) => { if (url === '/api/search') throw new TypeError('Failed to fetch'); return originalFetch(url, options); };
+  fire('search-form', 'submit'); await until(() => !$('search-button').disabled, 'network error response');
+  assert($('search-status').classList.contains('error')); assert($('search-status').textContent.includes('无法连接本地服务'));
+  window.fetch = originalFetch; await search();
+  // Even a response that resolves after cancellation must not overwrite a newer selected example.
+  let delayed = false;
   window.fetch = async (url, options) => { const response = await originalFetch(url, options); if (url === '/api/search' && !delayed) { delayed = true; await new Promise(resolve => setTimeout(resolve, 120)); } return response; };
-  $('query-input').value = 'old query response'; fire('query-input', 'input'); fire('search-form', 'submit');
+  const oldQuery = queries.queries[0], newQuery = queries.queries[1];
+  $('example-select').value = oldQuery.id; fire('example-select', 'change'); fire('search-form', 'submit');
   await new Promise(resolve => setTimeout(resolve, 35));
-  $('query-input').value = 'new query response'; fire('query-input', 'input'); fire('search-form', 'submit');
-  await until(() => !$('search-button').disabled && $('search-summary').textContent.includes('new query response'), 'newest result');
+  $('example-select').value = newQuery.id; fire('example-select', 'change'); fire('search-form', 'submit');
+  await until(() => !$('search-button').disabled && $('search-summary').textContent.includes(newQuery.text), 'newest result');
   await new Promise(resolve => setTimeout(resolve, 150));
-  assert($('search-summary').textContent.includes('new query response'));
-  assert(!$('search-summary').textContent.includes('old query response'));
+  assert($('search-summary').textContent.includes(newQuery.text));
+  assert(!$('search-summary').textContent.includes(oldQuery.text));
   window.fetch = originalFetch;
   assert.equal(pageErrors.length, 0, pageErrors.map(String).join('\n'));
-  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'editorial layout semantics and plain labels', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'unjudged metrics and XSS-safe text', 'Top 20', 'batch and ablation SVG', 'metric selector', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
+  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
 })().catch(error => { process.stderr.write(error.stack + '\n'); process.exitCode = 1; }).finally(() => { if (dom) dom.window.close(); server.kill('SIGTERM'); });
