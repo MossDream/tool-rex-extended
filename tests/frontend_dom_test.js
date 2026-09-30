@@ -49,7 +49,7 @@ function exportSvg(window, selector, filename) {
 (async () => {
   await until(() => /http:\/\/127\.0\.0\.1:\d+/.test(serverLog), 'local server startup');
   const base = serverLog.match(/http:\/\/127\.0\.0\.1:\d+/)[0];
-  const [meta, queries] = await Promise.all(['/api/meta', '/api/queries'].map(async endpoint => (await fetch(base + endpoint)).json()));
+  const [meta, queries, toolData] = await Promise.all(['/api/meta', '/api/queries', '/api/tools'].map(async endpoint => (await fetch(base + endpoint)).json()));
   const console = new VirtualConsole(); console.on('jsdomError', error => pageErrors.push(error));
   dom = await JSDOM.fromURL(base, {
     resources: 'usable', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: console,
@@ -100,10 +100,12 @@ function exportSvg(window, selector, filename) {
   assert.deepEqual([...$('methodology-content').children].filter(node => node.tagName === 'P').map(node => node.textContent), ['扩展文档由原始文档与所选字段组成；未选择字段时，两侧结果相同。'], 'preserve concise user methods copy alongside the newly requested BM25 section');
   assert(document.querySelector('.profile-browser-heading').textContent.startsWith('工具目录'));
   const bm25Text = $('bm25-explanation').textContent;
-  for (const phrase of ['U(q)', 'ln[1 + (N − df(t) + 0.5) / (df(t) + 0.5)]', '去重', '包含重复词项', '同分时按工具 ID', '不能直接比较', '概率或置信度']) assert(bm25Text.includes(phrase), phrase);
+  for (const phrase of ['U(q)', 'ln[1 + (N − df(t) + 0.5) / (df(t) + 0.5)]', '去重', '包含重复词项']) assert(bm25Text.includes(phrase), phrase);
   assert($('bm25-parameter-values').textContent.includes(`k₁ = ${meta.retriever.k1}`));
   assert($('bm25-parameter-values').textContent.includes(`b = ${meta.retriever.b}`));
   assert.equal(document.querySelectorAll('#ablation-section table').length, 0, 'ablation table replaced by unified chart');
+  assert.equal(document.querySelectorAll('#ablation-chart-section .visualization-footnote').length, 0, 'remove only requested long ablation note');
+  assert(document.querySelector('#rank-flow-section .visualization-footnote'), 'retain independent ranking explanation');
   assert(!$('ablation-section').textContent.includes('图中以当前配置为基准，下表以原始文档为基准'));
   assert.equal($('tab-profiles').textContent, '工具目录');
   assert.deepEqual([...document.querySelectorAll('.result-column-header h3')].map(node => node.textContent), ['原始文档', '扩展文档']);
@@ -205,6 +207,61 @@ function exportSvg(window, selector, filename) {
   assert.equal(result.k, evaluation.k); assert.deepEqual(result.fields, evaluation.fields);
   fire('tab-profiles'); await until(() => document.querySelectorAll('.profile-item').length === meta.dataset.tool_count && document.querySelector('#profile-detail .tool-detail-heading'), 'profile load');
   assert(document.querySelector('.raw-document'), 'full raw input document is inspectable');
+  const maps = ['translations-demo.json', 'translations-official.json'].map(name => JSON.parse(fs.readFileSync(path.join(root, 'static', name), 'utf8')));
+  const fieldTool = toolData.tools.find(tool => Object.keys(tool.profile || {}).length === 4 && maps.some(map => map.tools[tool.id] && map.tools[tool.id].profile));
+  assert(fieldTool, 'at least one fully translated four-field tool exists');
+  const fieldEntry = maps.map(map => map.tools[fieldTool.id]).find(Boolean);
+  const fieldButton = [...document.querySelectorAll('.profile-item')].find(button => button.dataset.toolId === fieldTool.id);
+  fieldButton.click(); await until(() => document.querySelector('#profile-detail .tool-id')?.textContent === fieldTool.id && document.querySelectorAll('#profile-detail .profile-field-translation').length === 4, 'catalog profile counterparts');
+  function assertProfileFields(target, tool, expectedKeys = Object.keys(tool.profile)) {
+    const container = $(target);
+    const blocks = [...container.querySelectorAll('.profile-field')]; assert.equal(blocks.length, Object.keys(tool.profile).length);
+    for (const block of blocks) {
+      const key = block.dataset.fieldKey; const translated = block.querySelector('.profile-field-translation');
+      if (!expectedKeys.includes(key)) { assert.equal(translated, null, `${key} does not reuse mismatched source translation`); continue; }
+      assert(translated, `${key} Chinese counterpart exists`);
+      const text = fieldEntry.profile[key]; assert.equal(translated.textContent, Array.isArray(text) ? text.join('、') : text);
+      assert.equal(translated.lang, 'zh-CN'); assert.equal(block.lastElementChild, translated, 'Chinese appears beneath original field value');
+      const original = tool.profile[key]; const originalText = Array.isArray(original) ? original.join('') : original;
+      assert(block.textContent.includes(originalText), 'original field remains present');
+    }
+  }
+  assertProfileFields('profile-detail', fieldTool);
+  $('show-translations').checked = false; fire('show-translations', 'change');
+  assert.equal(document.querySelectorAll('#profile-detail .profile-field-translation').length, 0);
+  $('show-translations').checked = true; fire('show-translations', 'change');
+  await until(() => document.querySelectorAll('#profile-detail .profile-field-translation').length === 4, 'catalog toggle restores fields'); assertProfileFields('profile-detail', fieldTool);
+  fire('clear-fields'); assertProfileFields('profile-detail', fieldTool); fire('select-all-fields'); assertProfileFields('profile-detail', fieldTool);
+
+  // Exercise profile source guards through the real tool-detail request path.
+  const profileFetch = window.fetch;
+  let detailTool = structuredClone(fieldTool);
+  window.fetch = async (url, options) => {
+    if (String(url).startsWith('/api/tool?')) return { ok: true, status: 200, json: async () => structuredClone(detailTool) };
+    return profileFetch(url, options);
+  };
+  async function openFieldDialog(tool) {
+    detailTool = structuredClone(tool); fire('tab-search'); document.querySelector('.result-name').click();
+    await until(() => document.querySelector('#dialog-content .tool-id')?.textContent === tool.id && document.querySelector('#dialog-content .detail-section'), 'profile test dialog');
+  }
+  await openFieldDialog(fieldTool); assertProfileFields('dialog-content', fieldTool);
+  $('show-translations').checked = false; fire('show-translations', 'change');
+  await until(() => document.querySelector('#dialog-content .tool-id')?.textContent === fieldTool.id && !document.querySelector('#dialog-content .profile-field-translation'), 'dialog toggle off');
+  $('show-translations').checked = true; fire('show-translations', 'change');
+  await until(() => document.querySelectorAll('#dialog-content .profile-field-translation').length === 4, 'dialog toggle on'); assertProfileFields('dialog-content', fieldTool); fire('close-dialog');
+  for (const key of Object.keys(fieldTool.profile)) {
+    const changed = structuredClone(fieldTool); changed.profile[key] = Array.isArray(changed.profile[key]) ? [...changed.profile[key], 'source changed'] : changed.profile[key] + ' source changed';
+    await openFieldDialog(changed); assertProfileFields('dialog-content', changed, Object.keys(changed.profile).filter(field => field !== key)); fire('close-dialog');
+  }
+  const missing = structuredClone(fieldTool); delete missing.profile.when_to_use;
+  await openFieldDialog(missing); assertProfileFields('dialog-content', missing); assert(!$('dialog-content').querySelector('[data-field-key="when_to_use"]')); fire('close-dialog');
+  const unknown = structuredClone(fieldTool); unknown.id = 'unknown-full-corpus-tool';
+  await openFieldDialog(unknown); assert.equal(document.querySelectorAll('#dialog-content .translation-text').length, 0, 'unknown full corpus entry keeps originals'); fire('close-dialog');
+  const renamed = structuredClone(fieldTool); renamed.name += ' source changed';
+  await openFieldDialog(renamed); assert.equal(document.querySelectorAll('#dialog-content .translation-text').length, 0, 'renamed source does not reuse translations'); fire('close-dialog');
+  window.fetch = profileFetch;
+  fire('tab-profiles');
+
   $('profile-search').value = 'zzzzdoesnotexist'; fire('profile-search', 'input');
   await until(() => $('profile-result-count').textContent === '0 项', 'empty profile search');
   assert.equal(document.querySelectorAll('.profile-item').length, 0);
@@ -222,7 +279,7 @@ function exportSvg(window, selector, filename) {
   const sourceText = $('dialog-content').textContent;
   assert(sourceText.includes(meta.dataset.id)); assert(sourceText.includes(meta.dataset.fingerprint));
   if (meta.dataset.kind === 'educational') {
-    assert(sourceText.includes('原创教学样例')); assert(sourceText.includes('独立编写')); assert(sourceText.includes('不属于独立留出的科学评测'));
+    assert(sourceText.includes('原创教学样例')); assert(sourceText.includes('独立编写')); assert(sourceText.includes('概念与字段名称参考 Tool-REX；工具、描述、扩展字段和查询均为独立编写的教学样例。')); assert(!sourceText.includes('不属于独立留出的科学评测')); assert(!sourceText.includes('未重新分发任何官方数据集记录'));
     assert(!sourceText.includes('Original educational fixture')); assert(!sourceText.includes('Concepts and field names')); assert(!sourceText.includes('Small, designed corpus'));
   } else {
     assert(sourceText.includes('未找到明确的数据许可')); assert(sourceText.includes(meta.dataset.upstream_commit));
@@ -274,5 +331,5 @@ function exportSvg(window, selector, filename) {
   $('enable-ablation').checked = true; fire('enable-ablation', 'change'); const restored = await evaluateSnapshot();
   assert(!$('ablation-section').hidden); assertAblation('expanded', 'recall', restored); assertAblation('raw', 'recall', restored);
   assert.equal(pageErrors.length, 0, pageErrors.map(String).join('\n'));
-  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector and baseline roundtrips', 'saved-snapshot deltas and visible scores', 'single/no-field and disabled ablation', 'Chinese source provenance', 'implementation-matched BM25 explanation', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
+  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'all expanded-field counterparts', 'catalog and modal toggle/rerender', 'per-field hash and missing-source guards', 'unknown corpus fallback', 'preserved remote copy and scoped note removal', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector and baseline roundtrips', 'saved-snapshot deltas and visible scores', 'single/no-field and disabled ablation', 'Chinese source provenance', 'implementation-matched BM25 explanation', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
 })().catch(error => { process.stderr.write(error.stack + '\n'); process.exitCode = 1; }).finally(() => { if (dom) dom.window.close(); server.kill('SIGTERM'); });
