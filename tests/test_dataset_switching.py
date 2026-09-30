@@ -116,6 +116,10 @@ class DatasetSwitchingTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertEqual(headers["X-Dataset-Fingerprint"], fingerprint)
                 self.assertEqual(result["queries"][0]["id"], f"{key}-query")
+                expected_ids = result["queries"][0]["relevant_ids"]
+                self.assertEqual([tool["id"] for tool in result["queries"][0]["relevant_tools"]], expected_ids)
+                for tool in result["queries"][0]["relevant_tools"]:
+                    self.assertEqual(tool["name"], Dataset(self.directories[key]).tool_by_id[tool["id"]]["name"])
                 status, result, headers = self.request("GET", f"/api/tools?dataset={key}&q=forecast", include_headers=True)
                 self.assertEqual(status, 200)
                 self.assertEqual(headers["X-Dataset-Fingerprint"], fingerprint)

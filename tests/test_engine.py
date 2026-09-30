@@ -22,6 +22,42 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(len(self.dataset.fingerprint), 64)
         self.assertEqual(self.dataset.manifest["kind"], "educational")
 
+    def test_reference_tool_names_match_positive_qrels(self):
+        for query in self.engine.queries():
+            with self.subTest(query=query["id"]):
+                expected_ids = [tool_id for tool_id, relevance in self.dataset.qrels(query["id"]).items()
+                                if relevance > 0]
+                self.assertEqual(query["relevant_ids"], expected_ids)
+                self.assertEqual([tool["id"] for tool in query["relevant_tools"]], expected_ids)
+                for tool in query["relevant_tools"]:
+                    self.assertEqual(set(tool), {"id", "name", "description"})
+                    self.assertEqual(tool, {key: self.dataset.tool_by_id[tool["id"]][key] for key in tool})
+
+    def test_reference_tools_exclude_zero_relevance_labels(self):
+        dataset = copy.deepcopy(self.dataset)
+        query = dataset.queries[0]
+        tool_id = next(tool["id"] for tool in dataset.tools
+                       if tool["id"] not in {label["id"] for label in query["labels"]})
+        query["labels"].append({"id": tool_id, "relevance": 0})
+        row = Engine(dataset).queries()[0]
+        self.assertNotIn(tool_id, row["relevant_ids"])
+        self.assertNotIn(tool_id, [tool["id"] for tool in row["relevant_tools"]])
+
+    def test_reference_display_rows_cannot_change_retrieval_inputs(self):
+        dataset = copy.deepcopy(self.dataset)
+        engine = Engine(dataset)
+        original_tools, original_queries = copy.deepcopy(dataset.tools), copy.deepcopy(dataset.queries)
+        before = engine.search(query=dataset.queries[0]["text"])
+        row = engine.queries()[0]
+        row["relevant_tools"][0]["name"] = "altered reference name"
+        row["relevant_tools"][0]["description"] = "altered reference description"
+        row["relevant_ids"].clear()
+        after = engine.search(query=dataset.queries[0]["text"])
+        self.assertEqual(dataset.tools, original_tools)
+        self.assertEqual(dataset.queries, original_queries)
+        self.assertEqual(before["raw"], after["raw"])
+        self.assertEqual(before["expanded"], after["expanded"])
+
     def test_rank_positions_are_actual_full_rankings(self):
         result = self.engine.search(query="cheap plane journey", k=3, fields=["when_to_use"])
         full_raw = {r["id"]: r["rank"] for r in self.engine.index(()).search("cheap plane journey", 48)}

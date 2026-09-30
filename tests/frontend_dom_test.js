@@ -15,12 +15,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const assert = require('node:assert/strict');
-const { webcrypto } = require('node:crypto');
+const { webcrypto, createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const serverArgs = ['-u', 'app.py', '--port', '0'];
 if (process.env.TOOLREX_DATASET) serverArgs.push('--dataset', process.env.TOOLREX_DATASET);
 const server = spawn(process.env.PYTHON || 'python', serverArgs, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
-const pageErrors = [], downloads = [], blobs = new Map();
+const pageErrors = [], downloads = [], searchPayloads = [], blobs = new Map();
 let serverLog = '', dom;
 server.stdout.on('data', chunk => { serverLog += chunk; });
 server.stderr.on('data', chunk => { if (!String(chunk).includes('HTTP/1.1')) process.stderr.write(chunk); });
@@ -54,7 +54,10 @@ function exportSvg(window, selector, filename) {
   dom = await JSDOM.fromURL(base, {
     resources: 'usable', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: console,
     beforeParse(window) {
-      window.fetch = (url, options) => fetch(new URL(url, base), options);
+      window.fetch = (url, options) => {
+        if (/^\/api\/search(?:\?|$)/.test(String(url)) && options && options.body) searchPayloads.push(JSON.parse(options.body));
+        return fetch(new URL(url, base), options);
+      };
       window.AbortController = AbortController; window.Blob = Blob;
       window.TextEncoder = TextEncoder; Object.defineProperty(window.crypto, 'subtle', { value: webcrypto.subtle });
       window.URL.createObjectURL = blob => { const url = `blob:test-${blobs.size}`; blobs.set(url, blob); return url; };
@@ -78,7 +81,8 @@ function exportSvg(window, selector, filename) {
   assert.equal(window.getComputedStyle($('search-button')).borderRadius, '0');
   assert.equal($('tab-search').textContent, '工具检索');
   assert.equal($('search-button').textContent, '检索↗');
-  assert(!/·/.test($('dataset-label').textContent), 'data summary uses prose, not label chains');
+  assert.equal($('dataset-label'), null, 'dataset name appears only in the selector, not repeated beside it');
+  assert.deepEqual([...document.querySelector('.dataset-name').children].map(node => node.tagName), ['LABEL', 'SELECT']);
   assert(document.querySelector('#raw-results .result-metrics').textContent.includes('召回率'));
   assert($('metric-definitions').textContent.includes('NDCG@k'), 'precise definitions stay in the optional explanation');
   assert.equal(document.querySelectorAll('#raw-results .result-card').length, 5);
@@ -117,6 +121,30 @@ function exportSvg(window, selector, filename) {
   assert([...$('example-select').options].every(option => option.value), 'no placeholder option');
   assert.equal($('example-select').value, queries.queries[0].id, 'first actual example is initially selected');
   assert.equal($('query-input').value, queries.queries[0].text);
+  const toolById = new Map(toolData.tools.map(tool => [tool.id, tool]));
+  const nameMaps = ['demo', 'official'].map(name => JSON.parse(fs.readFileSync(path.join(root, `static/translations-${name}.json`), 'utf8')));
+  function assertReferenceTools(query, tools = toolById) {
+    const names = [...document.querySelectorAll('#query-judgment .query-reference-tool')];
+    assert.equal(document.querySelector('#query-judgment .query-judgment-count').textContent, `已标注 ${query.relevant_ids.length} 个相关工具：`);
+    assert.deepEqual(names.map(node => node.dataset.toolId), query.relevant_ids, 'reference answers come from this example’s positive qrels, never Top-K');
+    names.forEach(node => {
+      const tool = tools.get(node.dataset.toolId); assert(tool);
+      const translated = nameMaps.map(map => (map.tools || {})[tool.id]).find(item => item && item.source_name === tool.name && (item.source_description === tool.description || item.source_description_sha256 === createHash('sha256').update(tool.description).digest('hex')));
+      const showChinese = $('show-translations').checked && translated && translated.name !== (tool.name || tool.id);
+      assert.equal(node.textContent, (tool.name || tool.id) + (showChinese ? `（${translated.name}）` : ''));
+      if (showChinese) assert.equal(node.querySelector('.query-reference-translation').lang, 'zh-CN');
+    });
+    assert.equal(document.querySelectorAll('#query-judgment img, #query-judgment script, #query-judgment .result-card').length, 0);
+  }
+  for (const query of queries.queries) {
+    assert.deepEqual(query.relevant_tools, query.relevant_ids.map(id => Object.fromEntries(['id', 'name', 'description'].map(key => [key, toolById.get(id)[key]]))));
+    $('example-select').value = query.id; fire('example-select', 'change'); assertReferenceTools(query);
+  }
+  $('example-select').value = queries.queries[0].id; fire('example-select', 'change');
+  assertReferenceTools(queries.queries[0]);
+  assert(document.querySelector('#query-judgment .query-reference-translation'), 'reference answers include available Chinese names');
+  assert.equal(window.getComputedStyle(document.querySelector('.query-reference-tool')).overflowWrap, 'anywhere', 'long reference names can wrap');
+  assert.equal(window.getComputedStyle($('query-judgment')).minWidth, '0', 'reference list can shrink beside the search control');
   assert($('show-translations').checked); assert(!$('query-translation').hidden, 'selected English example has a Chinese reading line');
   const originalQuery = $('query-input').value, translatedQuery = $('query-translation').textContent;
   assert.notEqual(originalQuery, translatedQuery);
@@ -132,12 +160,15 @@ function exportSvg(window, selector, filename) {
     assert.equal(Number(chinese.getAttribute('y')) - Number(group.querySelector('.flow-tool-label').getAttribute('y')), 16, 'Chinese line is below source name');
   }
   $('show-translations').checked = false; fire('show-translations', 'change');
+  assertReferenceTools(queries.queries[0]);
+  assert.equal(document.querySelectorAll('#query-judgment .query-reference-translation').length, 0);
   assert($('query-translation').hidden); assert.equal($('query-input').value, originalQuery);
   assert.equal(document.querySelectorAll('#raw-results .translation-text').length, 0);
   assert.equal(document.querySelectorAll('#rank-flow .flow-tool-translation').length, 0);
   assert(Number(document.querySelector('#rank-flow svg').getAttribute('viewBox').split(' ')[3]) < bilingualGraphHeight, 'single-language graph returns to compact rows');
   assert.equal($('example-select').selectedOptions[0].textContent, originalQuery);
   $('show-translations').checked = true; fire('show-translations', 'change');
+  assertReferenceTools(queries.queries[0]);
   assert.equal($('query-input').value, originalQuery); assert.equal($('query-translation').textContent, translatedQuery);
   assert(document.querySelector('#rank-flow .flow-tool-translation'), 'toggle restores graph translations');
   // Even a matching ID must not attach a translated graph label to changed source text.
@@ -157,6 +188,7 @@ function exportSvg(window, selector, filename) {
   fire('export-search'); let bilingualExport = JSON.parse(await downloads.at(-1).blob.text());
   assert.equal(bilingualExport.result.query, originalQuery, 'Chinese reading lines never replace the original query');
   assert.equal(bilingualExport.dataset.fingerprint, meta.dataset.fingerprint, 'display translations never change the dataset identity');
+  assert.deepEqual(bilingualExport.dataset, meta.dataset, 'all provenance fields remain in JSON exports despite source-dialog simplification');
   const sortedQueries = [...queries.queries].sort((a, b) => a.text.length - b.text.length || a.id.localeCompare(b.id));
   const poolSize = Math.min(sortedQueries.length, Math.max(2, Math.ceil(sortedQueries.length / 3)));
   for (const [key, pool] of [['short', sortedQueries.slice(0, poolSize)], ['long', sortedQueries.slice(-poolSize)]]) {
@@ -164,6 +196,7 @@ function exportSvg(window, selector, filename) {
     for (let index = 0; index < Math.min(4, pool.length + 1); index++) {
       const previous = $('example-select').value; button.click(); await until(() => !$('search-button').disabled, `${key} preset search`);
       assert(pool.some(query => query.id === $('example-select').value));
+      assertReferenceTools(queries.queries.find(query => query.id === $('example-select').value));
       if (pool.length > 1) assert.notEqual($('example-select').value, previous, 'repeated clicks select another example');
       seen.add($('example-select').value);
     }
@@ -172,6 +205,7 @@ function exportSvg(window, selector, filename) {
   const multi = document.querySelector('[data-preset="multi"]'); assert(multi && !multi.closest('details'), 'multi-tool option remains directly available');
   multi.click(); await until(() => !$('search-button').disabled, 'multi-tool preset');
   assert(queries.queries.find(query => query.id === $('example-select').value).relevant_ids.length > 1);
+  assertReferenceTools(queries.queries.find(query => query.id === $('example-select').value));
   const chartDir = process.env.TOOLREX_CHART_EXPORT_DIR;
   if (chartDir) exportSvg(window, '#rank-flow svg', path.join(chartDir, 'toolrex-rank-flow.svg'));
   fire('clear-fields'); await search();
@@ -374,15 +408,19 @@ function exportSvg(window, selector, filename) {
   assert(!sourceHelp.textContent.includes('--full-corpus'));
   const sourceText = $('dialog-content').textContent;
   assert(sourceText.includes(meta.dataset.id)); assert(sourceText.includes(meta.dataset.fingerprint));
+  const sourceLabels = [...document.querySelectorAll('.source-provenance dt')].map(node => node.textContent);
+  assert.deepEqual(sourceLabels, [['数据标识', meta.dataset.id], ['来源', meta.dataset.source], ['上游提交', meta.dataset.upstream_commit], ['版本', meta.dataset.version], ['数据指纹（SHA-256）', meta.dataset.fingerprint]].filter(([, value]) => value !== undefined && value !== null && value !== '').map(([label]) => label));
+  for (const removed of ['处理方式', '查询选取', '候选工具选取', '原始文档基线', '扩展字段异常处理', '使用限制', '许可说明', '官方项目仓库', '任务标识', '来源文件与校验信息', '指标由当前本地数据计算；数据范围与相关性标注以本页记录为准。']) assert(!sourceText.includes(removed), removed);
+  assert.equal(document.querySelectorAll('.source-records, .source-record, .source-note').length, 0);
   if (meta.dataset.kind === 'educational') {
-    assert(sourceText.includes('原创教学样例')); assert(sourceText.includes('独立编写')); assert(sourceText.includes('概念与字段名称参考 Tool-REX；工具、描述、扩展字段和查询均为独立编写的教学样例。')); assert(!sourceText.includes('不属于独立留出的科学评测')); assert(!sourceText.includes('未重新分发任何官方数据集记录'));
+    assert(sourceText.includes('原创教学样例')); assert(sourceText.includes('独立编写')); assert(!sourceText.includes('概念与字段名称参考 Tool-REX；工具、描述、扩展字段和查询均为独立编写的教学样例。')); assert(!sourceText.includes('不属于独立留出的科学评测')); assert(!sourceText.includes('未重新分发任何官方数据集记录'));
     assert(!sourceText.includes('Original educational fixture')); assert(!sourceText.includes('Concepts and field names')); assert(!sourceText.includes('Small, designed corpus'));
   } else {
-    assert(sourceText.includes('未找到明确的数据许可')); assert(sourceText.includes(meta.dataset.upstream_commit));
+    assert(!sourceText.includes('未找到明确的数据许可')); assert(sourceText.includes(meta.dataset.upstream_commit));
     assert(!sourceText.includes('No explicit dataset license')); assert(!sourceText.includes('Retain original tool'));
     for (const source of meta.dataset.sources || []) {
-      assert(sourceText.includes(source.revision)); assert(sourceText.includes(source.sha256)); assert(sourceText.includes(source.file));
-      assert([...$('dialog-content').querySelectorAll('a')].some(link => link.getAttribute('href') === source.url));
+      assert(!sourceText.includes(source.sha256));
+      assert(![...$('dialog-content').querySelectorAll('a')].some(link => link.getAttribute('href') === source.url));
     }
   }
   fire('close-dialog');
@@ -448,6 +486,7 @@ function exportSvg(window, selector, filename) {
     $('dataset-select').value = key; fire('dataset-select', 'change');
     assert($('export-search').disabled); assert($('export-evaluation-json').disabled);
     assert($('evaluation-content').hidden); assert.equal($('profile-list').children.length, 0);
+    assert.equal(document.querySelectorAll('#query-judgment .query-reference-tool').length, 0, 'switching clears old reference answers immediately');
     await until(() => !$('search-button').disabled && $('search-summary').textContent.length > 0, 'dataset ' + key);
     assert.equal(Number($('tool-count').textContent), datasetMeta[key].dataset.tool_count);
     assert.equal($('example-select').options.length, datasetMeta[key].dataset.query_count);
@@ -455,6 +494,9 @@ function exportSvg(window, selector, filename) {
     fire('export-search'); const exported = JSON.parse(await downloads.at(-1).blob.text());
     assert.equal(exported.dataset.fingerprint, datasetMeta[key].dataset.fingerprint);
     assert.equal(exported.result.dataset.fingerprint, exported.dataset.fingerprint);
+    const selected = (await (await fetch(base + '/api/queries?dataset=' + key)).json()).queries.find(query => query.id === $('example-select').value);
+    const tools = new Map((await (await fetch(base + '/api/tools?dataset=' + key)).json()).tools.map(tool => [tool.id, tool]));
+    assertReferenceTools(selected, tools);
   }
   await switchDataset('demo');
   if (datasetMeta.official) {
@@ -544,6 +586,35 @@ function exportSvg(window, selector, filename) {
   await until(() => $('profiles-status').classList.contains('error'), 'mismatched detail rejected');
   assert($('profiles-status').textContent.includes('数据文件已更新')); assert.equal($('profile-detail').textContent, beforeMismatchedDetail);
   window.fetch = originalFetch;
+  // Query reference names are plain display text and use the same source guard
+  // as every other Chinese tool-name surface.
+  let changedReference;
+  window.fetch = async (url, options) => {
+    const response = await originalFetch(url, options);
+    if (url.startsWith('/api/queries?dataset=demo')) {
+      const data = await response.json(); const query = data.queries[0];
+      changedReference = { id: query.relevant_ids[0], query: query.text, name: '<img src=x onerror=alert(1)> changed reference' };
+      query.relevant_tools[0].name = changedReference.name;
+      query.relevant_tools[0].description += ' changed reference source';
+      query.relevant_tools.push({ id: 'not-in-positive-qrels', name: 'must stay hidden', description: '' });
+      return { ok: response.ok, status: response.status, headers: response.headers, json: async () => data };
+    }
+    return response;
+  };
+  $('dataset-select').value = 'demo'; fire('dataset-select', 'change');
+  await until(() => !$('search-button').disabled && document.querySelector('#query-judgment .query-reference-tool'), 'reference source guard');
+  const changedName = document.querySelector('#query-judgment .query-reference-tool');
+  assert.equal(changedName.dataset.toolId, changedReference.id);
+  assert.equal(changedName.textContent, changedReference.name);
+  assert.equal(changedName.querySelector('.query-reference-translation'), null, 'changed reference source rejects stale Chinese translation');
+  assert.equal(document.querySelectorAll('#query-judgment img, #query-judgment script').length, 0, 'reference names are never interpreted as HTML');
+  assert(!$('query-judgment').textContent.includes('must stay hidden'), 'only positive relevant_ids select reference tools');
+  fire('export-search'); const guardedReferenceResult = JSON.parse(await downloads.at(-1).blob.text()).result;
+  assert.equal(guardedReferenceResult.query, changedReference.query, 'reference answers do not enter the retrieval query');
+  const referenceBaseline = await (await fetch(base + '/api/search?dataset=demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(searchPayloads.at(-1)) })).json();
+  assert.deepEqual(guardedReferenceResult.raw, referenceBaseline.raw);
+  assert.deepEqual(guardedReferenceResult.expanded, referenceBaseline.expanded);
+  window.fetch = originalFetch;
   window.fetch = async (url, options) => url === '/api/datasets'
     ? new Response(JSON.stringify({ ...catalog, datasets: catalog.datasets.map(item => item.key === 'official' ? { ...item, available: false, error: '官方数据集未导入' } : item) }), { status: 200 }) : originalFetch(url, options);
   await switchDataset('demo');
@@ -552,6 +623,8 @@ function exportSvg(window, selector, filename) {
   assert(!$('dataset-availability').textContent.includes('导入命令'));
   window.fetch = originalFetch;
   await until(() => !$('profile-detail').hasAttribute('aria-busy') && !$('profiles-status').classList.contains('busy'), 'final catalog settled');
+  assert(searchPayloads.length > 0);
+  for (const payload of searchPayloads) assert.deepEqual(Object.keys(payload).sort(), ['fields', 'k', 'query', 'query_id'], 'reference descriptors never enter retrieval request payloads');
   assert.equal(pageErrors.length, 0, pageErrors.map(String).join('\n'));
-  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'all expanded-field counterparts', 'catalog and modal toggle/rerender', 'per-field hash and missing-source guards', 'unknown translation fallback', 'preserved remote copy and scoped note removal', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector and baseline roundtrips', 'saved-snapshot deltas and visible scores', 'single/no-field and disabled ablation', 'Chinese source provenance', 'implementation-matched BM25 explanation', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'catalog hides methodology and preserves disclosure state', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs', 'live dataset roundtrips and fingerprint-correct exports', 'pending retrieval evaluation tools details and dialog invalidation', 'rapid initialization races', 'unavailable dataset and teaching fallback', 'reimport metadata query and detail fingerprint guards', 'bilingual rank graph labels and geometry', 'rank graph translation source guards', 'bilingual evaluation queries and source guards', 'translated category toggle', 'Chinese catalog name description and source-guard filtering', 'structured source import guidance and safe macOS certificate help'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
+  process.stdout.write(JSON.stringify({ status: 'PASS', dataset: meta.dataset.id, tools: meta.dataset.tool_count, queries: queries.queries.length, checks: ['real HTTP API and static resources', 'Chinese platform terminology and progressive disclosure', 'evaluated row preserves its configuration', 'initial comparison', 'rank-flow SVG', 'lexical evidence', 'zero-field identity', 'bilingual display and original-query preservation', 'translation source guards', 'all expanded-field counterparts', 'catalog and modal toggle/rerender', 'per-field hash and missing-source guards', 'unknown translation fallback', 'preserved remote copy and scoped note removal', 'cycling short/long and multi-tool presets', 'example-only query selection and safe text', 'Top 20', 'batch and ablation SVG', 'metric selector and baseline roundtrips', 'saved-snapshot deltas and visible scores', 'single/no-field and disabled ablation', 'simplified source provenance with unchanged exports', 'implementation-matched BM25 explanation', 'profile filter and stale-detail clearing', 'full original raw_text', 'tool and source dialogs', 'keyboard tabs', 'catalog hides methodology and preserves disclosure state', 'error state recovery', 'out-of-order response protection', 'JSON and CSV blobs', 'live dataset roundtrips and fingerprint-correct exports', 'pending retrieval evaluation tools details and dialog invalidation', 'rapid initialization races', 'unavailable dataset and teaching fallback', 'reimport metadata query and detail fingerprint guards', 'bilingual rank graph labels and geometry', 'rank graph translation source guards', 'bilingual evaluation queries and source guards', 'translated category toggle', 'Chinese catalog name description and source-guard filtering', 'structured source import guidance and safe macOS certificate help', 'qrels reference names for every example and dataset', 'reference Chinese toggle and source guards', 'reference text safety and retrieval isolation'], downloads: downloads.map(item => item.name), chart_exports: chartDir || null, browser_layout_verified: false }, null, 2) + '\n');
 })().catch(error => { process.stderr.write(error.stack + '\n'); process.exitCode = 1; }).finally(() => { if (dom) dom.window.close(); server.kill('SIGTERM'); });
