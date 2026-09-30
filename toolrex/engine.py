@@ -44,7 +44,17 @@ class Engine:
         return BM25Index({tool["id"]: document_text(tool, fields) for tool in self.dataset.tools})
 
     def queries(self):
-        return [{"id": query["id"], "text": query["text"], "relevant_ids": [label["id"] for label in query["labels"] if label["relevance"] > 0]} for query in self.dataset.queries]
+        rows = []
+        for query in self.dataset.queries:
+            relevant_ids = [label["id"] for label in query["labels"] if label["relevance"] > 0]
+            # Display-only reference answers. Keep source descriptions so the
+            # browser can validate its existing Chinese name translations.
+            relevant_tools = [{key: self.dataset.tool_by_id[tool_id][key]
+                               for key in ("id", "name", "description")}
+                              for tool_id in relevant_ids]
+            rows.append({"id": query["id"], "text": query["text"],
+                         "relevant_ids": relevant_ids, "relevant_tools": relevant_tools})
+        return rows
 
     def tools(self, query=""):
         needle = query.casefold().strip()
