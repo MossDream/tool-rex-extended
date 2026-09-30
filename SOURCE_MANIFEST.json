@@ -23,13 +23,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 7433,
-      "sha256": "b0ba2a68c73bc6db635a06b42d66381733fc28d53669bae0f3d58e05a294b57d"
+      "bytes": 8030,
+      "sha256": "a3088541049d9251b249a2427a45fca7228782c4396d0a3bbd6f070d16da4b0f"
     },
     {
       "path": "app.py",
-      "bytes": 1775,
-      "sha256": "e337b4ed3f51a4fbadb24346f11d39f450f4e16241bf16eae5022de0a63f99d2"
+      "bytes": 1966,
+      "sha256": "54a48211f33e012985863b01d916da41b5d2f97483b01d4d2e208e04ac2351c5"
     },
     {
       "path": "data/.gitignore",
@@ -43,8 +43,8 @@
     },
     {
       "path": "data/import_official.py",
-      "bytes": 10922,
-      "sha256": "b16f52285a0adfa4105f8950008e1118bd1bf06cc9f61acc5538cc09922d9666"
+      "bytes": 11882,
+      "sha256": "9261933cec48b142a4bffc3ebe34e87be15731236ab7fec444b43d676697af07"
     },
     {
       "path": "data/manifest.json",
@@ -73,8 +73,8 @@
     },
     {
       "path": "docs/CLASSROOM_WALKTHROUGH.md",
-      "bytes": 3798,
-      "sha256": "d6aba87deef6f2fa9b21da287e7c8a49314ac912aab718704e8a011b97d113f7"
+      "bytes": 4192,
+      "sha256": "4af605c68ce3b426a523c338bb8b107596eac81a60d9c8273bd8685687105dc9"
     },
     {
       "path": "docs/EXPERIMENTS.md",
@@ -88,8 +88,8 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "bytes": 3293,
-      "sha256": "b995bff55af01ab1810acab435db4fbc168fa19d0513dc93bfdae86a13f8cb6d"
+      "bytes": 5097,
+      "sha256": "75e92944d45b1aa3b4db0e0864e6d6843c10cbe06f683bf2cb34e55577898683"
     },
     {
       "path": "docs/experiment_results.json",
@@ -98,8 +98,8 @@
     },
     {
       "path": "evaluate.py",
-      "bytes": 2885,
-      "sha256": "d70fca30d479bb5d0c12e8027fc9fd05b62703efe84de527f5ff68471bcbe76c"
+      "bytes": 3748,
+      "sha256": "94e9347d53350525f3f2497abe28c202aaea164a23b40c7df2a16ae8efdba157"
     },
     {
       "path": "pyproject.toml",
@@ -133,33 +133,43 @@
     },
     {
       "path": "static/app.js",
-      "bytes": 40800,
-      "sha256": "749b1e6b6395b7288f5264f52861ce12200659d671b6388aba5156f6d212fb3c"
+      "bytes": 47331,
+      "sha256": "f2d7b9b15d91f02bc31944fe546d51c90ed2425b4ddcae2405cb14bdc3264af8"
     },
     {
       "path": "static/index.html",
-      "bytes": 13640,
-      "sha256": "884922fc91a0ce88c3a3c1f733af0720c36feb9321e67ac0d3af82b32103f35a"
+      "bytes": 13038,
+      "sha256": "a70700d2e3468ac0b00a3eb47f71042a65b424b6877a831882b2aea016a57c84"
     },
     {
       "path": "static/styles.css",
-      "bytes": 30505,
-      "sha256": "97661d35f15df19372c67ec91b1d270593250915f075cce0f2bca43a5f17bdc6"
+      "bytes": 32852,
+      "sha256": "32ef09d00ecc9475641488c7b8236c6ce362a5ed243a0eccc43574c163d1b179"
+    },
+    {
+      "path": "static/translations-demo.json",
+      "bytes": 31186,
+      "sha256": "446b3f30884f09c10f19991d21fb3074889cb7ac57302f1ba2ccb32397c48e61"
+    },
+    {
+      "path": "static/translations-official.json",
+      "bytes": 104769,
+      "sha256": "31ef7efcd8728cfb6d0512aee716016cf60b7e8555645d4847a60d98242b6eea"
     },
     {
       "path": "tests/README.md",
-      "bytes": 1269,
-      "sha256": "821472586d9c922d1d621646a7cc5035dd43064c04ed01c2b3f8712befd24b45"
+      "bytes": 1644,
+      "sha256": "eb67fab0aa76b35b56ba6b5a014f8897da28c980b92f70423e600ddf2334e0a5"
     },
     {
       "path": "tests/frontend_dom_test.js",
-      "bytes": 12753,
-      "sha256": "6b255057cf4fa84adf60367c75484aaec79cc8c62194b72c8829c1afba7cbaac"
+      "bytes": 18938,
+      "sha256": "002c8919cf96325c4d45eb1b302ccda34784d9c0bbf0908a3f05418edad3c862"
     },
     {
       "path": "tests/test_cli.py",
-      "bytes": 484,
-      "sha256": "607c16f712b4cd73286d1778ffe8ee9864574d7e4d3391bc2e267598174b1de2"
+      "bytes": 13011,
+      "sha256": "613ee9248104db6997b65c2db54815c37aa7280c5b4cb8b2e8acc55a06f0fc65"
     },
     {
       "path": "tests/test_engine.py",
@@ -192,6 +202,11 @@
       "sha256": "86495ba0bf76efce99b217f84f44fdc668c76d294fc67485f646b2bf27e71e1a"
     },
     {
+      "path": "tests/test_translations.py",
+      "bytes": 3096,
+      "sha256": "46f118f9038c9605bf660f479bed935e244213429f041a7cdc321c88ea9cde38"
+    },
+    {
       "path": "toolrex/README.md",
       "bytes": 249,
       "sha256": "f983881a543fe0b5c20e4fb8c807a732937de4571852ece0442bf26cebe6b0c3"
@@ -208,13 +223,13 @@
     },
     {
       "path": "toolrex/engine.py",
-      "bytes": 8858,
-      "sha256": "85ec3bf989d92fa68dd4a5c9afb68244fd41931e70a07137da54a1da2f70a5b1"
+      "bytes": 8766,
+      "sha256": "b69487236f3412a8fe6e541d917406641ba8a45531d032c0d504fc567aea4abc"
     },
     {
       "path": "toolrex/metrics.py",
-      "bytes": 2793,
-      "sha256": "f39763d364363e80e1e1a0ef7b45aa1fc4ebba387241ddc1644211ed697df74d"
+      "bytes": 3463,
+      "sha256": "da16020c7f875b1b6603b3fb75d1de9858bb2da3a748590aee5beae02eab465e"
     },
     {
       "path": "toolrex/retrieval.py",
@@ -225,6 +240,11 @@
       "path": "toolrex/server.py",
       "bytes": 4947,
       "sha256": "4e46e94a0e77eef1f9b0c18d161439f7fe5b969984cee7cf0a3897a4447bf472"
+    },
+    {
+      "path": "toolrex/terminal.py",
+      "bytes": 2963,
+      "sha256": "1fa29d8765f04f30d11a13dc169d0fac3979053baad940e688e3212fcba164bd"
     },
     {
       "path": "vendor/README.md",

@@ -8,6 +8,7 @@ from pathlib import Path
 from toolrex.dataset import Dataset
 from toolrex.engine import Engine
 from toolrex.server import create_server
+from toolrex.terminal import dataset_rows, print_summary
 
 ROOT = Path(__file__).resolve().parent
 
@@ -18,23 +19,28 @@ def default_dataset() -> Path:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Tool-REX Lab · offline Chinese classroom dashboard")
-    parser.add_argument("--host", default="127.0.0.1", help="default: localhost only; do not expose untrusted datasets on a public network")
-    parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--dataset", type=Path, default=default_dataset(), help="directory containing manifest/tools/queries JSON")
+    parser = argparse.ArgumentParser(description="启动 Tool-REX 中文离线工具检索实验平台。", add_help=False)
+    options = parser.add_argument_group("选项")
+    options.add_argument("-h", "--help", action="help", help="显示帮助信息并退出")
+    options.add_argument("--host", default="127.0.0.1", help="监听地址，默认仅限本机；请勿将不可信数据集暴露到公网")
+    options.add_argument("--port", type=int, default=8765, help="监听端口，默认为 8765")
+    options.add_argument("--dataset", type=Path, default=default_dataset(), help="包含 manifest.json、tools.json 和 queries.json 的数据目录")
     args = parser.parse_args()
     try:
         dataset = Dataset(args.dataset)
         server = create_server(Engine(dataset), ROOT / "static", args.host, args.port)
     except (OSError, ValueError, KeyError) as exc:
-        parser.exit(1, f"Unable to start: {exc}\n")
-    print(f"Tool-REX Lab → http://{args.host}:{server.server_port}", flush=True)
-    print(f"Dataset: {dataset.manifest.get('label', dataset.manifest.get('id'))} | {len(dataset.tools)} tools | {len(dataset.queries)} queries", flush=True)
-    print(f"Data directory: {dataset.directory}\nFingerprint: {dataset.fingerprint}\nCtrl+C to stop", flush=True)
+        parser.exit(1, f"启动失败：{exc}\n")
+    print_summary("Tool-REX Lab 工具检索实验平台", [
+        ("访问地址", f"http://{args.host}:{server.server_port}"),
+        *dataset_rows(dataset.summary()),
+        ("数据目录", dataset.directory),
+        ("停止服务", "Ctrl+C"),
+    ])
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nStopped.")
+        print("\n服务已停止")
     finally:
         server.server_close()
 
