@@ -29,7 +29,7 @@
       if (!entries.some(item => item && (item.source_description_sha256 || item.source_text_sha256))) continue;
       hashes.push(window.crypto.subtle.digest('SHA-256', new window.TextEncoder().encode(text)).then(buffer => {
         state.sourceHashes.set(text, [...new Uint8Array(buffer)].map(byte => byte.toString(16).padStart(2, '0')).join(''));
-      }).catch(() => {}));
+      }).catch(() => { }));
     }
     await Promise.all(hashes);
   }
@@ -68,8 +68,8 @@
   function sourceText(value) {
     if (typeof value !== 'string') return value;
     const translations = {
-      'Original educational fixture authored for this extension; no official dataset rows redistributed.': '本扩展独立编写的原创教学样例，未重新分发任何官方数据集记录。',
-      'Concepts and field names follow Tool-REX. All tools, descriptions, profiles and questions in this fixture are independently authored teaching examples. Profiles and judgments are intentionally related educational material, not held-out scientific evaluation.': '概念与字段名称参考 Tool-REX；工具、描述、扩展字段和查询均为独立编写的教学样例。扩展内容与相关性标注有意配合教学设计，不属于独立留出的科学评测。',
+      'Original educational fixture authored for this extension; no official dataset rows redistributed.': '本扩展独立编写的原创教学样例。',
+      'Concepts and field names follow Tool-REX. All tools, descriptions, profiles and questions in this fixture are independently authored teaching examples. Profiles and judgments are intentionally related educational material, not held-out scientific evaluation.': '概念与字段名称参考 Tool-REX；工具、描述、扩展字段和查询均为独立编写的教学样例。',
       'Small, designed corpus; not representative of the 44,453-tool official candidate pool.': '这是专门设计的小型语料，不能代表含 44,453 个工具的官方候选库。',
       'Hand-authored profile expansions and questions are not an independent test of LLM-generated profiles.': '扩展字段与查询由人工编写，不能作为对大语言模型生成画像的独立检验。',
       'BM25 lexical baseline; no neural encoder, LLM generation, task execution, or automatic translation.': '检索采用 BM25 词项基线，不含神经编码器、大语言模型生成、工具执行或自动翻译；页面中文对照仅用于阅读。',
@@ -255,7 +255,7 @@
     const outY = height - 31;
     svg.append(svgEl('text', { x: 306, y: outY + 4, class: 'flow-outside-label', 'text-anchor': 'end' }, `前 ${data.k} 名之外`), svgEl('text', { x: 619, y: outY + 4, class: 'flow-outside-label' }, `前 ${data.k} 名之外`));
     const paths = svgEl('g', { class: 'flow-paths' }); const nodes = svgEl('g', { class: 'flow-nodes' });
-    
+
     union.forEach(id => {
       const left = byRaw.get(id); const right = byExpanded.get(id); const result = right || left;
       const y1 = left ? top + (left.rank - 1) * step : outY; const y2 = right ? top + (right.rank - 1) * step : outY;
@@ -356,7 +356,7 @@
       if (error.name === 'AbortError' || seq !== state.sequences.search) return;
       status('search-status', `检索失败：${errorMessage(error)}`, 'error');
       if (state.search) renderSearch(state.search);
-      else ['raw-results', 'expanded-results'].forEach(id => { $(id).replaceChildren(el('div', 'empty-state', '暂时无法检索，请重试')); $(id).removeAttribute('aria-busy'); });
+      else['raw-results', 'expanded-results'].forEach(id => { $(id).replaceChildren(el('div', 'empty-state', '暂时无法检索，请重试')); $(id).removeAttribute('aria-busy'); });
     } finally { if (seq === state.sequences.search) busy('search-button', false, '检索', '正在检索…'); }
   }
   $('search-form').addEventListener('submit', runSearch);
@@ -386,7 +386,8 @@
         // Reopen exactly the configuration that produced this table row.
         $('top-k').value = String(data.k);
         document.querySelectorAll('#field-options input').forEach(input => { input.checked = data.fields.includes(input.value); });
-        updateFields(); $('example-select').value = query.id; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }); last.append(button); row.append(last); $('per-query-body').append(row);
+        updateFields(); $('example-select').value = query.id; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      }); last.append(button); row.append(last); $('per-query-body').append(row);
     });
     renderAblationChart(data);
     $('ablation-section').hidden = !Array.isArray(data.ablations) || !data.ablations.length;
@@ -486,7 +487,7 @@
       const sources = el('details', 'source-records'); sources.append(el('summary', 'type-control', `来源文件与校验信息（${dataset.sources.length} 项）`));
       dataset.sources.forEach((source, index) => {
         const record = el('section', 'source-record'); record.append(el('h3', 'type-item-title', `${index + 1}. ${{ queries: '查询与标注', original: '原始工具文档', expanded: '扩展工具文档' }[source.kind] || source.kind || '来源文件'}`));
-        const fields = el('dl'); [['数据集标识', source.dataset], ['固定版本', source.revision], ['文件路径', source.file], ['下载地址', source.url], ['文件大小', typeof source.bytes === 'number' ? `${source.bytes} 字节` : undefined], ['校验值（SHA-256）', source.sha256]].forEach(([label, value]) => appendSourceEntry(fields, label, value)); record.append(fields); sources.append(record);
+        const fields = el('dl');[['数据集标识', source.dataset], ['固定版本', source.revision], ['文件路径', source.file], ['下载地址', source.url], ['文件大小', typeof source.bytes === 'number' ? `${source.bytes} 字节` : undefined], ['校验值（SHA-256）', source.sha256]].forEach(([label, value]) => appendSourceEntry(fields, label, value)); record.append(fields); sources.append(record);
       }); list.append(el('dt', '', '来源记录')); const sourcesValue = el('dd'); sourcesValue.append(sources); list.append(sourcesValue);
     }
     section.append(list, el('p', 'dataset-warning', '指标由当前本地数据计算；数据范围与相关性标注以本页记录为准。')); $('dialog-content').replaceChildren(section); showDialog();
