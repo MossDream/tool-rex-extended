@@ -140,12 +140,12 @@ Tool-REX 原工作包含工具画像构建、检索基准、Tool-Embed 领域适
 设查询为 $q$，工具文档为 $d$，查询分词后去重的集合为 $U(q)$，本项目计算：
 
 $$
-\operatorname{BM25}(q,d)=\sum_{t\in U(q)}\operatorname{IDF}(t)\cdot
+\mathrm{BM25}(q,d)=\sum_{t\in U(q)}\mathrm{IDF}(t)\cdot
 \frac{tf(t,d)(k_1+1)}{tf(t,d)+k_1\left(1-b+b\frac{|d|}{avgdl}\right)}.
 $$
 
 $$
-\operatorname{IDF}(t)=\ln\left(1+\frac{N-df(t)+0.5}{df(t)+0.5}\right),
+\mathrm{IDF}(t)=\ln\left(1+\frac{N-df(t)+0.5}{df(t)+0.5}\right),
 \qquad k_1=1.5,\quad b=0.75.
 $$
 
@@ -176,9 +176,9 @@ IDF 表达一个词项在当前语料中的稀有程度。词频项使更多匹�
 设 $G_q$ 为查询的全部正相关工具集合，$R_K(q)$ 为前 K 个预测工具，则：
 
 $$
-\operatorname{Recall@K}(q)=\frac{|R_K(q)\cap G_q|}{|G_q|},
+\mathrm{Recall@K}(q)=\frac{|R_K(q)\cap G_q|}{|G_q|},
 \qquad
-\operatorname{Completeness@K}(q)=\mathbb{I}\bigl(G_q\subseteq R_K(q)\bigr).
+\mathrm{Completeness@K}(q)=\mathbb{I}\bigl(G_q\subseteq R_K(q)\bigr).
 $$
 
 Recall 衡量找回了多少相关工具。Completeness 要求全部相关工具都进入结果，对应上游代码中的 Comprehensiveness。假设一条查询需要三个工具，前五项找到两个，Recall 为 $2/3$，Completeness 为 0；找齐三个后，完整性才变为 1。如果相关工具数量大于 K，即使前 K 项都相关，也不可能达到完整覆盖。
@@ -186,9 +186,9 @@ Recall 衡量找回了多少相关工具。Completeness 要求全部相关工具
 NDCG 同时考虑相关程度与位置。本项目实际使用与上游 `trec_eval` 一致的**线性增益**：
 
 $$
-\operatorname{DCG@K}=\sum_{i=1}^{K}\frac{\mathrm{rel}_i}{\log_2(i+1)},
+\mathrm{DCG@K}=\sum_{i=1}^{K}\frac{\mathrm{rel}_i}{\log_2(i+1)},
 \qquad
-\operatorname{NDCG@K}=\frac{\operatorname{DCG@K}}{\operatorname{IDCG@K}}.
+\mathrm{NDCG@K}=\frac{\mathrm{DCG@K}}{\mathrm{IDCG@K}}.
 $$
 
 IDCG 将该查询全部正相关判断按相关性等级排序后取前 K 项计算。这里的增益是 `relevance` 本身，没有使用另一种常见的 $2^{\mathrm{rel}}-1$。当标注只有 0 和 1 时，两者结果一致；存在分级相关性时则需要明确区别。NDCG 是 0 到 1 的归一化排序质量，不能解释为模型置信度或工具可执行概率。

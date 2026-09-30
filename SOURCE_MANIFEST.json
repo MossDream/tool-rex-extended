@@ -23,8 +23,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 42080,
-      "sha256": "5e624f57fdf06e763f9bdaf21f995b807d10687c26cfa7041728f50f8125a433"
+      "bytes": 42026,
+      "sha256": "b587971692d280378cb5a6611b79c0bbd22c419c01fd8dc56007750b41d10e87"
     },
     {
       "path": "app.py",
@@ -148,13 +148,13 @@
     },
     {
       "path": "static/app.js",
-      "bytes": 54331,
-      "sha256": "af05dd8a5a7f0905ec716d8e8b1edad9e4082a82f56d0dd1d404862c014e5754"
+      "bytes": 54191,
+      "sha256": "7d31bbffaf001573aefb3253f419fa259da968c03aee93f7782587d154b2135f"
     },
     {
       "path": "static/index.html",
-      "bytes": 14907,
-      "sha256": "18d3d935a60e58272175db32e6c36b99229a5a4bdb041e63ad687d92dd257acc"
+      "bytes": 16448,
+      "sha256": "e1386627d022ddf3526fc4d8acf4c545483de928469d195b15793803abe83c91"
     },
     {
       "path": "static/styles.css",
