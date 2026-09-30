@@ -10,7 +10,7 @@
   "version": "1.0.0",
   "official_repository": "https://github.com/EIT-NLP/Tool-REX",
   "limitations": [
-    "Small, designed corpus; not representative of the 44,453-tool official candidate pool.",
+    "Small, designed teaching corpus; not an independent benchmark of official data.",
     "Hand-authored profile expansions and questions are not an independent test of LLM-generated profiles.",
     "BM25 lexical baseline; no neural encoder, LLM generation, task execution, or automatic translation."
   ],

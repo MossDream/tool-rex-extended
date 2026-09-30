@@ -32,6 +32,10 @@ TASKS = {
     "t-eval-step": ("web", "t_eval_step_tool_"),
     "craft-tabmwp": ("code", "craft_Tabmwp_tool_"),
 }
+QUERIES_PER_TASK = 12
+EXPECTED_TOOL_COUNT = 262
+EXPECTED_QUERY_COUNT = 36
+
 FIELDS = [
     {"key": "function", "label": "功能说明", "description": "官方 tool_profile.function"},
     {"key": "tags", "label": "关键词", "description": "官方 tool_profile.tags"},
@@ -97,21 +101,21 @@ def normalize_relevance(value):
     return int(grade) if grade.is_integer() else grade
 
 
-def build(output, cache, query_limit, selected_tasks, full_corpus=False):
+def build(output, cache):
+    """Build the sole supported official dataset: 262 paired tools / 36 queries."""
+    selected_tasks = list(TASKS)
     ledger, queries, categories, prefixes = [], [], {}, []
     for task in selected_tasks:
         category, prefix = TASKS[task]
         prefixes.append(prefix)
         categories[category] = True
         rows = fetch_parquet("queries", f"{task}/queries-00000-of-00001.parquet", cache, ledger)
-        for row in rows[:query_limit] if query_limit else rows:
+        for row in rows[:QUERIES_PER_TASK]:
             labels = json.loads(row["labels"]) if isinstance(row["labels"], str) else row["labels"]
             queries.append({"id": row["id"], "text": row["query"], "instruction": row.get("instruction", ""),
                             "category": row.get("category", category), "task": task,
                             "labels": [{"id": str(label["id"]), "relevance": normalize_relevance(label["relevance"])} for label in labels]})
 
-    if full_corpus:
-        categories = {category: True for category in ("code", "web", "customized")}
     required_ids = {label["id"] for query in queries for label in query["labels"] if label["relevance"] > 0}
     tools, mismatches, profile_fields, raw_records, profile_errors = [], [], set(), [], []
     for category in sorted(categories):
@@ -120,7 +124,7 @@ def build(output, cache, query_limit, selected_tasks, full_corpus=False):
         expanded = {row["id"]: row for row in fetch_parquet("expanded", relative, cache, ledger)}
         if set(original) != set(expanded):
             raise ValueError(f"Original/expanded IDs differ in {category}; refusing unpaired comparison")
-        selected = sorted(tool_id for tool_id in original if full_corpus or any(tool_id.startswith(p) for p in prefixes) or tool_id in required_ids)
+        selected = sorted(tool_id for tool_id in original if any(tool_id.startswith(p) for p in prefixes) or tool_id in required_ids)
         for tool_id in selected:
             original_record, expanded_record = original[tool_id], expanded[tool_id]
             raw = decode_document(original_record["documentation"])
@@ -144,9 +148,9 @@ def build(output, cache, query_limit, selected_tasks, full_corpus=False):
     missing = sorted(required_ids - available)
     if missing:
         raise ValueError(f"Missing positive qrels: {missing}; no output written")
-    if not queries or not tools:
-        raise ValueError("Import produced empty data")
-    candidate_label = "全量候选库" if full_corpus else "受限候选库"
+    if len(tools) != EXPECTED_TOOL_COUNT or len(queries) != EXPECTED_QUERY_COUNT:
+        raise ValueError(f"官方数据必须为 {EXPECTED_TOOL_COUNT} 个工具、{EXPECTED_QUERY_COUNT} 条查询；实际为 {len(tools)} 个工具、{len(queries)} 条查询，未写入输出")
+    candidate_label = "固定 262 工具候选库"
     declared_keys = {field["key"] for field in FIELDS}
     manifest_fields = FIELDS + [{"key": key, "label": key, "description": f"官方 tool_profile.{key}（额外来源字段，原样保留）"} for key in sorted(profile_fields - declared_keys)]
     manifest = {
@@ -157,9 +161,8 @@ def build(output, cache, query_limit, selected_tasks, full_corpus=False):
         "source_profile_fields": sorted(profile_fields), "tasks": selected_tasks,
         "profile_parse_errors": profile_errors,
         "profile_error_policy": "Retain original tool with empty profile; never drop its qrels or invent replacement text",
-        "query_selection": f"Each task's first {query_limit} source-order queries" if query_limit else "All queries in selected tasks",
-        "candidate_selection": "Full paired 44,453-tool corpus; same candidate IDs across methods" if full_corpus else "Every tool from selected tasks, plus all positive qrels if needed; same candidate IDs across methods",
-        "full_candidate_corpus": full_corpus,
+        "query_selection": f"Each task's first {QUERIES_PER_TASK} source-order queries",
+        "candidate_selection": "Every tool from selected tasks, plus all positive qrels if needed; same candidate IDs across methods",
         "query_count": len(queries), "tool_count": len(tools),
         "pairing": {"key": "id", "positive_qrels_missing": 0, "original_vs_expanded_without_profile_differences": mismatches,
                     "raw_baseline": "Actual mangopy/ToolRet-Tools documentation, not a reconstructed short description"},
@@ -185,21 +188,16 @@ def build(output, cache, query_limit, selected_tasks, full_corpus=False):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="导入固定版本的官方 Tool-REX / ToolRet 数据，需要可选依赖 pyarrow。仅下载数据，不执行工具或下载模型。",
+        description="导入固定版本的官方 Tool-REX / ToolRet 数据：262 个工具、36 条查询（3 个任务各 12 条）。需要可选依赖 pyarrow，仅下载数据，不执行工具或下载模型。",
         add_help=False,
     )
     options = parser.add_argument_group("选项")
     options.add_argument("-h", "--help", action="help", help="显示帮助信息并退出")
     options.add_argument("--output", type=Path, default=ROOT / "official", help="导入结果目录，默认为 data/official")
     options.add_argument("--cache", type=Path, default=ROOT / ".source_cache", help="源数据缓存目录，默认为 data/.source_cache")
-    options.add_argument("--queries-per-task", type=int, default=12, help="每个任务导入的查询数，默认为 12；0 表示全部查询")
-    options.add_argument("--tasks", nargs="+", choices=TASKS, default=list(TASKS), help="选择查询任务，默认使用所列全部任务")
-    options.add_argument("--full-corpus", action="store_true", help="保留全量配对工具，查询任务范围保持不变")
     args = parser.parse_args()
-    if args.queries_per_task < 0:
-        parser.error("--queries-per-task 不能小于 0")
     try:
-        build(args.output, args.cache, args.queries_per_task, args.tasks, args.full_corpus)
+        build(args.output, args.cache)
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"官方数据导入失败：{exc}", file=sys.stderr)
         return 1
