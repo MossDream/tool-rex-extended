@@ -94,7 +94,6 @@ h2 { text-wrap: balance; }
 .dataset-strip { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px 28px; padding: 24px 0 10px; }
 .dataset-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; min-width: 0; }
 .mini-label, .dataset-counts { color: var(--muted); }
-.dataset-name strong { overflow-wrap: anywhere; }
 .dataset-counts { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .dataset-counts > span { white-space: nowrap; }
 .dataset-counts strong { color: var(--ink); }
@@ -131,7 +130,9 @@ textarea[readonly] { cursor: text; resize: vertical; }
 .query-preset { padding: 2px 0; color: var(--ink-soft); border-bottom: 1px solid var(--line); }
 .query-preset:hover { color: var(--accent); border-color: var(--accent); }
 .query-bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-top: 24px; }
-.query-judgment { color: var(--muted); }
+.query-judgment { flex: 1; min-width: 0; color: var(--muted); }
+.query-reference-tool { color: var(--ink-soft); overflow-wrap: anywhere; }
+.query-bottom > .primary-button { flex-shrink: 0; }
 .primary-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 35px; background: var(--ink); color: var(--paper); padding: 13px 21px; white-space: nowrap; }
 .primary-button:hover { background: var(--accent); }
 .secondary-button { display: inline-flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--line-strong); padding: 6px 0; white-space: nowrap; }
@@ -314,9 +315,6 @@ dialog::backdrop { background: rgba(23, 23, 20, .5); }
 .dataset-detail dd { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .source-list { margin: 0; padding-left: 20px; }
 .source-list li + li { margin-top: 6px; }
-.source-records > summary { color: var(--ink-soft); }
-.source-record { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
-.source-record dl { margin-top: 12px; }
 .bm25-explanation { margin: 28px 0; padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .bm25-explanation > h3 { margin-bottom: var(--heading-gap); color: var(--ink); }
 .bm25-explanation > p + p { margin-top: var(--subheading-gap); }
@@ -368,7 +366,7 @@ h2, .type-title { font-family: var(--font-display); font-size: var(--text-title)
 h3, .type-heading { font-family: var(--font-sans); font-size: var(--text-heading); font-weight: var(--weight-heading); line-height: var(--leading-label); letter-spacing: .01em; }
 .type-subheading, .type-item-title, .result-name, .profile-item strong, .profile-browser-heading, .methodology-toggle strong, .metric-card-heading h3, .profile-field h3, .metric-definition h3, .empty-state h3 { font-family: var(--font-sans); font-size: var(--text-subheading); font-weight: var(--weight-heading); line-height: var(--leading-label); letter-spacing: 0; }
 .mini-label.type-heading, .run-record > .type-subheading, .analysis-details > .type-subheading { color: var(--ink); }
-.type-body, textarea, .dataset-name strong, .hero-intro, .result-description, .detail-description, .profile-field p, .profile-field ul, .translation-text, .dataset-detail dd, .empty-state p { font-family: var(--font-sans); font-size: var(--text-body); font-weight: var(--weight-regular); line-height: var(--leading-body); letter-spacing: 0; }
+.type-body, textarea, .hero-intro, .result-description, .detail-description, .profile-field p, .profile-field ul, .translation-text, .dataset-detail dd, .empty-state p { font-family: var(--font-sans); font-size: var(--text-body); font-weight: var(--weight-regular); line-height: var(--leading-body); letter-spacing: 0; }
 .type-control, .nav-tab, .translation-control, .text-button, .k-control, select, .field-option, .primary-button, .secondary-button, .checkbox-line, .query-preset, .profile-search-label input, .table-view, .raw-document summary, .evidence-details summary, .dataset-detail dt { font-family: var(--font-sans); font-size: var(--text-control); font-weight: var(--weight-medium); line-height: var(--leading-label); letter-spacing: 0; }
 .type-note, .category-tag, .profile-browser-heading > span, .dataset-counts, .dataset-note, .global-status, .inline-status, .subtle-note, .query-presets, .query-judgment, .search-summary, .visualization-heading p, .flow-legend, .flow-stat span, .visualization-footnote, .result-column-header p, .result-metrics span, .result-metrics.unjudged, .relevance-badge, .result-footer, .rank-delta, .matched-terms, .evidence-caveat, .evidence-row, .score-note, .evaluation-intro p, .evaluation-summary, .metric-baseline, .table-section-heading span, .table-note, .profile-intro, .profile-field h3 span, .methodology-content, .metric-definition p, .page-footer, .dialog-header, .dataset-warning, .query-examples { font-family: var(--font-sans); font-size: var(--text-note); font-weight: var(--weight-regular); line-height: var(--leading-note); letter-spacing: 0; }
 .type-code, .result-id, .tool-id, .profile-item small, .raw-document pre, .term-pill, td:first-child small { font-family: var(--mono); font-size: var(--text-code); font-weight: var(--weight-regular); line-height: var(--leading-note); letter-spacing: 0; }
@@ -516,11 +514,9 @@ th { font-size: var(--text-note); font-weight: var(--weight-medium); line-height
 .source-disclosure { margin-top: 20px; }
 .source-disclosure > summary { cursor: pointer; color: var(--ink-soft); overflow-wrap: anywhere; }
 .source-disclosure[open] > summary { margin-bottom: 16px; }
-.source-note { color: var(--muted); margin-top: 20px; }
 .source-steps { margin: 18px 0; padding-left: 22px; }
 .source-steps > li { padding-left: 4px; }
 .source-steps > li + li { margin-top: 20px; }
 .source-command { display: block; max-width: 100%; min-width: 0; margin: 12px 0; padding: 12px 14px; border-left: 2px solid var(--accent); background: var(--paper-raised); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
-.source-records { margin-top: 24px; }
 .source-faq .source-disclosure + .source-disclosure { padding-top: 18px; border-top: 1px solid var(--line); }
 @media (max-width: 480px) { .dataset-detail .source-command { padding: 10px; } .source-steps { padding-left: 18px; } }

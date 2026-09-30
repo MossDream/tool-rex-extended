@@ -95,7 +95,7 @@
     $('example-select').value = selected; $('example-select').disabled = !state.queries.length;
   }
   function datasetLabel(dataset) {
-    return { educational: '原创教学样例', official_subset: '官方数据集' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
+    return { educational: '原创教学样例', official_subset: '官方查询子集（候选集已筛选）' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
   }
   // Display-only translations; the source metadata, identifiers and hashes stay intact.
   function sourceText(value) {
@@ -213,7 +213,21 @@
     const match = selectedQuery();
     $('query-input').value = match ? match.text : '';
     const note = $('query-judgment');
-    note.textContent = match ? `已标注 ${match.relevant_ids.length} 个相关工具` : '暂无可用示例查询';
+    note.replaceChildren(el('span', 'query-judgment-count', match ? `已标注 ${match.relevant_ids.length} 个相关工具：` : '暂无可用示例查询'));
+    if (match) {
+      const answers = el('span', 'query-reference-tools'); answers.setAttribute('aria-label', '参考答案');
+      const tools = new Map((match.relevant_tools || []).map(tool => [tool.id, tool]));
+      match.relevant_ids.forEach((id, index) => {
+        if (index) answers.append(document.createTextNode('、'));
+        const tool = tools.get(id); const name = el('span', 'query-reference-tool', tool ? tool.name || id : id); name.dataset.toolId = id;
+        const translated = tool && translationForTool(tool);
+        if (translated && translated.name !== (tool.name || id)) {
+          const translation = el('span', 'query-reference-translation', `（${translated.name}）`); translation.lang = 'zh-CN'; name.append(translation);
+        }
+        answers.append(name);
+      });
+      note.append(answers);
+    }
     note.classList.toggle('unjudged', !match);
     const translation = translationForQuery(match);
     $('query-translation').textContent = translation; $('query-translation').hidden = !translation;
@@ -543,16 +557,9 @@
     overview.append(overviewList);
     const provenance = el('details', 'source-disclosure source-provenance'); provenance.append(el('summary', 'type-control', '来源与校验信息'));
     const list = el('dl');
-    const rows = [['数据标识', dataset.id], ['来源', dataset.source], ['处理方式', dataset.provenance], ['查询选取', dataset.query_selection], ['候选工具选取', dataset.candidate_selection], ['原始文档基线', dataset.pairing && dataset.pairing.raw_baseline], ['扩展字段异常处理', dataset.profile_error_policy], ['使用限制', dataset.limitations], ['许可说明', dataset.license], ['官方项目仓库', dataset.official_repository], ['任务标识', dataset.tasks], ['上游提交', dataset.upstream_commit], ['版本', dataset.version], ['数据指纹（SHA-256）', dataset.fingerprint]];
+    const rows = [['数据标识', dataset.id], ['来源', dataset.source], ['上游提交', dataset.upstream_commit], ['版本', dataset.version], ['数据指纹（SHA-256）', dataset.fingerprint]];
     rows.forEach(([label, value]) => appendSourceEntry(list, label, value)); provenance.append(list);
-    if (Array.isArray(dataset.sources) && dataset.sources.length) {
-      const sources = el('section', 'source-records'); sources.append(el('h4', 'type-item-title', `来源文件与校验信息（${dataset.sources.length} 项）`));
-      dataset.sources.forEach((source, index) => {
-        const record = el('section', 'source-record'); record.append(el('h5', 'type-item-title', `${index + 1}. ${{ queries: '查询与标注', original: '原始工具文档', expanded: '扩展工具文档' }[source.kind] || source.kind || '来源文件'}`));
-        const fields = el('dl');[['数据集标识', source.dataset], ['固定版本', source.revision], ['文件路径', source.file], ['下载地址', source.url], ['文件大小', typeof source.bytes === 'number' ? `${source.bytes} 字节` : undefined], ['校验值（SHA-256）', source.sha256]].forEach(([label, value]) => appendSourceEntry(fields, label, value)); record.append(fields); sources.append(record);
-      }); provenance.append(sources);
-    }
-    overview.append(provenance, el('p', 'source-note', '指标由当前本地数据计算；数据范围与相关性标注以本页记录为准。')); section.append(overview);
+    overview.append(provenance); section.append(overview);
 
     const usage = el('section', 'source-section source-import-guide'); usage.append(el('h3', 'type-heading', '导入与使用'));
     usage.append(el('p', '', '官方数据导入为可选步骤，固定包含 262 个工具和 36 条查询。教学样例无需联网或安装第三方运行依赖。'));
@@ -632,7 +639,7 @@
     $('export-evaluation-json').disabled = true; $('export-evaluation-csv').disabled = true;
     $('example-select').disabled = true; $('profile-search').disabled = true;
     $('profile-search').value = ''; $('profile-result-count').textContent = '0 项';
-    $('dataset-label').textContent = '正在加载…'; $('tool-count').textContent = '—'; $('query-count').textContent = '—';
+    $('tool-count').textContent = '—'; $('query-count').textContent = '—';
     busy('search-button', true, '检索', '正在加载…'); busy('evaluate-button', true, '运行评估', '正在加载…');
     for (const id of ['search-status', 'evaluate-status', 'profiles-status']) status(id);
     updateQueryStatus();
@@ -658,10 +665,9 @@
       if (queryData._datasetFingerprint && queryData._datasetFingerprint !== meta.dataset.fingerprint) throw new Error('数据文件已更新，请重新选择当前数据集');
       state.translations = translationMaps.filter(map => map && map.locale === 'zh-CN');
       state.meta = meta; state.queries = queryData.queries || []; state.fields = meta.fields || [];
-      await prepareTranslations(state.queries, 'queries');
+      await Promise.all([prepareTranslations(state.queries, 'queries'), prepareTranslations(state.queries.flatMap(query => query.relevant_tools || []))]);
       if (seq !== state.sequences.dataset) return;
       renderDatasetOptions(catalog);
-      $('dataset-label').textContent = datasetLabel(meta.dataset);
       $('tool-count').textContent = meta.dataset.tool_count;
       $('query-count').textContent = meta.dataset.query_count;
       $('top-k').replaceChildren(); (meta.k_values || [1, 3, 5, 10, 20]).forEach(value => { const option = el('option', '', `Top ${value}`); option.value = value; option.selected = value === 5; $('top-k').append(option); });
@@ -695,7 +701,7 @@
       updateQueryStatus(); if (state.queries.length) runSearch(); if (state.tab === 'profiles') loadTools();
     } catch (error) {
       if (error.name === 'AbortError' || seq !== state.sequences.dataset) return;
-      status('global-status', `数据加载失败：${errorMessage(error)}。可选择其他数据集。`, 'error'); $('dataset-label').textContent = '数据集尚未加载';
+      status('global-status', `数据加载失败：${errorMessage(error)}。可选择其他数据集。`, 'error');
     }
   }
   initialize();
