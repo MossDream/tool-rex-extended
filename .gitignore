@@ -13,3 +13,7 @@ data/official/
 data/cache/
 outputs/
 *.log
+
+# 不再保留历史源码归档及生成清单
+/tool-rex-extended-source.zip
+/SOURCE_MANIFEST.json

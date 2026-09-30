@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from toolrex.dataset import Dataset
+from toolrex.dataset import Dataset, is_official_dataset, validate_official_scope
 from toolrex.engine import Engine
 from toolrex.server import create_server
 from toolrex.terminal import dataset_rows, print_summary
@@ -15,7 +15,11 @@ ROOT = Path(__file__).resolve().parent
 
 def default_dataset() -> Path:
     official = ROOT / "data" / "official"
-    return official if all((official / name).is_file() for name in ("manifest.json", "tools.json", "queries.json")) else ROOT / "data"
+    try:
+        validate_official_scope(Dataset(official))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return ROOT / "data"
+    return official
 
 
 def main():
@@ -28,8 +32,11 @@ def main():
     args = parser.parse_args()
     try:
         dataset = Dataset(args.dataset)
-        server = create_server(Engine(dataset), ROOT / "static", args.host, args.port)
-    except (OSError, ValueError, KeyError) as exc:
+        if args.dataset.resolve() == (ROOT / "data" / "official").resolve() or is_official_dataset(dataset):
+            validate_official_scope(dataset)
+        server = create_server(Engine(dataset), ROOT / "static", args.host, args.port,
+                               dataset_dirs={"demo": ROOT / "data", "official": ROOT / "data" / "official"})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
         parser.exit(1, f"启动失败：{exc}\n")
     print_summary("Tool-REX Lab 工具检索实验平台", [
         ("访问地址", f"http://{args.host}:{server.server_port}"),

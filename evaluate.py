@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from app import default_dataset
-from toolrex.dataset import Dataset
+from toolrex.dataset import Dataset, is_official_dataset, validate_official_scope
 from toolrex.engine import Engine
 from toolrex.metrics import METRIC_KEYS
 from toolrex.terminal import dataset_rows, print_summary, print_table
@@ -33,8 +33,11 @@ def main():
     options.add_argument("--no-ablation", action="store_true", help="跳过逐字段移除评估")
     args = parser.parse_args()
     try:
-        result = Engine(Dataset(args.dataset)).evaluate(k=args.k, fields=args.fields, ablation=not args.no_ablation)
-    except (OSError, ValueError, KeyError) as exc:
+        dataset = Dataset(args.dataset)
+        if dataset.directory == (Path(__file__).resolve().parent / "data" / "official").resolve() or is_official_dataset(dataset):
+            validate_official_scope(dataset)
+        result = Engine(dataset).evaluate(k=args.k, fields=args.fields, ablation=not args.no_ablation)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
         parser.exit(1, f"评估失败：{exc}\n")
     text = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if args.output:
