@@ -7,7 +7,6 @@ Tool-REX Extended 是基于 EIT-NLP/Tool-REX 公开研究思路与基准评测�
 ICLR 2026; https://openreview.net/forum?id=g9D9MgG7iW
 
 vendor/tool_rex 中保留的上游参考代码采用 Apache-2.0 许可证。原始文件路径和用途见 vendor/README.md。
-上游项目注明，其部分代码改编自 https://github.com/mangopy/tool-retrieval-benchmark。
 以下保留对应的英文许可与来源声明：
 
 The upstream reference code files retained in vendor/tool_rex are licensed
@@ -16,10 +15,9 @@ vendor/README.md. The upstream project credits code adapted from
 https://github.com/mangopy/tool-retrieval-benchmark.
 
 本扩展新增了独立的标准库检索引擎、界面、控制变量的字段消融流程、数据校验和测试。
-自行实现的 BM25 基线不是 Tool-Embed 或 Tool-Rank，项目中的结果不代表论文结果复现。
 
 仓库中的教学数据为新编写内容，已明确标注。官方 ToolRet/Tool-REX 基准数据是可选的本地下载，
-另有来源记录。固定版本的数据集卡片未提供明确的数据许可证；代码的 Apache-2.0 许可证不涵盖这些数据集。
+另有来源记录。
 官方数据下载记录和缓存不纳入版本控制。以下保留对应的英文数据许可声明：
 
 The checked-in educational data is newly authored and explicitly labelled.
