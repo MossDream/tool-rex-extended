@@ -95,7 +95,7 @@
     $('example-select').value = selected; $('example-select').disabled = !state.queries.length;
   }
   function datasetLabel(dataset) {
-    return { educational: '原创教学样例', official_subset: '官方查询子集（候选集已筛选）' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
+    return { educational: '原创教学样例', official_subset: '官方数据集' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
   }
   // Display-only translations; the source metadata, identifiers and hashes stay intact.
   function sourceText(value) {
