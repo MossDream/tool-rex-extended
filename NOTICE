@@ -1,0 +1,24 @@
+Tool-REX Extended is an educational visualization and evaluation extension of
+the research ideas and benchmark interfaces released by EIT-NLP/Tool-REX.
+
+Upstream: https://github.com/EIT-NLP/Tool-REX
+Pinned revision: 7ac8eac8215efc4d743e0b0247a3b94577d02d28
+Paper: Tools are under-documented: Simple Document Expansion Boosts Tool Retrieval
+Authors: Xuan Lu, Haohang Huang, Rui Meng, Yaohui Jin, Wenjun Zeng, Xiaoyu Shen
+ICLR 2026; https://openreview.net/forum?id=g9D9MgG7iW
+
+The upstream reference code files retained in vendor/tool_rex are licensed
+under Apache-2.0. Their original locations and purpose are documented in
+vendor/README.md. The upstream project credits code adapted from
+https://github.com/mangopy/tool-retrieval-benchmark.
+
+The extension adds its own standard-library retrieval engine, interface,
+controlled field-ablation workflow, validation, and tests. Its independently
+implemented BM25 baseline is not Tool-Embed or Tool-Rank, and no results are
+represented as reproductions of the paper.
+
+The checked-in educational data is newly authored and explicitly labelled.
+Official ToolRet/Tool-REX benchmark records are optional local downloads with
+separate provenance. No explicit data license was found in their pinned
+dataset cards. The Apache-2.0 code license does not license those datasets.
+Official downloaded records and caches are excluded from version control.
