@@ -8,6 +8,13 @@
   const metricTerms = { recall: 'Recall', ndcg: 'NDCG', completeness: 'Completeness' };
   const fieldNames = { function: '功能说明', tags: '关键词', when_to_use: '使用场景', limitation: '限制条件' };
   const metricKeys = Object.keys(metricNames);
+  const pairKeys = ['pair_coverage', 'pair_order'];
+  Object.assign(metricNames, { pair_coverage: '成对查询完整覆盖率', pair_order: '成对查询排序正确率' });
+  Object.assign(metricDescriptions, {
+    pair_coverage: '每组包含两次查询。两次查询所需的工具都进入各自的前 K 名时，该组计为完整覆盖。指标为完整覆盖的组数占总组数的比例。',
+    pair_order: '两次查询共用一个工具，另一个随需求变化。比较两个备选工具在全部候选中的得分。两次查询中所需工具的得分都更高时，该组计为排序正确。指标为排序正确的组数占总组数的比例。'
+  });
+  const batchKeys = data => data.pair_diagnostics ? [...metricKeys, ...pairKeys] : metricKeys;
   const sectionNames = { search: '工具检索', evaluate: '检索评估', profiles: '工具目录' };
 
   function el(tag, className, text) {
@@ -89,18 +96,20 @@
     const selected = $('example-select').value || (state.queries[0] || {}).id;
     $('example-select').replaceChildren();
     state.queries.forEach(query => {
-      const translated = translationForQuery(query); const option = el('option', '', query.text + (translated ? `（${translated}）` : ''));
+      const prefix = state.meta?.dataset.kind === 'contrast_pairs' ? `${query.id}  ` : '';
+      const translated = translationForQuery(query); const option = el('option', '', prefix + query.text + (translated ? `（${translated}）` : ''));
       option.value = query.id; $('example-select').append(option);
     });
     $('example-select').value = selected; $('example-select').disabled = !state.queries.length;
   }
   function datasetLabel(dataset) {
-    return { educational: '原创教学样例', official_subset: '官方数据集' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
+    return { educational: '原创教学样例', contrast_pairs: '成对查询实验', official_subset: '官方数据集' }[dataset.kind] || (dataset.label || dataset.id || '未命名数据集').replace(/\s*·\s*/g, '，');
   }
   // Display-only translations; the source metadata, identifiers and hashes stay intact.
   function sourceText(value) {
     if (typeof value !== 'string') return value;
     const translations = {
+      'Controlled query pairs built for this project using the original 48 teaching tools and their fixed profiles.': '本项目设计的成对查询，沿用原有的 48 个教学工具及其画像。',
       'Original educational fixture authored for this extension; no official dataset rows redistributed.': '本扩展独立编写的原创教学样例。',
       'Concepts and field names follow Tool-REX. All tools, descriptions, profiles and questions in this fixture are independently authored teaching examples. Profiles and judgments are intentionally related educational material, not held-out scientific evaluation.': '概念与字段名称参考 Tool-REX；工具、描述、扩展字段和查询均为独立编写的教学样例。',
       'Small, designed teaching corpus; not an independent benchmark of official data.': '这是专门设计的小型教学语料，不属于官方数据的独立基准。',
@@ -209,8 +218,34 @@
   $('top-k').addEventListener('change', updateFields);
   $('enable-ablation').addEventListener('change', () => { if (state.evaluation) status('evaluate-status', '消融设置已修改，请重新运行评估。'); });
 
+  function updatePairSwitch(query) {
+    const id = state.meta?.dataset.kind === 'contrast_pairs' && query?.id.match(/^(p\d+)([ab])$/);
+    const other = id && state.queries.find(item => item.id === id[1] + (id[2] === 'a' ? 'b' : 'a'));
+    const button = $('switch-pair-query');
+    $('pair-switch').hidden = !other;
+    $('query-presets').hidden = Boolean(other);
+    $('pair-id').textContent = other ? query.id : '';
+    button.value = other ? other.id : '';
+    button.textContent = other ? `切换到 ${other.id} 并检索 ↗` : '';
+    $('pair-description').textContent = '';
+    if (!other) return;
+    const targetName = (current, paired) => {
+      const target = current.relevant_ids.find(key => !paired.relevant_ids.includes(key));
+      const tool = current.relevant_tools?.find(item => item.id === target);
+      return tool ? translationForTool(tool)?.name || tool.name : target;
+    };
+    $('pair-description').textContent = `两次查询共用一个工具。切换后，另一项需求由“${targetName(query, other)}”改为“${targetName(other, query)}”。`;
+  }
+  $('switch-pair-query').addEventListener('click', () => {
+    const nextId = $('switch-pair-query').value;
+    if (!nextId || !state.initialized) return;
+    $('example-select').value = nextId;
+    updateQueryStatus();
+    runSearch();
+  });
   function updateQueryStatus() {
     const match = selectedQuery();
+    updatePairSwitch(match);
     $('query-input').value = match ? match.text : '';
     const note = $('query-judgment');
     note.replaceChildren(el('span', 'query-judgment-count', match ? `已标注 ${match.relevant_ids.length} 个相关工具：` : '暂无可用示例查询'));
@@ -353,7 +388,8 @@
     // Both references come from this saved evaluation, never the edited controls.
     const changes = ablations.map(item => Number(item.metrics[metric]) - baseline);
     const range = Math.max(0.01, ...changes.map(Math.abs));
-    $('ablation-chart-summary').textContent = `${metricNames[metric]}，Top ${data.k}；相对${baselineName}，基准值 ${fmt(baseline)}。`;
+    const scope = metric === 'pair_order' ? '全部候选' : `Top ${data.k}`;
+    $('ablation-chart-summary').textContent = `${metricNames[metric]}，${scope}，相对${baselineName}，基准值 ${fmt(baseline)}。`;
     const height = 43 + ablations.length * 61;
     const svg = svgEl('svg', { viewBox: `0 0 1000 ${height}`, role: 'group', 'aria-label': `${metricNames[metric]}相对${baselineName}的变化，基准值为 ${fmt(baseline)}`, 'aria-describedby': 'ablation-chart-summary' });
     const zeroX = 535; const maxWidth = 185;
@@ -363,7 +399,7 @@
     ablations.forEach((item, index) => {
       const score = Number(item.metrics[metric]); const value = changes[index]; const y = 49 + index * 61; const end = zeroX + value / range * maxWidth; const cls = deltaClass(value);
       const name = ablationLabel(item, data.fields); const kept = (item.fields || []).map(fieldLabel).join('、') || '仅原始文档';
-      const allMetrics = metricKeys.map(key => `${metricNames[key]} ${fmt(item.metrics[key])}，相对${baselineName} ${deltaText(item.metrics[key] - data[reference][key])}`).join('；');
+      const allMetrics = batchKeys(data).filter(key => key in item.metrics).map(key => `${metricNames[key]} ${fmt(item.metrics[key])}，相对${baselineName} ${deltaText(item.metrics[key] - data[reference][key])}`).join('；');
       const description = `${name}。保留字段：${kept}。${allMetrics}。`;
       const group = svgEl('g', { class: 'ablation-svg-row', tabindex: 0, role: 'img', 'aria-label': description, 'data-value': score, 'data-delta': value, 'data-baseline': baseline, 'data-metric': metric, 'data-reference': reference });
       group.append(svgEl('text', { x: 4, y: y + 4, class: 'ablation-svg-label' }, name.length > 26 ? name.slice(0, 25) + '…' : name));
@@ -426,31 +462,50 @@
   function metricCell(raw, expanded, change) {
     const td = el('td', 'table-metric'); td.append(document.createTextNode(`${fmt(raw)} → ${fmt(expanded)}`), el('small', deltaClass(change), deltaText(change))); return td;
   }
+  function reopenQuery(data, id) {
+    // Return to the exact field selection and cutoff used in this evaluation.
+    $('top-k').value = String(data.k);
+    document.querySelectorAll('#field-options input').forEach(input => { input.checked = data.fields.includes(input.value); });
+    updateFields();
+    $('example-select').value = id;
+    updateQueryStatus();
+    activateTab('search');
+    $('query-input').focus({ preventScroll: true });
+    runSearch();
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    $('search-form').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
   function renderEvaluation(data) {
     $('evaluation-content').hidden = false; $('evaluation-empty').hidden = true;
     $('export-evaluation-json').disabled = false; $('export-evaluation-csv').disabled = false;
-    $('evaluation-summary').textContent = `${data.query_count} 条查询，Top ${data.k}，等权宏平均`;
+    const stats = data.pair_diagnostics;
+    $('evaluation-summary').textContent = stats
+      ? `${data.query_count} 条查询，共 ${stats.pairs} 组，Top ${data.k}。前三项按查询统计，后两项按组统计。`
+      : `${data.query_count} 条查询，Top ${data.k}，等权宏平均`;
+    $('evaluation-metrics').classList.toggle('is-paired', Boolean(stats));
     $('evaluation-metrics').replaceChildren();
-    metricKeys.forEach(key => {
+    batchKeys(data).forEach(key => {
       const card = el('article', 'metric-card'); const header = el('div', 'metric-card-heading');
-      header.title = `${metricTerms[key]}@${data.k}：${metricDescriptions[key]}`;
+      card.dataset.metric = key;
+      if (pairKeys.includes(key)) {
+        card.title = metricDescriptions[key].replace('前 K 名', '前 ' + data.k + ' 名');
+      } else {
+        card.title = `${metricTerms[key]}@${data.k}：${metricDescriptions[key]}`;
+      }
+      card.setAttribute('aria-label', `${metricNames[key]}。${card.title}`);
       header.append(el('h3', 'type-item-title', metricNames[key]), el('span', `metric-change ${deltaClass(data.delta[key])}`, deltaText(data.delta[key])));
       const bar = el('div', 'metric-bar'); const fill = el('span'); fill.style.width = `${Math.max(0, Math.min(1, Number(data.expanded[key]) || 0)) * 100}%`; bar.append(fill);
       card.append(header, el('div', 'metric-main', fmt(data.expanded[key])), el('div', 'metric-baseline', `原始 ${fmt(data.raw[key])} → 扩展 ${fmt(data.expanded[key])}`), bar); $('evaluation-metrics').append(card);
     });
     $('per-query-body').replaceChildren();
     (data.per_query || []).forEach(query => {
-      const row = el('tr'); row.dataset.queryId = query.id; const first = el('td', '', query.text); first.title = `${(query.relevant_ids || []).length} 个标注相关工具`;
+      const queryLabel = data.pair_diagnostics ? `${query.id}  ${query.text}` : query.text;
+      const row = el('tr'); row.dataset.queryId = query.id; const first = el('td', '', queryLabel); first.title = `${(query.relevant_ids || []).length} 个标注相关工具`;
       const translated = translationForQuery(query); if (translated) appendTranslation(first, translated, query.text, 'evaluation-query-translation'); row.append(first);
       const raw = query.raw.metrics || query.raw; const expanded = query.expanded.metrics || query.expanded; const changes = query.delta.metrics || query.delta;
       metricKeys.forEach(key => row.append(metricCell(raw[key], expanded[key], changes[key])));
       const last = el('td'); const button = el('button', 'table-view', '对照 ↗'); button.type = 'button'; button.setAttribute('aria-label', `检索对照：${query.text}${translated ? `（${translated}）` : ''}`);
-      button.addEventListener('click', () => {
-        // Reopen exactly the configuration that produced this table row.
-        $('top-k').value = String(data.k);
-        document.querySelectorAll('#field-options input').forEach(input => { input.checked = data.fields.includes(input.value); });
-        updateFields(); $('example-select').value = query.id; updateQueryStatus(); activateTab('search'); $('query-input').focus({ preventScroll: true }); runSearch(); $('search-form').scrollIntoView({ behavior: typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      }); last.append(button); row.append(last); $('per-query-body').append(row);
+      button.addEventListener('click', () => reopenQuery(data, query.id)); last.append(button); row.append(last); $('per-query-body').append(row);
     });
     renderAblationChart(data);
     $('ablation-section').hidden = !Array.isArray(data.ablations) || !data.ablations.length;
@@ -465,6 +520,14 @@
       const data = await api('/api/evaluate', payload, 'evaluation');
       if (seq !== state.sequences.evaluation) return;
       if (data.dataset.fingerprint !== state.meta.dataset.fingerprint) throw new Error('数据文件已更新，请重新选择当前数据集');
+      // An already-running server may supply group IDs without their rates.
+      const stats = data.pair_diagnostics;
+      if (stats && data.raw.pair_coverage === undefined) {
+        for (const [key, ids] of [['pair_coverage', 'both_complete'], ['pair_order', 'both_preferred']]) {
+          for (const side of ['raw', 'expanded']) data[side][key] = stats[side][ids].length / stats.pairs;
+          data.delta[key] = data.expanded[key] - data.raw[key];
+        }
+      }
       state.evaluation = data; renderEvaluation(data); status('evaluate-status');
       if (payload.k !== kValue() || payload.fields.join('|') !== fieldKeys().join('|') || payload.ablation !== $('enable-ablation').checked) status('evaluate-status', '运行期间配置已修改，请重新运行评估。');
     } catch (error) { if (error.name !== 'AbortError' && seq === state.sequences.evaluation) status('evaluate-status', `评估失败：${errorMessage(error)}`, 'error'); }
@@ -602,10 +665,16 @@
   }
   $('export-evaluation-csv').addEventListener('click', () => {
     const data = state.evaluation; if (!data) return;
-    const rows = [['record_type', 'id', 'query_or_label', 'k', 'fields', 'raw_recall', 'expanded_recall', 'delta_recall', 'raw_ndcg', 'expanded_ndcg', 'delta_ndcg', 'raw_completeness', 'expanded_completeness', 'delta_completeness']];
-    rows.push(['macro', '', 'macro average', data.k, data.fields.join('|'), ...metricKeys.flatMap(key => [data.raw[key], data.expanded[key], data.delta[key]])]);
-    (data.per_query || []).forEach(query => { const raw = query.raw.metrics || query.raw; const expanded = query.expanded.metrics || query.expanded; const changes = query.delta.metrics || query.delta; rows.push(['query', query.id, query.text, data.k, data.fields.join('|'), ...metricKeys.flatMap(key => [raw[key], expanded[key], changes[key]])]); });
-    (data.ablations || []).forEach(ablation => rows.push(['ablation', '', ablation.label, data.k, (ablation.fields || []).join('|'), ...metricKeys.flatMap(key => [data.raw[key], ablation.metrics[key], ablation.delta ? ablation.delta[key] : ''])]));
+    const keys = batchKeys(data);
+    const rows = [['record_type', 'id', 'query_or_label', 'k', 'fields',
+      ...keys.flatMap(key => [`raw_${key}`, `expanded_${key}`, `delta_${key}`])]];
+    rows.push(['macro', '', 'macro average', data.k, data.fields.join('|'), ...keys.flatMap(key => [data.raw[key], data.expanded[key], data.delta[key]])]);
+    (data.per_query || []).forEach(query => {
+      const raw = query.raw.metrics || query.raw; const expanded = query.expanded.metrics || query.expanded; const changes = query.delta.metrics || query.delta;
+      // A single query has no pair-level rate. Its group columns stay empty.
+      rows.push(['query', query.id, query.text, data.k, data.fields.join('|'), ...keys.flatMap(key => [raw[key], expanded[key], changes[key]])]);
+    });
+    (data.ablations || []).forEach(ablation => rows.push(['ablation', '', ablation.label, data.k, (ablation.fields || []).join('|'), ...keys.flatMap(key => [data.raw[key], ablation.metrics[key], ablation.delta ? ablation.delta[key] : ''])]));
     rows[0].push('dataset_id', 'dataset_fingerprint');
     rows.slice(1).forEach(row => row.push(data.dataset.id, data.dataset.fingerprint));
     download('\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n'), `tool-rex-evaluation-${timestamp()}.csv`, 'text/csv;charset=utf-8');
@@ -693,8 +762,21 @@
         $('query-presets').append(button);
       });
       $('metric-definitions').replaceChildren();
+      const selector = $('ablation-metric');
+      for (const option of selector.querySelectorAll('[data-paired]')) option.remove();
+      if (!selector.value) selector.value = 'ndcg';
       const fallbackDefinitions = { recall: '衡量前 K 个结果对相关工具的覆盖程度。取值 0～1，1 表示该查询全部已标注相关工具均被检出；批量评估取查询等权平均。', ndcg: 'NDCG（归一化折损累积增益）衡量 Top-K 中相关工具的排序质量。相关程度越高的工具越靠前，得分越高；与理想排序比较后归一化为 0～1，1 表示达到理想排序。界面显示小数，数值不是概率或置信度。DCG / IDCG；线性增益为相关性等级，位置折扣为 log₂(rank + 1)。', completeness: '衡量单条查询是否完整覆盖相关工具。全部已标注相关工具均进入 Top-K 时为 1，否则为 0；批量评估取查询等权平均，表示完整覆盖查询的比例。' };
       metricKeys.forEach(key => { const block = el('div', 'metric-definition'); const definition = (meta.metrics || {})[key]; block.append(el('h3', '', `${key === 'ndcg' ? '排序质量' : metricNames[key]}（${metricTerms[key]}@k）`), el('p', '', typeof definition === 'string' ? definition : definition && definition.description ? definition.description : fallbackDefinitions[key])); $('metric-definitions').append(block); });
+      if (meta.dataset.kind === 'contrast_pairs') {
+        pairKeys.forEach(key => {
+          const option = el('option', '', metricNames[key]);
+          option.value = key; option.dataset.paired = 'true';
+          if (meta.metrics?.[key]) selector.append(option);
+          const block = el('div', 'metric-definition');
+          block.append(el('h3', '', metricNames[key]), el('p', '', metricDescriptions[key]));
+          $('metric-definitions').append(block);
+        });
+      }
       const retriever = meta.retriever || {};
       $('bm25-parameter-values').textContent = `本次实现使用 k₁ = ${retriever.k1 ?? 1.5}、b = ${retriever.b ?? 0.75}。k₁ 控制词频贡献的饱和速度，值越大，饱和越慢；b 控制长度归一化程度，0 表示不按文档长度调整，1 表示完整应用该长度归一化项。这里的 k₁ 与返回结果数量 Top-K 是不同参数。`;
       state.initialized = true; status('global-status'); busy('search-button', false, '检索', '正在加载…'); busy('evaluate-button', false, '运行评估', '正在加载…'); $('profile-search').disabled = false;

@@ -94,6 +94,11 @@
                 disabled></select></label></div>
           <textarea id="query-input" rows="2" readonly aria-readonly="true" aria-label="所选示例查询原文"></textarea>
           <p id="query-translation" class="query-translation translation-text" hidden></p>
+          <div id="pair-switch" class="query-presets" hidden>
+            <strong id="pair-id"></strong>
+            <span id="pair-description" aria-live="polite"></span>
+            <button id="switch-pair-query" class="text-button" type="button"></button>
+          </div>
           <div id="query-presets" class="query-presets" aria-label="切换查询示例"></div>
           <div class="query-bottom"><span id="query-judgment" class="query-judgment">正在加载示例查询…</span><button
               id="search-button" class="primary-button" type="submit">检索 <span aria-hidden="true">↗</span></button>

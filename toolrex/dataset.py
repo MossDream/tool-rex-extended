@@ -8,24 +8,24 @@ import math
 from pathlib import Path
 
 
+DATASET_FILES = ("manifest.json", "tools.json", "queries.json")
+
+
 class Dataset:
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, *, files: dict[str, bytes] | None = None):
         self.directory = directory.resolve()
-        self.manifest = self._read("manifest.json")
-        self.tools = self._read("tools.json")
-        self.queries = self._read("queries.json")
+        # The bytes parsed and the bytes fingerprinted describe the same snapshot.
+        if files is None:
+            files = {name: (self.directory / name).read_bytes() for name in DATASET_FILES}
+        self.manifest, self.tools, self.queries = (json.loads(files[name].decode("utf-8")) for name in DATASET_FILES)
         self._validate()
         self.tool_by_id = {tool["id"]: tool for tool in self.tools}
         self.query_by_id = {query["id"]: query for query in self.queries}
         self.field_by_key = {field["key"]: field for field in self.manifest["fields"]}
         digest = hashlib.sha256()
-        for name in ("manifest.json", "tools.json", "queries.json"):
-            digest.update((directory / name).read_bytes())
+        for name in DATASET_FILES:
+            digest.update(files[name])
         self.fingerprint = digest.hexdigest()
-
-    def _read(self, name: str):
-        with (self.directory / name).open(encoding="utf-8") as stream:
-            return json.load(stream)
 
     def _validate(self):
         if not isinstance(self.manifest, dict) or not isinstance(self.manifest.get("fields"), list):
@@ -76,6 +76,24 @@ class Dataset:
                     raise ValueError("relevance must be finite, numeric and between 0 and 30")
             if not any(label["relevance"] > 0 for label in labels):
                 raise ValueError("every evaluation query requires positive judgments")
+
+        if self.manifest.get("kind") == "contrast_pairs":
+            self._validate_pairs()
+
+    def _validate_pairs(self):
+        groups = {}
+        for row in self.queries:
+            if not all(isinstance(row.get(key), str) and row[key] for key in ("pair", "target", "shared", "alternative")):
+                raise ValueError("Missing paired-query metadata")
+            expected = {row["shared"], row["target"]}
+            if (len(expected) != 2 or row["alternative"] in expected or
+                    {label["id"] for label in row["labels"] if label["relevance"] > 0} != expected):
+                raise ValueError("Invalid relevance labels for paired query")
+            groups.setdefault(row["pair"], []).append(row)
+        for pair in groups.values():
+            if (len(pair) != 2 or pair[0]["shared"] != pair[1]["shared"] or
+                    pair[0]["target"] != pair[1]["alternative"] or pair[0]["alternative"] != pair[1]["target"]):
+                raise ValueError("A pair needs one shared tool and two reciprocal alternatives")
 
     def summary(self) -> dict:
         return {

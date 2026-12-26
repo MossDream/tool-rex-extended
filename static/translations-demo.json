@@ -8,7 +8,7 @@
     "query_kind": "translation",
     "fallback": "Use original source when no matching translation exists.",
     "tool_count": 48,
-    "query_count": 60,
+    "query_count": 92,
     "profile_translation_kind": "literal_translation",
     "profile_field_count": 192,
     "profile_source_note": "Translations preserve the original profile fields, including source inconsistencies; they do not validate tool capabilities."
@@ -1459,6 +1459,136 @@
       "craft_Tabmwp_query_11": {
         "text": "一家报社调查了各个城镇的杂货店数量。这些数的极差是多少？",
         "source_text_sha256": "35426661ee1d8915d73a95e78bf4494940d65aa144f8d0509e53cbd9252d73ab"
+      }
+    },
+    "pairs": {
+      "p01a": {
+        "text": "比较京都的酒店价格，查找从东京前往京都的航班。",
+        "source_text": "Compare hotel prices in Kyoto and find flights there from Tokyo."
+      },
+      "p01b": {
+        "text": "比较京都的酒店价格，查找从东京前往京都的列车。",
+        "source_text": "Compare hotel prices in Kyoto and find trains there from Tokyo."
+      },
+      "p02a": {
+        "text": "查询我的航班是否延误，并规划从机场到办公室的驾车路线。",
+        "source_text": "Check if my flight is delayed and plan a route from the airport to the office by car."
+      },
+      "p02b": {
+        "text": "查询我的航班是否延误，并规划从机场到办公室的公交路线。",
+        "source_text": "Check if my flight is delayed and plan a route from the airport to the office by bus."
+      },
+      "p03a": {
+        "text": "制作一张会场的静态地图，并将街道地址转换为 GPS 坐标。",
+        "source_text": "Make a static map of the venue and convert a street address into GPS coordinates."
+      },
+      "p03b": {
+        "text": "制作一张会场的静态地图，并将 GPS 坐标转换为街道地址。",
+        "source_text": "Make a static map of the venue and convert GPS coordinates into a street address."
+      },
+      "p04a": {
+        "text": "比较各仓库到各门店的驾车时长，并列出每家门店附近的咖啡馆。",
+        "source_text": "Compare driving times from all depots to all stores. For each store, list nearby cafes."
+      },
+      "p04b": {
+        "text": "比较各仓库到各门店的驾车时长，并列出每家门店所在的时区。",
+        "source_text": "Compare driving times from all depots to all stores. For each store, list the local time zone."
+      },
+      "p05a": {
+        "text": "报告跑道附近当前的空气质量，并提供此刻的实测气温。",
+        "source_text": "Report the current air quality at the track and give me the temperature measured right now."
+      },
+      "p05b": {
+        "text": "报告跑道附近当前的空气质量，并提供明天的预报气温。",
+        "source_text": "Report the current air quality at the track and give me the temperature forecast for tomorrow."
+      },
+      "p06a": {
+        "text": "为海滩调查收集上个月的降雨记录，并查询明天的日落时间。",
+        "source_text": "For the beach survey, get last month's rainfall records and the time of tomorrow's sunset."
+      },
+      "p06b": {
+        "text": "为海滩调查收集上个月的降雨记录，并查询明天的高潮时间。",
+        "source_text": "For the beach survey, get last month's rainfall records and the time of tomorrow's high tide."
+      },
+      "p07a": {
+        "text": "只保留已完成的订单，再按门店汇总销售额。",
+        "source_text": "Keep only completed orders, then sum revenue by store."
+      },
+      "p07b": {
+        "text": "只保留已完成的订单，再按客户 ID 从另一张表中补上客户姓名。",
+        "source_text": "Keep only completed orders, then attach customer names from a second table by customer ID."
+      },
+      "p08a": {
+        "text": "检查表格中的缺失值，再用折线图展示每日销售额。",
+        "source_text": "Check this table for missing values, then plot daily sales as a line chart."
+      },
+      "p08b": {
+        "text": "检查表格中的缺失值，再用条形图展示各门店的销售总额。",
+        "source_text": "Check this table for missing values, then plot store totals as a bar chart."
+      },
+      "p09a": {
+        "text": "从文字可选中的 PDF 文件中提取备忘录正文，再写一段简短的摘要。",
+        "source_text": "Give me a short summary of the memo after reading its text from a PDF with selectable text."
+      },
+      "p09b": {
+        "text": "从手机拍摄的纸质页面照片中提取备忘录正文，再写一段简短的摘要。",
+        "source_text": "Give me a short summary of the memo after reading its text from a phone photo of the printed page."
+      },
+      "p10a": {
+        "text": "将 Markdown 格式的提案导出为 PDF，并把提案正文翻译成法语。",
+        "source_text": "Export the Markdown proposal as a PDF and translate its text into French."
+      },
+      "p10b": {
+        "text": "将 Markdown 格式的提案导出为 PDF，并将提案正文与上一版草稿进行比较。",
+        "source_text": "Export the Markdown proposal as a PDF and compare its text with the previous draft."
+      },
+      "p11a": {
+        "text": "在通讯录中查找 Mei 的邮箱地址，再找到她上周五发来的邮件。",
+        "source_text": "Look up Mei's address in my contacts and find her email from last Friday."
+      },
+      "p11b": {
+        "text": "在通讯录中查找 Mei 的邮箱地址，再把已获批准的邮件发给她。",
+        "source_text": "Look up Mei's address in my contacts and send her the approved email."
+      },
+      "p12a": {
+        "text": "查询我周五的空闲时间，再邀请团队在第一个空闲时段开会。",
+        "source_text": "Check when I am free on Friday, then invite the team to a meeting in the first open slot."
+      },
+      "p12b": {
+        "text": "查询我周五的空闲时间，再添加一项中午前准备好议程的待办任务。",
+        "source_text": "Check when I am free on Friday, then add a to-do item to prepare the agenda before noon."
+      },
+      "p13a": {
+        "text": "找到已有的解析器缺陷报告，再显示源文件中定义 parseDate 的位置。",
+        "source_text": "Find the existing bug report about the parser and show me where parseDate is defined in the source files."
+      },
+      "p13b": {
+        "text": "找到已有的解析器缺陷报告，再显示最近两次提交之间的改动。",
+        "source_text": "Find the existing bug report about the parser and show me what changed between the last two commits."
+      },
+      "p14a": {
+        "text": "根据已发布的安全公告检查项目锁定文件中的依赖项，再运行单元测试。",
+        "source_text": "Check the project lockfile for published dependency advisories, then run the unit tests."
+      },
+      "p14b": {
+        "text": "根据已发布的安全公告检查项目锁定文件中的依赖项，再报告当前 CI 构建的状态。",
+        "source_text": "Check the project lockfile for published dependency advisories, then report the status of the current CI build."
+      },
+      "p15a": {
+        "text": "计算运费上涨的百分比，并把包裹的价格从美元换算为欧元。",
+        "source_text": "Calculate the percentage increase in shipping costs and convert the parcel's price from dollars to euros."
+      },
+      "p15b": {
+        "text": "计算运费上涨的百分比，并把包裹的重量从磅换算为千克。",
+        "source_text": "Calculate the percentage increase in shipping costs and convert the parcel's weight from pounds to kilograms."
+      },
+      "p16a": {
+        "text": "检查这些网址中有哪些链接失效，再上网搜索同一主题的其他资料。",
+        "source_text": "Check these links for broken URLs and search the web for other sources on the topic."
+      },
+      "p16b": {
+        "text": "检查这些网址中有哪些链接失效，再从第一个网址提取文章正文。",
+        "source_text": "Check these links for broken URLs and extract the article text from the first URL."
       }
     }
   }

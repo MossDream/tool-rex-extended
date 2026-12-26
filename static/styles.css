@@ -126,6 +126,8 @@ select { background: var(--paper-raised); border: 0; border-bottom: 1px solid va
 textarea { display: block; resize: vertical; width: 100%; min-height: 110px; max-height: 360px; padding: 18px 20px; border: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); background: var(--paper-raised); color: var(--ink); }
 textarea[readonly] { cursor: text; resize: vertical; }
 .query-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+#pair-id { color: var(--accent); font-family: var(--mono); }
+#pair-description { color: var(--ink-soft); overflow-wrap: anywhere; }
 .presets-label { color: var(--muted); }
 .query-preset { padding: 2px 0; color: var(--ink-soft); border-bottom: 1px solid var(--line); }
 .query-preset:hover { color: var(--accent); border-color: var(--accent); }
@@ -223,6 +225,22 @@ textarea[readonly] { cursor: text; resize: vertical; }
 .evaluation-summary { color: var(--muted); }
 .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 35px; padding: 28px 0 42px; }
 .metric-card + .metric-card { border-left: 1px solid var(--line); padding-left: 35px; }
+/* Paired queries use the same result cards, with two additional group rates. */
+@media (min-width: 1001px) {
+  .metric-grid.is-paired { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .metric-grid.is-paired .metric-card + .metric-card { padding-left: 14px; }
+  .metric-grid.is-paired .metric-card-heading { flex-direction: column; gap: 6px; }
+}
+@media (min-width: 481px) and (max-width: 1000px) {
+  .metric-grid.is-paired { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .metric-grid.is-paired .metric-card:nth-child(4) { padding-left: 0; border-left: 0; }
+  .metric-grid.is-paired .metric-card-heading { flex-direction: column; }
+}
+@media (min-width: 481px) and (max-width: 700px) {
+  .metric-grid.is-paired { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric-grid.is-paired .metric-card:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .metric-grid.is-paired .metric-card:nth-child(even) { padding-left: 22px; border-left: 1px solid var(--line); }
+}
 .metric-card-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .metric-main { margin: 18px 0 8px; }
 .metric-baseline { color: var(--muted); }

@@ -11,12 +11,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from .dataset import Dataset, is_official_dataset, validate_official_scope, UnsupportedOfficialScope
+from .diagnostics import pair_files
+from .dataset import DATASET_FILES, Dataset, is_official_dataset, validate_official_scope, UnsupportedOfficialScope
 from .engine import Engine
 
 MAX_BODY = 1_048_576
-DATASET_FILES = ("manifest.json", "tools.json", "queries.json")
-DATASET_LABELS = {"demo": "原创教学样例", "official": "官方 Tool-REX", "custom": "启动时指定的数据"}
+DATASET_LABELS = {"demo": "原创教学样例", "pairs": "成对查询实验", "official": "官方 Tool-REX", "custom": "启动时指定的数据"}
 
 
 class DatasetSelectionError(ValueError):
@@ -41,6 +41,14 @@ class DatasetRegistry:
             raise ValueError("数据集目录只能配置 demo 和 official")
         self._directories = {key: Path(path).resolve() for key, path in dataset_dirs.items()}
         self._startup_engine = engine
+        # Paired examples share the teaching documents and are derived in memory.
+        # A separately exported paired dataset can also be used as the startup set.
+        self._derive_pairs = False
+        if engine.dataset.manifest.get("kind") == "contrast_pairs":
+            self._directories["pairs"] = engine.dataset.directory
+        elif "demo" in self._directories and (self._directories["demo"] / "contrast_pairs.json").is_file():
+            self._directories["pairs"] = self._directories["demo"]
+            self._derive_pairs = True
         self.default_key = next((key for key, path in self._directories.items()
                                  if path == engine.dataset.directory.resolve()), "custom")
         if self.default_key == "official" or is_official_dataset(engine.dataset):
@@ -51,12 +59,12 @@ class DatasetRegistry:
         self._lock = threading.Lock()
 
     @staticmethod
-    def _signature(directory):
-        # Three inexpensive stats per request; content hashing only happens
+    def _signature(directory, files=DATASET_FILES):
+        # A few inexpensive stats per request; content hashing only happens
         # when Dataset is loaded after a change. Inodes catch atomic replaces,
         # and ctime catches same-size rewrites with preserved mtimes.
         signature = []
-        for name in DATASET_FILES:
+        for name in files:
             try:
                 info = (directory / name).stat()
                 signature.append((info.st_dev, info.st_ino, info.st_mode,
@@ -81,10 +89,12 @@ class DatasetRegistry:
             raise DatasetSelectionError(400, "未知数据集，请选择可用的数据集")
         key = selectors[0]
         directory = self._directories[key]
+        derive = key == "pairs" and self._derive_pairs
+        files = DATASET_FILES + ("contrast_pairs.json",) if derive else DATASET_FILES
         # Only dataset discovery/loading is serialized. Searches and batch
         # evaluations retain their own engine and run outside this lock.
         with self._lock:
-            signature = self._signature(directory)
+            signature = self._signature(directory, files)
             cached = self._cache.get(key)
             if cached is not None and cached[0] == signature:
                 if cached[2] is not None:
@@ -98,12 +108,15 @@ class DatasetRegistry:
                     dataset = Dataset(directory)
                     if key == "official" or is_official_dataset(dataset):
                         validate_official_scope(dataset)
+                    if derive:
+                        snapshot = pair_files(dataset, directory / "contrast_pairs.json")
+                        dataset = Dataset(directory, files=snapshot)
                     selected = Engine(dataset)
                 except UnsupportedOfficialScope as exc:
                     error = str(exc)
-                except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+                except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError):
                     error = self._unavailable(key, signature)
-                after = self._signature(directory)
+                after = self._signature(directory, files)
                 if signature == after:
                     self._cache[key] = (signature, selected, error)
                     if error is not None:

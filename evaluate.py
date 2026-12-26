@@ -62,14 +62,16 @@ def main():
         "recall": f"召回率（Recall@{args.k}）",
         "ndcg": f"排序质量（NDCG@{args.k}）",
         "completeness": f"完整覆盖率（Completeness@{args.k}）",
+        "pair_coverage": f"成对查询完整覆盖率（Top {args.k}）",
+        "pair_order": "成对查询排序正确率",
     }
     print_table(
         ["指标", "原始文档", "扩展文档", "变化值"],
         [[metric_labels[key], f"{result['raw'][key]:.6f}", f"{result['expanded'][key]:.6f}", f"{result['delta'][key]:+.6f}"]
-         for key in METRIC_KEYS],
+         for key in result["raw"]],
         right_columns=(1, 2, 3),
     )
-    print("\n结果由当前本地数据计算，不代表论文全量实验结果。")
+    print("\n以上结果基于当前本地数据和所选字段。")
 
 
 if __name__ == "__main__":

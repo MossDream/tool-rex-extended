@@ -5,13 +5,16 @@ from functools import lru_cache
 from time import perf_counter
 
 from .dataset import Dataset
-from .metrics import METRIC_DEFINITIONS, difference, evaluate_ranking, macro_average
+from .diagnostics import pair_rates, pair_summary, score_index
+from .metrics import METRIC_DEFINITIONS, PAIR_DEFINITIONS, difference, evaluate_ranking, macro_average
 from .retrieval import BM25Index, document_text, flatten, tokenize
 
 
 class Engine:
     def __init__(self, dataset: Dataset):
         self.dataset = dataset
+        self.is_paired = dataset.manifest.get("kind") == "contrast_pairs"
+        self.metric_definitions = {**METRIC_DEFINITIONS, **(PAIR_DEFINITIONS if self.is_paired else {})}
 
     def meta(self):
         return {
@@ -19,7 +22,7 @@ class Engine:
             "dataset": self.dataset.summary(),
             "fields": self.dataset.manifest["fields"],
             "default_fields": self.dataset.manifest.get("default_fields", list(self.dataset.field_by_key)),
-            "metrics": METRIC_DEFINITIONS, "k_values": [1, 3, 5, 10, 20],
+            "metrics": self.metric_definitions, "k_values": [1, 3, 5, 10, 20],
             "retriever": {"name": "BM25", "k1": 1.5, "b": 0.75, "implementation": "independent standard-library baseline"},
         }
 
@@ -115,23 +118,32 @@ class Engine:
         }
 
     def _batch(self, fields, k):
-        metrics = []
-        rows = []
         index = self.index(fields)
+        if self.is_paired:
+            # Only the pair-order measure needs scores outside the top k.
+            details = score_index(self.dataset, index, k)
+            rows = [details[q["id"]]["metrics"] for q in self.dataset.queries]
+            summary = pair_summary(self.dataset, details)
+            rates = pair_rates(summary, len(rows) // 2)
+            return {**macro_average(rows), **rates}, rows, summary
+        rows = []
         for query in self.dataset.queries:
             ranked = index.search(query["text"], k)
-            score = evaluate_ranking([row["id"] for row in ranked], self.dataset.qrels(query["id"]), k)
-            metrics.append(score)
-            rows.append(score)
-        return macro_average(metrics), rows
+            rows.append(evaluate_ranking([row["id"] for row in ranked], self.dataset.qrels(query["id"]), k))
+        return macro_average(rows), rows, None
 
     def evaluate(self, *, k=5, fields=None, ablation=True):
         started = perf_counter()
         k, fields = self.validate_k(k), self.validate_fields(fields)
         if not isinstance(ablation, bool):
             raise ValueError("ablation 必须是布尔值")
-        raw, raw_rows = self._batch((), k)
-        expanded, expanded_rows = self._batch(fields, k)
+        # The raw and selected conditions also appear in the ablation chart.
+        @lru_cache(maxsize=None)
+        def batch(subset):
+            return self._batch(subset, k)
+
+        raw, raw_rows, raw_pairs = batch(())
+        expanded, expanded_rows, expanded_pairs = batch(fields)
         rows = []
         for query, raw_score, expanded_score in zip(self.dataset.queries, raw_rows, expanded_rows):
             rows.append({
@@ -149,14 +161,22 @@ class Engine:
                     subset = tuple(field for field in fields if field != excluded)
                     variants.append(("移除 " + self.dataset.field_by_key[excluded].get("label", excluded), subset))
             for label, subset in variants:
-                metrics, _ = self._batch(subset, k)
+                metrics, _, _ = batch(subset)
                 ablations.append({"label": label, "fields": list(subset), "metrics": metrics, "delta": difference(metrics, raw), "delta_from_selected": difference(metrics, expanded)})
+        pair_results = {}
+        if self.is_paired:
+            pair_results["pair_diagnostics"] = {
+                "pairs": len(self.dataset.queries) // 2,
+                "raw": raw_pairs,
+                "expanded": expanded_pairs,
+            }
         return {
+            **pair_results,
             "k": k, "fields": list(fields), "query_count": len(self.dataset.queries), "tool_count": len(self.dataset.tools),
             "raw": raw, "expanded": expanded, "delta": difference(expanded, raw),
             "per_query": rows, "ablations": ablations,
             "timing_ms": round((perf_counter() - started) * 1000, 2),
             "dataset": self.dataset.summary(),
-            "metric_definitions": METRIC_DEFINITIONS,
+            "metric_definitions": self.metric_definitions,
             "protocol": "same candidate corpus and tokenizer; independent BM25 indices; macro query average; leave-one-field-out ablations; no training",
         }

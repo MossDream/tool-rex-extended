@@ -499,6 +499,43 @@ function exportSvg(window, selector, filename) {
     assertReferenceTools(selected, tools);
   }
   await switchDataset('demo');
+  if (datasetMeta.pairs) {
+    await switchDataset('pairs');
+    assert.equal($('example-select').options.length, 32);
+    assert.equal($('ablation-metric').options.length, 5);
+    $('example-select').value = 'p03a'; fire('example-select', 'change');
+    assert.equal($('pair-id').textContent, 'p03a');
+    assert(!$('pair-switch').hidden);
+    fire('switch-pair-query');
+    await until(() => !$('search-button').disabled && $('pair-id').textContent === 'p03b', 'matched conversion request');
+    assert.equal(searchPayloads.at(-1).query_id, 'p03b');
+    assert($('query-translation').textContent.includes('坐标'));
+    $('top-k').value = '5'; fire('top-k', 'change'); fire('select-all-fields');
+    fire('tab-evaluate'); const pairs = await evaluateSnapshot();
+    const cards = [...document.querySelectorAll('#evaluation-metrics > .metric-card')];
+    assert.equal(cards.length, 5);
+    for (const [idx, metric, title, expected] of [[3, 'pair_coverage', '成对查询完整覆盖率', 13/16], [4, 'pair_order', '成对查询排序正确率', 11/16]]) {
+      const card = cards[idx];
+      assert.equal(card.dataset.metric, metric);
+      assert.equal(card.querySelector('h3').textContent, title);
+      assert.equal(card.querySelector('.metric-main').textContent, expected.toFixed(3));
+      assert.match(card.title, /比例。$/);
+      assert.doesNotMatch(card.title, /原始|扩展|[0-9]+\/[0-9]+/);
+      assert.equal(pairs.expanded[metric], expected);
+      assert.equal(pairs.per_query[0].expanded[metric], undefined);
+    }
+    $('ablation-metric').value = 'pair_order'; fire('ablation-metric', 'change');
+    assert($('ablation-chart-summary').textContent.includes('全部候选'));
+    assert.equal(document.querySelectorAll('#ablation-chart [data-metric="pair_order"]').length, 6);
+    fire('export-evaluation-csv');
+    const pairCsv = await downloads.at(-1).blob.text();
+    assert(pairCsv.includes('expanded_pair_coverage') && pairCsv.includes('expanded_pair_order'));
+    await switchDataset('demo');
+    assert($('pair-switch').hidden);
+    assert.equal($('ablation-metric').options.length, 3);
+    await evaluateSnapshot();
+    assert.equal(document.querySelectorAll('#evaluation-metrics > .metric-card').length, 3);
+  }
   if (datasetMeta.official) {
     await switchDataset('official');
     await evaluateSnapshot(); fire('export-evaluation-csv');

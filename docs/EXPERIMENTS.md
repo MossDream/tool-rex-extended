@@ -1,37 +1,32 @@
-# 实际实验记录与复现指导
+# 原始文档与扩展文档的对照实验
 
-记录日期：2026-09-30 UTC。
+[实验记录](experiment_results.json) 保存了 2026 年 9 月 30 日的教学样例与官方子集结果。使用同一批教学工具设计的 16 对查询，以及官方子集上逐个移除画像的实验，详见[成对查询评估与单个画像影响检验](DIAGNOSTICS.md)。
 
 ## 1. 实验对象与协议
 
 | 对象       | 候选工具 | 查询 | 性质                                             |
 | ---------- | -------: | ---: | ------------------------------------------------ |
-| 原创样例   |       48 |   24 | 手工编写的教学和功能测试数据                     |
-| 官方数据集 |      262 |   36 | 三个任务各前 12 查询，保留相应任务的全部候选工具 |
+| 原创样例   |       48 |   24 | 本项目设计的教学和功能测试数据                     |
+| 官方子集   |      262 |   36 | 三个任务各取前 12 条查询，保留这些任务的全部候选工具 |
 
-三个官方查询任务是 `appbench`、`t-eval-step`、`craft-tabmwp`，使用各任务 Parquet 文件顺序中的前 12 条。选择规则在评测前确定，没有依据结果筛选查询。数据导入时按工具 ID 配对原始 ToolRet 文档和 Tool-REX 扩展文档。
+三个任务为 `appbench`、`t-eval-step`、`craft-tabmwp`。导入器按各任务 Parquet 文件中的顺序取前 12 条查询，按工具 ID 配对原始 ToolRet 文档和 Tool-REX 扩展文档。
 
-- 原始：实际 `mangopy/ToolRet-Tools` 原文档字符串
-- 扩展：同一原文档 + function、tags、when_to_use、limitation
-- 两侧候选 ID 相同，BM25 参数相同：k1=1.5，b=0.75
+原文使用 `mangopy/ToolRet-Tools` 提供的文档字符串，扩展文档在原文后追加已有的 `function`、`tags`、`when_to_use` 和 `limitation` 字段。两组索引使用相同的候选 ID 和 BM25 参数（`k1=1.5`，`b=0.75`）。
 
-## 2. K=5 的真实结果
+## 2. 前五名的检索结果
 
 | 语料范围          | 条件 | Recall@5 |   NDCG@5 | Completeness@5 |
 | ----------------- | ---- | -------: | -------: | -------------: |
 | 原创教学 48/24    | 原始 | 0.541667 | 0.528689 |       0.291667 |
 | 原创教学 48/24    | 扩展 | 1.000000 | 0.984849 |       1.000000 |
-| 官方数据集 262/36 | 原始 | 0.706085 | 0.656622 |       0.555556 |
-| 官方数据集 262/36 | 扩展 | 0.722288 | 0.667650 |       0.527778 |
+| 官方子集 262/36   | 原始 | 0.706085 | 0.656622 |       0.555556 |
+| 官方子集 262/36   | 扩展 | 0.722288 | 0.667650 |       0.527778 |
 
-结论只限这些实验：
+每组实验在各自的候选集内比较两种文档。教学样例中，找齐全部相关工具的查询从 7 条增加到 24 条。官方子集上，平均 Recall@5 与 NDCG@5 均上升，完整覆盖的查询从 20 条降至 19 条。
 
-1. 教学与官方数据的来源和用途不同，应在同一数据集内部比较原始与扩展条件。
-2. 画像有时让部分指标提升，同时损伤完整覆盖。262 候选实验中 Completeness 降低约 0.027778，即 36 查询中完整覆盖数量净少 1 条
+## 3. 官方子集的字段消融
 
-## 3. 官方数据集的字段消融
-
-在相同 K=5 下逐次移除一个字段。每行均重新索引并评测全部 36 查询。
+将 K 固定为 5，每次从全字段配置中移除一个字段，重新建索引并评估全部 36 条查询。
 
 | 选中画像配置     |   Recall |     NDCG | Completeness |
 | ---------------- | -------: | -------: | -----------: |
@@ -45,22 +40,28 @@
 
 ## 4. 数据来源
 
-- 代码：`EIT-NLP/Tool-REX@7ac8eac8215efc4d743e0b0247a3b94577d02d28`
-- 扩展工具：`Lux1997/Tool-REX-Tools@89a6d1eb463976a12febbbda0c4df6377d1bc067`
-- 原始工具：`mangopy/ToolRet-Tools@e06c38c75612b6536bd959e08cdd345894aba6a7`
-- 查询：`Lux1997/Tool-REX-Queries@199fc50f6423ce24958a34e78a90ae5f9e80ccdf`
+| 资料 | 固定版本 |
+| --- | --- |
+| 参考代码 | `EIT-NLP/Tool-REX@7ac8eac8215efc4d743e0b0247a3b94577d02d28` |
+| 扩展工具文档 | `Lux1997/Tool-REX-Tools@89a6d1eb463976a12febbbda0c4df6377d1bc067` |
+| 原始工具文档 | `mangopy/ToolRet-Tools@e06c38c75612b6536bd959e08cdd345894aba6a7` |
+| 查询及标注 | `Lux1997/Tool-REX-Queries@199fc50f6423ce24958a34e78a90ae5f9e80ccdf` |
 
 ## 5. 复现命令
 
-环境：Python 3.12.14；标准库运行；官方导入准备步骤用 pyarrow 25.0.1。Python 3.10+ 支持默认项目。
+项目支持 Python 3.10 及以上版本。原实验使用 Python 3.12.14，导入官方数据时使用 pyarrow 25.0.1。先在项目根目录复算教学样例。
 
 ```bash
-python -m pip install pyarrow==25.0.1
-python data/import_official.py
-python evaluate.py --dataset data/official --k 5 --output outputs/official-subset.json
-python evaluate.py --dataset data/official --k 5 --no-ablation --output outputs/official-comparison.json
+python3 evaluate.py --dataset data --k 5 --output outputs/demo-k5.json
 ```
 
-官方导入范围固定为 262 个工具与 36 条查询，仅可通过 `--output` 和 `--cache` 调整文件存放目录。重新导入后，已运行的网页无需重启服务；先从“当前数据”切换到教学样例，再切回官方数据，即可重新加载。切换会清空上一轮结果，实验前应核对页面和 CLI 显示的工具数、查询数与数据指纹。
+首次导入官方数据时运行以下前两条命令，已有数据时直接运行评估命令。
 
-消融实验会为不同字段组合建立或复用索引，关闭消融时仅计算原始与当前扩展条件。实际耗时取决于机器和缓存状态。数据下载完成后应用和评测都可离线运行；首次下载需要可访问 Hugging Face，失败时可继续使用内置原创样例。
+```bash
+python3 -m pip install pyarrow==25.0.1
+python3 data/import_official.py
+python3 evaluate.py --dataset data/official --k 5 --output outputs/official-subset.json
+python3 evaluate.py --dataset data/official --k 5 --no-ablation --output outputs/official-comparison.json
+```
+
+默认评估会为每种字段组合建立或复用索引。`--no-ablation` 只计算原文与所选扩展条件。数据指纹来自数据清单、工具和查询三个文件的字节内容。更新来源说明或调整 JSON 排版也会改变指纹，核对历史结果时应同时检查数据版本、查询范围和检索参数。

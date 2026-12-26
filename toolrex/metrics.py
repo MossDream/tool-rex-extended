@@ -17,6 +17,12 @@ METRIC_DEFINITIONS = {
 }
 
 
+PAIR_DEFINITIONS = {
+    "pair_coverage": "每组包含两次查询。两次查询所需的工具都进入各自的前 K 名时，该组计为完整覆盖。成对查询完整覆盖率为完整覆盖的组数占总组数的比例。",
+    "pair_order": "每组两次查询共用一个工具，另一个随需求变化。比较两个备选工具在全部候选中的得分。两次查询中所需工具的得分都更高时，该组计为排序正确。成对查询排序正确率为排序正确的组数占总组数的比例。",
+}
+
+
 def evaluate_ranking(ranked_ids: Iterable[str], qrels: Mapping[str, float], k: int) -> dict[str, float]:
     """Score one judged query. Duplicate predictions consume rank but no gain.
 
@@ -57,4 +63,4 @@ def macro_average(rows: Iterable[Mapping[str, float]]) -> dict[str, float]:
 
 
 def difference(after: Mapping[str, float], before: Mapping[str, float]) -> dict[str, float]:
-    return {key: after[key] - before[key] for key in METRIC_KEYS}
+    return {key: after[key] - before[key] for key in after}

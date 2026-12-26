@@ -1,0 +1,88 @@
+{
+  "version": "1.0",
+  "source": "Controlled query pairs built for this project using the original 48 teaching tools and their fixed profiles.",
+  "design": "Two pairs per category. Each pair shares a request and one required tool. The alternative endings change exactly one required tool. The other ending's tool is the comparison candidate. Each tool appears in one triple.",
+  "annotation_rule": "Judge only the two requested operations. All necessary arguments and referenced inputs are available, including store totals, coordinates, document versions and contact details. In p10, the source Markdown text is available for both operations.",
+  "pairs": [
+    {
+      "id": "p01", "shared": "hotel_search", "stem": "Compare hotel prices in Kyoto and find",
+      "a": ["flight_search", "flights there from Tokyo."],
+      "b": ["rail_search", "trains there from Tokyo."]
+    },
+    {
+      "id": "p02", "shared": "flight_status", "stem": "Check if my flight is delayed and plan a route from the airport to the office",
+      "a": ["route_drive", "by car."],
+      "b": ["route_transit", "by bus."]
+    },
+    {
+      "id": "p03", "shared": "map_static", "stem": "Make a static map of the venue and convert",
+      "a": ["geo_forward", "a street address into GPS coordinates."],
+      "b": ["geo_reverse", "GPS coordinates into a street address."]
+    },
+    {
+      "id": "p04", "shared": "distance_matrix", "stem": "Compare driving times from all depots to all stores. For each store, list",
+      "a": ["place_nearby", "nearby cafes."],
+      "b": ["timezone_lookup", "the local time zone."]
+    },
+    {
+      "id": "p05", "shared": "air_quality", "stem": "Report the current air quality at the track and give me the temperature",
+      "a": ["weather_now", "measured right now."],
+      "b": ["weather_daily", "forecast for tomorrow."]
+    },
+    {
+      "id": "p06", "shared": "weather_history", "stem": "For the beach survey, get last month's rainfall records and the time of tomorrow's",
+      "a": ["sun_times", "sunset."],
+      "b": ["marine_tides", "high tide."]
+    },
+    {
+      "id": "p07", "shared": "table_filter", "stem": "Keep only completed orders, then",
+      "a": ["table_group", "sum revenue by store."],
+      "b": ["table_join", "attach customer names from a second table by customer ID."]
+    },
+    {
+      "id": "p08", "shared": "table_profile", "stem": "Check this table for missing values, then plot",
+      "a": ["chart_line", "daily sales as a line chart."],
+      "b": ["chart_bar", "store totals as a bar chart."]
+    },
+    {
+      "id": "p09", "shared": "document_summary", "stem": "Give me a short summary of the memo after reading its text from",
+      "a": ["pdf_extract", "a PDF with selectable text."],
+      "b": ["ocr_image", "a phone photo of the printed page."]
+    },
+    {
+      "id": "p10", "shared": "markdown_export", "stem": "Export the Markdown proposal as a PDF and",
+      "a": ["text_translate", "translate its text into French."],
+      "b": ["document_compare", "compare its text with the previous draft."]
+    },
+    {
+      "id": "p11", "shared": "contact_lookup", "stem": "Look up Mei's address in my contacts and",
+      "a": ["email_search", "find her email from last Friday."],
+      "b": ["email_send", "send her the approved email."]
+    },
+    {
+      "id": "p12", "shared": "calendar_freebusy", "stem": "Check when I am free on Friday, then",
+      "a": ["calendar_create", "invite the team to a meeting in the first open slot."],
+      "b": ["task_create", "add a to-do item to prepare the agenda before noon."]
+    },
+    {
+      "id": "p13", "shared": "issue_search", "stem": "Find the existing bug report about the parser and show me",
+      "a": ["repo_search", "where parseDate is defined in the source files."],
+      "b": ["repo_diff", "what changed between the last two commits."]
+    },
+    {
+      "id": "p14", "shared": "package_audit", "stem": "Check the project lockfile for published dependency advisories, then",
+      "a": ["test_run", "run the unit tests."],
+      "b": ["ci_status", "report the status of the current CI build."]
+    },
+    {
+      "id": "p15", "shared": "calculator", "stem": "Calculate the percentage increase in shipping costs and convert the parcel's",
+      "a": ["currency_convert", "price from dollars to euros."],
+      "b": ["unit_convert", "weight from pounds to kilograms."]
+    },
+    {
+      "id": "p16", "shared": "url_check", "stem": "Check these links for broken URLs and",
+      "a": ["web_search", "search the web for other sources on the topic."],
+      "b": ["web_extract", "extract the article text from the first URL."]
+    }
+  ]
+}
